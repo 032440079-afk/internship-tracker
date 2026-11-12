@@ -99,6 +99,28 @@ Bir kerelik kurulum:
 6. Telegram'da her kişi kendi sohbetinden bota bir kez `/bagla adres@gmail.com` yazar; ilan bildirimlerindeki butonlar
    o kişinin listesine yazar. `/ozet` istatistikleri gösterir.
 
+### E-posta/şifre ile giriş, kayıt ve şifre sıfırlama
+
+Giriş penceresinde Google'ın yanında e-posta/şifre ile giriş, kayıt ve "Şifremi unuttum" da var.
+1. Firebase Console → **Authentication** → Sign-in method → **Email/Password** → Enable → Save
+   (yalnızca ilk anahtar; "Email link (passwordless)" kapalı kalsın).
+2. Authentication → Settings → **Authorized domains**: `internshipeu-d40b7.web.app` ve `internshipeu-d40b7.firebaseapp.com` olmalı.
+3. Authentication → Settings → **User actions** → **Email enumeration protection** açık olsun (2023 sonrası projelerde
+   varsayılan açık). Açıkken "bu e-posta kayıtlı mı" bilgisi sızmaz; panodaki mesajlar buna göre yazıldı.
+4. Authentication → **Templates**: doğrulama ve şifre sıfırlama e-postalarında dil Türkçe, gönderen adı "Staj Panosu".
+5. **Kayıt olmak erişim vermez.** Panoyu görmek için e-postanın `ALLOWED_EMAILS` secret'ında olması gerekir. Firestore'daki
+   `allowed` koleksiyonuna elle ekleme yapma: her saat (Telegram işi) ve her gece secret'tan yeniden yazılır, listede
+   olmayanlar silinir. Yeni kişiyi listenin **sonuna** ekle (sıra CV profilini belirler; 3. ve sonraki kişilere CV üretilmez,
+   pano ve CV kontrolü çalışır).
+6. Ücretsiz (Spark) planda Firebase günde en çok 1000 doğrulama ve **150 şifre sıfırlama** e-postası gönderir.
+
+### CV kontrolü
+
+Panodaki "📄 CV kontrolü" CV'yi tamamen tarayıcıda okur, puanlar, düzeltilmiş tek sütunlu PDF üretir ve onu yeniden test eder;
+dosya sunucuya gönderilmez. Kütüphaneler CDN'den bütünlük özetiyle (SRI) yüklenir; sürüm değişirse `docs/cv-check.js`
+içindeki `SRI` tablosu da güncellenmeli. İsteğe bağlı AI düzeltmesi kapalıdır; açmak için `worker/README.md`.
+Testler: `node --test tests/`.
+
 ## İkinci kişinin CV'si ve ön yazısı
 
 Her yeni ilan için iki kişiye de kendi ana CV'sinden uyarlanmış CV + ön yazı üretilir ve **sadece o kişinin** Telegram
