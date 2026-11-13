@@ -155,3 +155,25 @@ Bir kerelik kurulum:
 4. Firebase Console → Firestore Database → **Rules** → repodaki `firestore.rules`'u yapıştır → **Publish**
    (belge linkleri için yeni kural var).
 Bucket ilk çalıştırmada otomatik oluşturulur. Secret'lar yoksa bu adım atlanır; CV'ler yine Telegram'a gider.
+
+## Satış: Pro abonelik (Paddle) ve sunucu aracısı
+
+Ayrıntılı plan ve senin yapacakların: `SATIS-PLANI.md`. Teknik kurulum sırası:
+
+1. **Cloudflare Worker** (`worker/cv-ai-worker.js`, adımlar `worker/README.md`). Webhook, AI ve abonelik portalı tek Worker'da.
+2. **Paddle** (önce Sandbox): Catalog → ürün "Staj Panosu Pro", iki fiyat (aylık, 3 aylık, TRY). Developer tools →
+   Notifications → yeni hedef: `https://<worker adresi>/paddle/webhook`, olaylar: `subscription.*`. Çıkan "secret key"
+   Worker'a `PADDLE_WEBHOOK_SECRET` Secret'ı olur. Authentication → client-side token ve API anahtarı oluştur.
+   Checkout ayarlarında varsayılan ödeme bağlantısı olarak `https://<site>/fiyatlar` ve onaylı alan adını gir.
+3. **`docs/config.js`**: `apiUrl`, `paddleClientToken`, `paddleEnv`, `prices` doldur (hepsi herkese açık değerler).
+4. **Firestore kuralları**: `firestore.rules` değişti (Pro aboneliği = `entitlements/{uid}`). Console → Firestore → Rules'a yapıştırıp Publish.
+5. **Hukuki metinler**: `docs/kosullar.html`, `gizlilik.html`, `kvkk.html`, `mesafeli-satis.html`, `iade.html`, `iletisim.html`
+   içindeki `[…]` alanlarını doldur, avukata okut.
+6. **Deneme**: Sandbox'ta Paddle test kartıyla (`4242 4242 4242 4242`) satın al → `/hesap` "Pro" göstermeli, panoda başvuru
+   işaretlenebilmeli; Paddle portalından iptal et → dönem sonu tarihi görünmeli.
+7. **İade:** Paddle panelinden tam iade yaparken aboneliği de hemen iptal et ("cancel immediately"); yalnızca iade, Pro erişimini kapatmaz.
+   İzinli listedeki kullanıcıların `trackers/{e-posta}/documents` kayıtlarını hesap silme sayfası silemez; böyle bir talepte Firebase Console'dan sil.
+8. Canlıya geçiş: Paddle canlı hesabında aynı ürün/fiyatlar, `paddleEnv: 'production'`, Worker'da `PADDLE_ENV=production` ve canlı anahtarlar.
+
+`firebase.json` artık temiz adresler (`/fiyatlar` → `fiyatlar.html`), her istekte önbellek doğrulaması (`no-cache`, ETag ile;
+dosya değişince bekleme olmadan yenisi gelir) ve temel güvenlik başlıkları kullanıyor.

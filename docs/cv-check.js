@@ -497,7 +497,7 @@
         const out = await aiFn(text, detectLanguage(text) || 'en', before.checks.filter(c => c.sev !== 'ok').map(c => c.id));
         const g = guardAI(text, out);
         if (g.ok) { text = out; aiUsed = true; } else aiNote = 'AI düzeltmesi güvenlik kontrolünü geçemedi (' + g.reason + '); kural tabanlı düzeltme kullanıldı.';
-      } catch (e) { aiNote = 'AI hizmetine ulaşılamadı (' + e.message + '); kural tabanlı düzeltme kullanıldı.'; }
+      } catch (e) { aiNote = (e.userMessage || 'AI hizmetine ulaşılamadı (' + e.message + ').') + ' Kural tabanlı düzeltme kullanıldı.'; }
     }
     text = normalizeText(text, ex.docx && ex.docx.headerText);
     const bytes = await buildPdf(parseCV(text));
@@ -509,11 +509,14 @@
     return { before, after, blob, fileName, text, aiUsed, aiNote };
   }
 
-  // ---------- 3) Pano arayüzü (yalnızca tarayıcı) ----------
+  // ---------- 3) Arayüz (yalnızca tarayıcı) ----------
+  // İki yerleşim: panodaki "CV kontrolü" düğmesi (#cvcheck) pencere açar; /cv sayfasındaki #cvinline kutusu
+  // aynı arayüzü sayfanın içinde gösterir (giriş gerektirmez).
 
   function mountUI() {
     const btn = document.getElementById('cvcheck');
-    if (!btn) return;
+    const inline = document.getElementById('cvinline');
+    if (!btn && !inline) return;
     const css = document.createElement('style');
     css.textContent =
       '.cvd{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:0;max-width:560px;width:calc(100% - 24px);max-height:90vh}' +
@@ -530,17 +533,18 @@
       '.cvact label{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin-bottom:10px}' +
       '.cvdiff{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:14px}.cvdiff b{font-size:28px}' +
       '.cvdl{display:inline-block;text-decoration:none}.cvd pre{white-space:pre-wrap;font-size:12px;color:var(--muted);max-height:180px;overflow:auto}' +
-      '.cvnote{color:var(--muted);font-size:12px;margin-top:10px}.cvclose{float:right}';
+      '.cvnote{color:var(--muted);font-size:12px;margin-top:10px}.cvclose{float:right}' +
+      '.cvinline{border:1px solid var(--line);background:var(--panel);border-radius:14px}.cvinline .in{padding:18px}';
     document.head.appendChild(css);
 
-    const dlg = document.createElement('dialog');
-    dlg.className = 'cvd';
+    const dlg = document.createElement(inline ? 'div' : 'dialog');
+    dlg.className = inline ? 'cvinline' : 'cvd';
     dlg.innerHTML =
-      '<div class="in"><button class="btn small cvclose" id="cvx">Kapat</button><h2>CV okunabilirlik kontrolü</h2>' +
-      '<p class="sub2">ATS\'lerin CV\'ni doğru okuyup okuyamayacağını kontrol eder. Dosyan bu tarayıcıdan dışarı çıkmaz.</p>' +
+      '<div class="in">' + (inline ? '' : '<button class="btn small cvclose" id="cvx">Kapat</button><h2>CV okunabilirlik kontrolü</h2>' +
+      '<p class="sub2">ATS\'lerin CV\'ni doğru okuyup okuyamayacağını kontrol eder. Dosyan bu tarayıcıdan dışarı çıkmaz.</p>') +
       '<label class="cvdrop" id="cvdrop">PDF veya DOCX seç ya da buraya bırak<input type="file" id="cvfile" accept=".pdf,.docx" hidden></label>' +
       '<div id="cvout" aria-live="polite"></div></div>';
-    document.body.appendChild(dlg);
+    (inline || document.body).appendChild(dlg);
 
     const out = dlg.querySelector('#cvout'), drop = dlg.querySelector('#cvdrop'), input = dlg.querySelector('#cvfile');
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -571,7 +575,14 @@
       const token = await root.firebase.auth().currentUser.getIdToken();
       const r = await fetch(root.CV_AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify({ text, lang, issues }) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) {
+        const e = new Error('HTTP ' + r.status);
+        // Eskiden her hata "ulaşılamadı" diye görünüyordu; artık Pro olmayan ve sınırı aşan kullanıcıya ne yapacağı söylenir.
+        if (r.status === 403) e.userMessage = 'AI ile düzeltme Pro üyelere açık (Fiyatlar sayfası).';
+        else if (r.status === 429) e.userMessage = 'Kısa sürede çok fazla AI isteği yapıldı; bir dakika sonra tekrar dene.';
+        else if (r.status === 413) e.userMessage = 'CV metni AI için çok uzun.';
+        throw e;
+      }
       const j = await r.json();
       if (!j || typeof j.text !== 'string') throw new Error('geçersiz yanıt');
       return j.text;
@@ -587,8 +598,13 @@
       let aiBox = null;
       if (aiAvailable()) {
         const lab = el('label'); aiBox = el('input'); aiBox.type = 'checkbox';
-        lab.append(aiBox, el('span', '', 'AI ile de düzelt: CV metni yapay zekâ sunucusuna gönderilir. Uydurma bilgi eklenirse otomatik reddedilir.'));
+        lab.append(aiBox, el('span', '', 'AI ile de düzelt (Pro): CV metni yapay zekâ sunucusuna gönderilir, saklanmaz. Uydurma bilgi eklenirse otomatik reddedilir.'));
         act.appendChild(lab);
+      } else if (root.CV_AI_URL) {
+        const tip = el('div', 'cvnote'); tip.style.margin = '0 0 10px';
+        const a = el('a', '', 'Pro'); a.href = '/fiyatlar';
+        tip.append('AI ile düzeltme için giriş yap ve ', a, '\'ya geç.');
+        act.appendChild(tip);
       }
       const go = el('button', 'btn primary', 'Hataları düzelt ve yeni PDF üret');
       go.onclick = () => fix(go, aiBox && aiBox.checked);
@@ -634,9 +650,11 @@
       } catch (e) { out.replaceChildren(el('div', 'cvi crit', 'Dosya okunamadı: ' + e.message + '. Şifreli ya da bozuk olabilir.')); }
     }
 
-    btn.hidden = false;
-    btn.onclick = () => { dlg.showModal(); };
-    dlg.querySelector('#cvx').onclick = () => dlg.close();
+    if (btn) {
+      btn.hidden = false;
+      btn.onclick = () => { if (inline) inline.scrollIntoView({ behavior: 'smooth' }); else dlg.showModal(); };
+    }
+    if (!inline) dlg.querySelector('#cvx').onclick = () => dlg.close();
     input.onchange = () => input.files[0] && run(input.files[0]);
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('on'); };
     drop.ondragleave = () => drop.classList.remove('on');

@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gizlilik Politikası · Staj Panosu</title><link rel="stylesheet" href="/site.css"></head>
+<body><!-- TASLAK: yayından önce [..] alanlarını doldurun ve bir avukata okutun. -->
+<div class="wrap">
+<nav class="nav"><a class="brand" href="/">🎯 Staj Panosu</a><a href="/">İlanlar</a><a href="/cv">CV kontrolü</a><a href="/fiyatlar">Fiyatlar</a><a href="/hesap">Hesabım</a></nav>
+<main class="legal"><h1>Gizlilik Politikası</h1><p class="muted">Son güncelleme: [YAYIN TARİHİ]</p>
+
+<p>Bu sayfa, Staj Panosu’nu kullanırken hangi verilerinin işlendiğini sade bir dille anlatır. Kanuni ayrıntılar <a href="/kvkk">KVKK Aydınlatma Metni</a>’ndedir.</p>
+<p>Veri sorumlusu: [SATICI UNVANI], [ADRES], [E-POSTA].</p>
+
+<h2>Kısaca</h2>
+<ul>
+<li>Reklam, analitik veya izleme aracı kullanmıyoruz.</li>
+<li>CV kontrolü ve kural tabanlı düzeltme tamamen tarayıcında çalışır; CV dosyan sunucumuza gönderilmez.</li>
+<li>Kart bilgilerini hiç görmeyiz; ödemeyi Paddle alır.</li>
+<li>Hesabını ve verilerini <a href="/hesap">Hesabım</a> sayfasından kendin silebilir, indirebilirsin.</li>
+</ul>
+
+<h2>Hangi verileri işliyoruz?</h2>
+<h3>Giriş yapmadan</h3>
+<p>İlan panosunu ve CV kontrolünü giriş yapmadan kullanabilirsin. Bu sırada yalnızca sitenin barındırıldığı Firebase Hosting’in erişim kayıtları (IP adresi, istek zamanı, istenen sayfa, tarayıcı bilgisi) oluşur.</p>
+
+<h3>Hesap açarsan (Firebase Authentication)</h3>
+<ul>
+<li>E-posta adresin ve kullanıcı kimliğin</li>
+<li>Google ile girersen adın ve profil fotoğrafın</li>
+<li>E-posta ile girersen şifren; şifreyi biz görmeyiz, Google tarafından özetlenmiş (hash) olarak saklanır</li>
+</ul>
+
+<h3>Hesabına bağlı kayıtlar (Firestore)</h3>
+<ul>
+<li>Başvuru takibi: ilan kimliği ve senin seçtiğin durum</li>
+<li>Telegram bildirimlerini açarsan Telegram sohbet kimliğin</li>
+<li>Abonelik kaydı (aşağıda)</li>
+</ul>
+
+<h3>Pro abonelik (Paddle)</h3>
+<p>Ödeme sayfası, kart bilgileri, fatura, vergi ve iadeler Paddle.com Market Ltd tarafından yürütülür. Paddle’dan bize yalnızca şunlar gelir: e-posta adresin, ülken, abonelik durumu, Paddle müşteri ve abonelik numaraları, dönem bitiş tarihi.</p>
+
+<h3>AI ile CV düzeltme (isteğe bağlı)</h3>
+<p>Bu özelliği kullandığında, CV metnin Cloudflare Worker üzerinden AI sağlayıcısına ([AI SAĞLAYICISI]) iletilir ve düzeltilmiş metin sana döner. Metin bizde saklanmaz. Bunun için her seferinde ayrı bir onay kutusu işaretlemen istenir; işaretlemezsen metin gönderilmez.</p>
+<p>CV’nde gerekmedikçe sağlık, din, fotoğraf gibi hassas bilgiler veya kimlik numarası bulundurmamanı öneririz.</p>
+
+<h2>Neden işliyoruz?</h2>
+<ul>
+<li>Hesabını açmak ve girişini sağlamak</li>
+<li>Başvuru takibini, bildirimleri ve satın aldığın Pro özellikleri sunmak</li>
+<li>Aboneliğinin durumunu bilmek</li>
+<li>Siteyi kötüye kullanıma karşı korumak</li>
+<li>Kanunen saklamamız gereken kayıtları tutmak</li>
+</ul>
+<p>Verilerini satmayız, reklam veya profil çıkarma için kullanmayız.</p>
+
+<h2>Kimlerle paylaşılıyor?</h2>
+<div class="tablewrap"><table>
+<tr><th>Alıcı</th><th>Ne için</th><th>Konum</th></tr>
+<tr><td>Google LLC (Firebase Authentication, Firestore, Hosting)</td><td>Giriş, veri saklama, sitenin barındırılması</td><td>ABD; Firestore ABD/AB bölgesi</td></tr>
+<tr><td>Paddle.com Market Ltd</td><td>Ödeme, fatura, vergi, iade</td><td>Birleşik Krallık</td></tr>
+<tr><td>Cloudflare, Inc.</td><td>AI düzeltme isteğinin iletilmesi (yalnızca kullanırsan)</td><td>ABD</td></tr>
+<tr><td>[AI SAĞLAYICISI]</td><td>CV metninin düzeltilmesi (yalnızca kullanırsan)</td><td>[AI SAĞLAYICISI] sunucuları</td></tr>
+<tr><td>Telegram</td><td>Bildirimlerin iletilmesi (yalnızca açarsan)</td><td>Yurt dışı</td></tr>
+</table></div>
+<p>Kanunen yetkili kurumlar talep ederse, kanunun gerektirdiği ölçüde bilgi verebiliriz. Yurt dışına aktarımın hukuki dayanağı <a href="/kvkk">KVKK Aydınlatma Metni</a>’nde anlatılır.</p>
+
+<h2>Ne kadar saklıyoruz?</h2>
+<ul>
+<li>Hesap verileri: hesabını silene kadar.</li>
+<li>Hesabını silince başvuru durumların, Telegram bağlantın ve diğer hesap verilerin silinir.</li>
+<li>Abonelik ve satışla ilgili kayıtlar: mesafeli sözleşme kayıtları 3 yıl (Mesafeli Sözleşmeler Yönetmeliği md. 20), ticari defter ve belge niteliğindekiler 10 yıl (TTK md. 82, Vergi Usul Kanunu).</li>
+<li>AI düzeltme metni: saklanmaz.</li>
+</ul>
+
+<h2>Çerezler ve yerel depolama</h2>
+<p>Reklam, analitik veya izleme çerezi kullanmıyoruz. Tarayıcında yalnızca hizmetin çalışması için zorunlu olan şu bilgiler tutulur:</p>
+<div class="tablewrap"><table>
+<tr><th>Ne</th><th>Neden</th><th>Ne zaman silinir</th></tr>
+<tr><td>Firebase oturum bilgisi (tarayıcı depolaması)</td><td>Giriş yaptığında oturumunu açık tutmak</td><td>Çıkış yaptığında veya tarayıcı verisini temizlediğinde</td></tr>
+<tr><td>Son ziyaret tarihi (yerel depolama)</td><td>Son ziyaretinden beri eklenen ilanları göstermek</td><td>Tarayıcı verisini temizlediğinde</td></tr>
+</table></div>
+<p>Bunlar zorunlu olduğu için onay istemiyoruz. Ödeme sırasında açılan Paddle ödeme penceresi Paddle’a aittir ve kendi çerez/gizlilik kurallarına tabidir.</p>
+
+<h2>Hakların</h2>
+<p>Verilerine erişme, düzeltme, silme ve KVKK md. 11’deki diğer hakların vardır. Çoğunu kendin kullanabilirsin:</p>
+<ul>
+<li><a href="/hesap">Hesabım</a> → “Verilerimi indir”: hesabına bağlı verilerin bir kopyası</li>
+<li><a href="/hesap">Hesabım</a> → “Hesabımı sil”: hesabın ve hesap verilerin silinir</li>
+</ul>
+<p>Diğer talepler için [E-POSTA] adresine yaz; en geç 30 gün içinde yanıt veririz. Usul için <a href="/kvkk">KVKK Aydınlatma Metni</a>’ne bak.</p>
+
+<h2>Güvenlik</h2>
+<p>Verilere erişim yalnızca hesap sahibine ve gerekli olduğunda bize açıktır; bağlantılar şifrelidir (HTTPS). Hiçbir sistem tamamen güvenli değildir; bir ihlal olursa kanunun öngördüğü şekilde Kurula ve sana bildiririz.</p>
+
+<h2>Değişiklikler</h2>
+<p>Bu politikayı güncellersek tarihi yukarıda değişir; esaslı değişiklikleri hesabı olanlara e-posta ile bildiririz.</p>
+
+</main>
+<footer><a href="/kosullar">Kullanım koşulları</a><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK aydınlatma</a><a href="/mesafeli-satis">Mesafeli satış</a><a href="/iade">İade ve cayma</a><a href="/iletisim">İletişim</a><br>© 2026 [SATICI UNVANI]</footer>
+</div></body></html>

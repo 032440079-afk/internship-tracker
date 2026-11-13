@@ -77,6 +77,7 @@ def render(offers: list[dict], generated_at: str) -> str:
     return (HTML_TEMPLATE.replace("__DATA_JSON__", data_json)
             .replace("__V_AUTH__", asset_version("auth-ui.js"))
             .replace("__V_CV__", asset_version("cv-check.js"))
+            .replace("__V_CONFIG__", asset_version("config.js"))
             .replace("__GENERATED_AT__", generated_at)
             .replace("__TOTAL__", str(sum(1 for o in offers if not o.get("stale")))))
 
@@ -109,6 +110,11 @@ h1{font-size:20px;margin:0}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#0b1020;font-weight:600}
 .btn.small{padding:5px 9px;font-size:12px}
 #cvcheck{margin-left:auto}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:0 0 10px}
+.links a{color:var(--muted);text-decoration:none}.links a:hover{color:var(--text)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:16px 0 26px;color:var(--muted);font-size:13px}
+footer a{color:var(--muted);margin-right:12px;text-decoration:none;display:inline-block;margin-bottom:6px}
+.banner a{color:var(--accent)}
 .user{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
 .banner{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--muted)}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -151,7 +157,8 @@ border-radius:10px;padding:10px 14px;font-size:14px;display:none;gap:12px;align-
   <button class="btn" id="cvcheck" hidden>📄 CV kontrolü</button>
   <div class="user" id="user"><button class="btn primary" id="login" hidden>Google ile giriş</button></div>
 </header>
-<div class="meta">Son güncelleme: __GENERATED_AT__ · __TOTAL__ ilan</div>
+<nav class="links"><a href="/cv">Ücretsiz CV kontrolü</a><a href="/fiyatlar">Fiyatlar</a><a href="/hesap">Hesabım</a></nav>
+<div class="meta">Son güncelleme: __GENERATED_AT__ · __TOTAL__ ilan · İlanlar şirketlerin ve iş sitelerinin herkese açık sayfalarından derlenir; başvuru ilgili sitede yapılır.</div>
 <div class="banner" id="banner" hidden></div>
 <div class="stats" id="stats" hidden></div>
 <div class="tabs" id="tabs" hidden></div>
@@ -167,6 +174,7 @@ border-radius:10px;padding:10px 14px;font-size:14px;display:none;gap:12px;align-
 <div class="count" id="count"></div>
 <div id="list"></div>
 <button class="btn more" id="more" hidden>Daha fazla göster</button>
+<footer><a href="/kosullar">Kullanım koşulları</a><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK aydınlatma</a><a href="/mesafeli-satis">Mesafeli satış</a><a href="/iade">İade ve cayma</a><a href="/iletisim">İletişim</a></footer>
 </div>
 <div class="toast" id="toast"><span id="toastText"></span><button id="undo">Geri al</button></div>
 
@@ -347,7 +355,7 @@ async function onUser(u){
   if (!u) {
     $('user').innerHTML = '<button class="btn primary" id="login">Giriş yap / Kaydol</button>';
     $('login').onclick = () => openAuth('signin');
-    banner('Başvurularını işaretlemek ve takip etmek için <b>giriş yap ya da kaydol</b>. Giriş yapmadan sadece ilan listesi görünür.');
+    banner('İlanlar herkese açık. Başvurularını işaretleyip takip etmek için <b>giriş yap</b> (<a href="/fiyatlar">Pro</a>). CV\'ni <a href="/cv">ücretsiz kontrol et</a>.');
     $('sortFit').hidden = true; render(); return;
   }
   $('user').innerHTML = esc(u.email) + ' <button class="btn small" id="logout">Çıkış</button>';
@@ -356,12 +364,24 @@ async function onUser(u){
   if (window.AuthUI && AuthUI.needsVerification(u)) { AuthUI.showVerifyBanner(u); $('sortFit').hidden = true; render(); return; }
   if (window.AuthUI) AuthUI.close();
   const email = u.email.toLowerCase();
+  // Erişim iki yoldan: izinli liste (allowed/{email}, uygunluk puanı ve belgeler dahil) ya da geçerli Pro aboneliği
+  // (entitlements/{uid}, yalnızca başvuru takibi). Eskiden yalnızca izinli liste vardı.
+  let access = false;
   try {
     const me = await db.collection('allowed').doc(email).get();
     const d = me.exists ? me.data() : {};
     profile = typeof d.profile === 'number' ? d.profile : d.owner ? 0 : -1;
-  } catch (e) {
-    banner('Bu hesabın (' + esc(u.email) + ') panoya erişim izni yok. Kullanabilmen için panonun sahibinin seni izinli listeye eklemesi gerekir.');
+    access = true;
+  } catch (e) {}
+  if (!access) {
+    try {
+      const ent = await db.collection('entitlements').doc(u.uid).get();
+      const until = ent.exists && ent.data().validUntil;
+      access = !!(until && until.toDate && until.toDate() > new Date());
+    } catch (e) {}
+  }
+  if (!access) {
+    banner('Başvuru takibi <a href="/fiyatlar">Pro</a> üyelikte. Pro\'ya geçtiysen birkaç saniye sonra sayfayı yenile. CV kontrolü ücretsiz: <a href="/cv">CV kontrolü</a>.');
     user = null; render(); return;
   }
   banner('');
@@ -397,7 +417,7 @@ fetch('/__/firebase/init.json').then(r => { if (!r.ok) throw new Error(r.status)
   auth.onAuthStateChanged(onUser);
 }).catch(() => { banner('Giriş henüz ayarlanmadı; şimdilik sadece ilan listesi görünüyor.'); });
 </script>
-<script>window.CV_AI_URL = '';  // AI Worker adresi (worker/cv-ai-worker.js); boşsa AI seçeneği görünmez</script>
+<script src="/config.js?v=__V_CONFIG__"></script>
 <script src="/cv-check.js?v=__V_CV__" defer></script>
 </body></html>
 """

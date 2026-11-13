@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ücretsiz CV ATS kontrolü · Staj Panosu</title><meta name="description" content="CV’nin işe alım sistemlerince (ATS) okunup okunamadığını ücretsiz kontrol et, düzeltilmiş PDF indir. Dosyan tarayıcından çıkmaz."><link rel="stylesheet" href="/site.css"></head>
+<body><div class="wrap">
+<nav class="nav"><a class="brand" href="/">🎯 Staj Panosu</a><a href="/">İlanlar</a><a href="/cv" aria-current="page">CV kontrolü</a><a href="/fiyatlar">Fiyatlar</a><a href="/hesap">Hesabım</a></nav>
+<div class="note" id="banner" hidden></div>
+<main>
+<h1>CV'n ATS'den sağlam geçiyor mu?</h1>
+<p class="muted">Büyük şirketler başvuruları önce bir başvuru takip sistemine (ATS) okutur. İki sütunlu tasarımlar, tablolar,
+ikonlar ve resim olarak kaydedilmiş metinler bu sistemlerde karışır ya da hiç okunmaz. CV'ni yükle; okunabilirliğini
+puanlayalım, sorunları gösterelim ve tek sütunlu, temiz bir PDF'ini üretip onu da yeniden test edelim.</p>
+<p><b>Ücretsiz, kayıt gerekmez.</b> Dosyan sunucuya gönderilmez; bütün işlem bu tarayıcıda yapılır.</p>
+<div id="cvinline" style="margin:18px 0 26px"></div>
+<h2>Neyi kontrol ediyoruz?</h2>
+<div class="grid">
+<div class="card"><b>Metin okunabiliyor mu?</b><p class="muted">Taranmış ya da resim olarak kaydedilmiş CV'leri, bozuk karakterleri ve harf aralığı hilelerini yakalar.</p></div>
+<div class="card"><b>Düzen</b><p class="muted">Sütunlar, tablolar, metin kutuları ve üst/alt bilgiye konmuş iletişim bilgileri.</p></div>
+<div class="card"><b>Bölümler ve tarihler</b><p class="muted">Deneyim, Eğitim, Beceriler gibi standart başlıklar; tutarlı tarih biçimi; iletişim bilgisi.</p></div>
+</div>
+<h2>Düzeltme ne yapar, ne yapmaz?</h2>
+<p>Metnini tek sütuna dizer, başlıkları ve tarihleri standartlaştırır, sade bir yazı tipiyle yeni PDF üretir ve o PDF'i yeniden test eder.
+<b>Yeni bilgi eklemez</b>: CV'nde olmayan bir şirket, rakam ya da beceri asla yazılmaz. Göndermeden önce yeni PDF'i yine de gözden geçir.</p>
+<div class="note">Puan bir okunabilirlik göstergesidir; belirli bir şirketin sisteminden geçeceğini ya da işe alınacağını garanti etmez.</div>
+<h2>Daha fazlası: Pro</h2>
+<p>Avrupa'daki mühendislik stajlarını her gece toplayan panoda başvurularını takip et, CV'ni yapay zekâ ile (uydurma korumalı) düzenle.
+<a href="/fiyatlar">Fiyatlara bak →</a></p>
+</main>
+<footer><a href="/kosullar">Kullanım koşulları</a><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK aydınlatma</a><a href="/mesafeli-satis">Mesafeli satış</a><a href="/iade">İade ve cayma</a><a href="/iletisim">İletişim</a><br>© 2026 [SATICI UNVANI]</footer>
+</div>
+<script src="/config.js"></script>
+<script src="/auth-ui.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
+<script src="/site.js"></script>
+<script src="/cv-check.js"></script>
+</body></html>

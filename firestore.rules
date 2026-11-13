@@ -3,6 +3,8 @@ rules_version = '2';
 // - Sadece allowed/{email} listesindeki (ALLOWED_EMAILS secret'i) Google hesaplari bir sey okuyabilir.
 // - Herkes sadece kendi basvuru durumlarini (trackers/{kendi e-postasi}) okuyup yazabilir.
 // - Ilan kayitlari, Telegram baglantilari vb. disaridan okunamaz.
+// - Pro abonelik: entitlements/{uid} sadece sunucu (Paddle webhook'u, Worker) yazar; kullanici yalnizca kendininkini okur.
+//   Gecerli Pro aboneligi olan herkes basvuru takibini kullanir. Uygunluk puani ve belgeler hala izinli listeye ozel.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedInEmail() {
@@ -13,9 +15,20 @@ service cloud.firestore {
       return signedInEmail() != ''
         && exists(/databases/$(database)/documents/allowed/$(signedInEmail()));
     }
+    function hasPro() {
+      return signedInEmail() != ''
+        && exists(/databases/$(database)/documents/entitlements/$(request.auth.uid))
+        && get(/databases/$(database)/documents/entitlements/$(request.auth.uid)).data.validUntil > request.time;
+    }
+    function canTrack() {
+      return isAllowed() || hasPro();
+    }
 
     match /allowed/{email} {
       allow read: if isAllowed() && email == signedInEmail();
+    }
+    match /entitlements/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
     }
     match /matches/{offerId} {
       allow read: if isAllowed();
@@ -25,8 +38,9 @@ service cloud.firestore {
       allow read: if isAllowed() && email == signedInEmail();
     }
     match /trackers/{email}/applications/{offerId} {
-      allow read, delete: if isAllowed() && email == signedInEmail();
-      allow create, update: if isAllowed() && email == signedInEmail()
+      // Okuma ve silme abonelik bitse de serbest: kullanici verisini indirebilmeli ve hesabini silebilmeli (KVKK md. 11)
+      allow read, delete: if signedInEmail() != '' && email == signedInEmail();
+      allow create, update: if canTrack() && email == signedInEmail()
         && request.resource.data.status in ['applied', 'interview', 'rejected', 'offer', 'skip'];
     }
     match /{document=**} {

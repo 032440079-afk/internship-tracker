@@ -39,12 +39,12 @@ test('belirteç yoksa 401, geçersizse 403', async () => {
 });
 
 test('e-posta doğrulanmamış ya da izinli listede değilse 403', async () => {
-  assert.strictEqual((await handle(req(), ENV, fakeFetch({ email: 'ok@example.com', emailVerified: false }))).status, 403);
-  assert.strictEqual((await handle(req(), ENV, fakeFetch({ email: 'baska@example.com', emailVerified: true }))).status, 403);
+  assert.strictEqual((await handle(req(), ENV, fakeFetch({ localId: 'uid1234567890', email: 'ok@example.com', emailVerified: false }))).status, 403);
+  assert.strictEqual((await handle(req(), ENV, fakeFetch({ localId: 'uid1234567890', email: 'baska@example.com', emailVerified: true }))).status, 403);
 });
 
 test('başarılı çağrı: anahtar yalnızca LLM isteğinde, CV <cv> içinde veri olarak, kod çiti temizlenir', async () => {
-  const r = await handle(req(), ENV, fakeFetch({ email: 'OK@example.com', emailVerified: true }));
+  const r = await handle(req(), ENV, fakeFetch({ localId: 'uid1234567890', email: 'OK@example.com', emailVerified: true }));
   assert.strictEqual(r.status, 200);
   const out = await r.json();
   assert.deepStrictEqual(out, { text: 'Ad Soyad' });
@@ -58,19 +58,19 @@ test('başarılı çağrı: anahtar yalnızca LLM isteğinde, CV <cv> içinde ve
 });
 
 test('çok uzun metin 413, boş metin 400', async () => {
-  const user = { email: 'ok@example.com', emailVerified: true };
+  const user = { localId: 'uid1234567890', email: 'ok@example.com', emailVerified: true };
   assert.strictEqual((await handle(req({ body: { text: 'x'.repeat(20001) } }), ENV, fakeFetch(user))).status, 413);
   assert.strictEqual((await handle(req({ body: { text: '  ' } }), ENV, fakeFetch(user))).status, 400);
 });
 
 test('dakikada 5 istekten sonra 429', async () => {
-  const user = { email: 'ok@example.com', emailVerified: true };
+  const user = { localId: 'uid1234567890', email: 'ok@example.com', emailVerified: true };
   for (let i = 0; i < 5; i++) assert.strictEqual((await handle(req(), ENV, fakeFetch(user))).status, 200);
   assert.strictEqual((await handle(req(), ENV, fakeFetch(user))).status, 429);
 });
 
 test('AI hizmeti hata verirse ayrıntı sızdırılmadan 502', async () => {
-  const user = { email: 'ok@example.com', emailVerified: true };
+  const user = { localId: 'uid1234567890', email: 'ok@example.com', emailVerified: true };
   const r = await handle(req(), ENV, fakeFetch(user, new Response('secret upstream detail', { status: 500 })));
   assert.strictEqual(r.status, 502);
   assert.ok(!(await r.text()).includes('secret upstream detail'));
