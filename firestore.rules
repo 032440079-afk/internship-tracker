@@ -30,6 +30,10 @@ service cloud.firestore {
     match /entitlements/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
     }
+    // Tek seferlik ucretsiz AI duzeltme hakki: sadece Worker yazar, kullanici kendininkini okur (kullanildi mi?)
+    match /freeUses/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
     match /matches/{offerId} {
       allow read: if isAllowed();
     }

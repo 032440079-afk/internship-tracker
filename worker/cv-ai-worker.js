@@ -148,6 +148,21 @@ async function setDoc(env, path, data, fetchImpl) {
   if (!r.ok) throw new Error('firestore set ' + r.status);
 }
 
+/** Belgeyi yalnızca yoksa oluşturur (Firestore ön koşulu, tek işlemde). Varsa false döner. */
+async function createDoc(env, path, data, fetchImpl) {
+  const r = await fetchImpl(docUrl(env, path) + '?currentDocument.exists=false', {
+    method: 'PATCH', headers: { Authorization: 'Bearer ' + await googleToken(env, fetchImpl), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: toFields(data) }),
+  });
+  if (r.status === 409 || r.status === 400) return false;  // ALREADY_EXISTS / FAILED_PRECONDITION
+  if (!r.ok) throw new Error('firestore create ' + r.status);
+  return true;
+}
+
+async function deleteDoc(env, path, fetchImpl) {
+  await fetchImpl(docUrl(env, path), { method: 'DELETE', headers: { Authorization: 'Bearer ' + await googleToken(env, fetchImpl) } });
+}
+
 const isActive = (ent, now = Date.now()) => !!(ent && ent.validUntil instanceof Date && ent.validUntil.getTime() > now);
 
 // ---------- AI ile CV düzeltme ----------
@@ -162,13 +177,26 @@ async function handleAI(req, env, fetchImpl, cors) {
     try { allowed = isActive(await getDoc(env, 'entitlements/' + user.uid, fetchImpl)); }
     catch (e) { return json({ error: 'upstream' }, 502, cors); }
   }
-  if (!allowed) return json({ error: 'forbidden' }, 403, cors);
+  // Pro olmayan her doğrulanmış hesaba bir kez ücretsiz AI düzeltme (deneme). Hak freeUses/{uid} belgesiyle tutulur.
+  const free = !allowed;
+  if (free && !env.FIREBASE_SERVICE_ACCOUNT) return json({ error: 'forbidden' }, 403, cors);
   if (rateLimited('ai:' + user.uid)) return json({ error: 'rate' }, 429, cors);
 
   let body;
   try { body = await req.json(); } catch (e) { return json({ error: 'json' }, 400, cors); }
   if (!body || typeof body.text !== 'string' || !body.text.trim()) return json({ error: 'text' }, 400, cors);
   if (body.text.length > MAX_CHARS) return json({ error: 'too_long' }, 413, cors);
+
+  // Hak, AI çağrısından ÖNCE tek işlemle ayrılır: aynı anda gelen iki istek ikisini de kullanamaz.
+  // AI başarısız olursa hak geri verilir (kullanıcı hizmet almadan hakkını kaybetmesin).
+  const freePath = 'freeUses/' + user.uid;
+  if (free) {
+    let reserved;
+    try { reserved = await createDoc(env, freePath, { usedAt: new Date() }, fetchImpl); }
+    catch (e) { return json({ error: 'upstream' }, 502, cors); }
+    if (!reserved) return json({ error: 'free_used' }, 403, cors);
+  }
+  const refund = async () => { if (free) { try { await deleteDoc(env, freePath, fetchImpl); } catch (e) {} } };
   const lang = LANGS.has(body.lang) ? body.lang : 'en';
   const issues = Array.isArray(body.issues) ? body.issues.filter(x => typeof x === 'string').slice(0, 12).join(', ') : '';
 
@@ -185,12 +213,12 @@ async function handleAI(req, env, fetchImpl, cors) {
         ],
       }),
     });
-  } catch (e) { return json({ error: 'upstream' }, 502, cors); }
-  if (!r.ok) return json({ error: 'upstream' }, 502, cors);
+  } catch (e) { await refund(); return json({ error: 'upstream' }, 502, cors); }
+  if (!r.ok) { await refund(); return json({ error: 'upstream' }, 502, cors); }
   const content = (((await r.json()).choices || [])[0] || {}).message?.content;
-  if (typeof content !== 'string' || !content.trim()) return json({ error: 'empty' }, 502, cors);
+  if (typeof content !== 'string' || !content.trim()) { await refund(); return json({ error: 'empty' }, 502, cors); }
   const text = content.replace(/^```[a-z]*\n?/i, '').replace(/\n?```\s*$/, '').trim();
-  return json({ text }, 200, cors);
+  return json(free ? { text, free: true } : { text }, 200, cors);
 }
 
 // ---------- Paddle ----------

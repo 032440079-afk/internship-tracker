@@ -16,7 +16,7 @@ const ENV = {
 const UID = 'abcDEF1234567890';
 
 // Sahte Google/Firestore/Paddle/LLM: belgeler bellekte tutulur
-let db, calls;
+let db, calls, llmFails = false;
 function backend(user) {
   return async (url, init = {}) => {
     calls.push({ url, init });
@@ -27,16 +27,20 @@ function backend(user) {
     }
     if (url.startsWith('https://firestore.googleapis.com/')) {
       assert.strictEqual(init.headers.Authorization, 'Bearer gtok');
-      const path = url.split('/documents/')[1];
-      if (init.method === 'PATCH') { db[path] = JSON.parse(init.body).fields; return new Response('{}'); }
+      const [path, query] = url.split('/documents/')[1].split('?');
+      if (init.method === 'DELETE') { delete db[path]; return new Response('{}'); }
+      if (init.method === 'PATCH') {
+        if (query === 'currentDocument.exists=false' && db[path]) return new Response('{"error":{"status":"ALREADY_EXISTS"}}', { status: 409 });
+        db[path] = JSON.parse(init.body).fields; return new Response('{}');
+      }
       return db[path] ? new Response(JSON.stringify({ fields: db[path] })) : new Response('{}', { status: 404 });
     }
     if (url.includes('/portal-sessions')) return new Response(JSON.stringify({ data: { urls: { general: { overview: 'https://customer-portal.paddle.com/cpl_x' } } } }));
-    if (url.includes('/chat/completions')) return new Response(JSON.stringify({ choices: [{ message: { content: 'Ad Soyad' } }] }));
+    if (url.includes('/chat/completions')) return llmFails ? new Response('x', { status: 500 }) : new Response(JSON.stringify({ choices: [{ message: { content: 'Ad Soyad' } }] }));
     throw new Error('beklenmeyen istek ' + url);
   };
 }
-test.beforeEach(() => { db = {}; calls = []; hits.clear(); _resetTokenCache(); });
+test.beforeEach(() => { db = {}; calls = []; llmFails = false; hits.clear(); _resetTokenCache(); });
 
 const sign = (body, ts = Math.floor(Date.now() / 1000), secret = SECRET) => `ts=${ts};h1=${createHmac('sha256', secret).update(ts + ':' + body).digest('hex')}`;
 function event(over = {}, data = {}) {
@@ -116,13 +120,39 @@ test('bilinmeyen fiyat, uid\'siz ve abonelik dışı olaylar yok sayılır', asy
 const aiReq = () => new Request('https://w.example/ai', { method: 'POST', headers: { Origin: 'https://app.example', Authorization: 'Bearer t', 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Ad Soyad', lang: 'tr' }) });
 const user = (email = 'pro@example.com') => ({ localId: UID, email, emailVerified: true });
 
-test('AI: Pro aboneliği olan kullanıcı geçer, süresi dolmuş olan 403', async () => {
+test('AI: Pro sınırsız; ücretsiz hak harcanmaz', async () => {
   db['entitlements/' + UID] = { validUntil: { timestampValue: new Date(Date.now() + 86400000).toISOString() } };
+  for (let i = 0; i < 3; i++) {
+    const r = await handle(aiReq(), ENV, backend(user()));
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual((await r.json()).free, undefined);
+  }
+  assert.ok(!db['freeUses/' + UID]);
+});
+
+test('AI: Pro olmayan hesaba bir kez ücretsiz, ikincisi 403 free_used', async () => {
+  db['entitlements/' + UID] = { validUntil: { timestampValue: new Date(Date.now() - 1000).toISOString() } };  // süresi dolmuş
+  const r1 = await handle(aiReq(), ENV, backend(user()));
+  assert.strictEqual(r1.status, 200);
+  assert.strictEqual((await r1.json()).free, true);
+  assert.ok(db['freeUses/' + UID]);
+  const r2 = await handle(aiReq(), ENV, backend(user()));
+  assert.strictEqual(r2.status, 403);
+  assert.strictEqual((await r2.json()).error, 'free_used');
+});
+
+test('AI: hizmet hata verirse ücretsiz hak geri verilir', async () => {
+  llmFails = true;
+  assert.strictEqual((await handle(aiReq(), ENV, backend(user()))).status, 502);
+  assert.ok(!db['freeUses/' + UID]);
+  llmFails = false;
   assert.strictEqual((await handle(aiReq(), ENV, backend(user()))).status, 200);
-  db['entitlements/' + UID] = { validUntil: { timestampValue: new Date(Date.now() - 1000).toISOString() } };
-  assert.strictEqual((await handle(aiReq(), ENV, backend(user()))).status, 403);
-  delete db['entitlements/' + UID];
-  assert.strictEqual((await handle(aiReq(), ENV, backend(user()))).status, 403);
+});
+
+test('AI: geçersiz istek ücretsiz hakkı harcamaz', async () => {
+  const bad = new Request('https://w.example/ai', { method: 'POST', headers: { Origin: 'https://app.example', Authorization: 'Bearer t', 'Content-Type': 'application/json' }, body: JSON.stringify({ text: '  ' }) });
+  assert.strictEqual((await handle(bad, ENV, backend(user()))).status, 400);
+  assert.ok(!db['freeUses/' + UID]);
 });
 
 test('AI: izinli listedeki kullanıcı abonelik olmadan geçer', async () => {

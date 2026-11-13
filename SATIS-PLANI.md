@@ -11,7 +11,7 @@ Bu belge Staj Panosu'nun iki kişilik kişisel araçtan ücretli bir ürüne dö
 | CV okunabilirlik (ATS) puanı ve hata listesi | ✓ | ✓ |
 | Kural tabanlı düzeltme + temiz PDF + yeniden test | ✓ | ✓ |
 | Başvuru takibi (Başvurdum / Görüşme / Red / Kabul) | | ✓ |
-| AI ile CV düzeltme (uydurma korumalı) | | ✓ |
+| AI ile CV düzeltme (uydurma korumalı) | 1 kez (giriş yapınca) | ✓ sınırsız |
 | Kişisel uygunluk puanı, uyarlanmış CV / ön yazı, Telegram uyarıları | | Faz 4 (aşağıda) |
 
 **Neden böyle:** CV kontrolü tamamen tarayıcıda çalışır, bize maliyeti sıfırdır; ücretsiz kalması kullanıcı getirir.
@@ -19,7 +19,7 @@ Parası ödenen her özellik sunucuda zorlanır (Firestore kuralı ya da Worker)
 özellik, kodu okuyan biri tarafından açılabileceği için ücretli yapılmadı.
 
 **Fiyat (varsayılan olarak uygulandı, 2026-11-13)** — rakipler: Teal+ $29/30 gün, Huntr $40/ay, Jobscan $49.95/ay; hedef kitle öğrenci:
-aylık **₺149**, 3 aylık **₺349** (staj dönemi), KDV dahil; **7 gün ücretsiz deneme** (hesap başına bir kez, sunucuda zorlanır); 14 gün koşulsuz iade.
+aylık **₺149**, 3 aylık **₺349** (staj dönemi), KDV dahil; **deneme: her hesaba 1 kez ücretsiz AI ile CV düzeltme**, kart gerekmez (sunucuda tek işlemle zorlanır; AI hata verirse hak geri verilir); 14 gün koşulsuz iade.
 Kesinti sonrası sana kalan (USD/TRY ≈ 50,4; KDV %20 ve Paddle %5 + $0,50 düşülünce): aylıkta ~₺92, 3 aylıkta ~₺248 (~₺83/ay).
 Sabit gider ayda ~₺5.000 sayılırsa (mali müşavir tahmini ₺3–5 bin, doğrulanmadı; Paddle para çekme $15/çekim) başabaş ~55 aktif abone.
 Fiyatı değiştirmek için: Paddle'daki fiyat + `docs/config.js` `priceLabels` + `docs/mesafeli-satis.html` tutarları.
@@ -65,7 +65,7 @@ Pro'nun ilk sürümü bunsuz çıkabilir; fiyat sayfası bu özellikleri "yakın
 
 ## 5. Senin yapacakların [Sen] (sırayla)
 
-1. **Karar (varsayılan uygulandı):** ücretsiz/Pro ayrımı, ₺149 / ₺349 ve 7 gün deneme; değiştirmek istersen söyle.
+1. **Karar (varsayılan uygulandı):** ücretsiz/Pro ayrımı, ₺149 / ₺349 ve hesap başına 1 ücretsiz AI düzeltme; değiştirmek istersen söyle.
 2. **Karar:** Bundesagentur kaynağı ticari sürümde kapatılsın mı?
 3. **Karar:** 14 günlük koşulsuz iade yalnızca ilk satın almada mı, her yenilemede de mi geçerli? (Metinler şu an yalnızca ilk alımı söylüyor.)
    Telegram bildirimleri yurt dışı aktarım olarak metinlerde yer alsın mı (yalnızca izinli kullanıcılar kullanıyor)?

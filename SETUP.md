@@ -161,7 +161,7 @@ Bucket ilk çalıştırmada otomatik oluşturulur. Secret'lar yoksa bu adım atl
 Ayrıntılı plan ve senin yapacakların: `SATIS-PLANI.md`. Teknik kurulum sırası:
 
 1. **Cloudflare Worker** (`worker/cv-ai-worker.js`, adımlar `worker/README.md`). Webhook, AI ve abonelik portalı tek Worker'da.
-2. **Paddle** (önce Sandbox): Catalog → ürün "Staj Panosu Pro", iki fiyat (aylık ₺149, 3 aylık ₺349, TRY, vergi dahil), her ikisine 7 günlük deneme (trial). Developer tools →
+2. **Paddle** (önce Sandbox): Catalog → ürün "Staj Panosu Pro", iki fiyat (aylık ₺149, 3 aylık ₺349, TRY, vergi dahil). Paddle'da deneme (trial) **açma**: deneme, her hesaba bir kez verilen ücretsiz AI düzeltmesidir (Worker'da, `freeUses/{uid}`). Developer tools →
    Notifications → yeni hedef: `https://<worker adresi>/paddle/webhook`, olaylar: `subscription.*`. Çıkan "secret key"
    Worker'a `PADDLE_WEBHOOK_SECRET` Secret'ı olur. Authentication → client-side token ve API anahtarı oluştur.
    Checkout ayarlarında varsayılan ödeme bağlantısı olarak `https://<site>/fiyatlar` ve onaylı alan adını gir.

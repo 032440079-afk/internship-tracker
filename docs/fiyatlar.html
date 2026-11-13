@@ -14,6 +14,7 @@
 <li>Avrupa mühendislik stajları panosu (her gece güncellenir)</li>
 <li>CV okunabilirlik (ATS) puanı ve hata listesi</li>
 <li>Kural tabanlı düzeltme, temiz PDF ve yeniden test</li>
+<li>1 kez ücretsiz AI ile CV düzeltme (giriş yapınca)</li>
 <li>Kayıt gerekmez; CV'n tarayıcından çıkmaz</li>
 </ul>
 <a class="btn" href="/cv">CV'mi kontrol et</a>
@@ -26,7 +27,7 @@
 </div>
 <div class="price"><span id="amount">—</span> <small id="per">/ ay</small></div>
 <div class="muted" style="font-size:13px" id="priceNote">Vergiler dahil. Otomatik yenilenir, istediğin zaman iptal edebilirsin.</div>
-<div style="font-size:14px;margin-top:6px;color:var(--green)" id="trialNote" hidden></div>
+<div style="font-size:14px;margin-top:6px;color:var(--green)">Önce dene: giriş yapan her hesaba <b>1 ücretsiz AI ile CV düzeltme</b>, kart gerekmez (<a href="/cv">CV kontrolü</a>).</div>
 <ul class="feat">
 <li>Ücretsiz plandaki her şey</li>
 <li>Başvuru takibi: Başvurdum / Görüşme / Red / Kabul, istatistikler</li>
@@ -35,7 +36,7 @@
 </ul>
 <div class="card" style="background:var(--panel2);font-size:13px" id="preinfo">
 <b>Satın almadan önce</b>
-<p style="margin:6px 0">Hizmet: Staj Panosu Pro dijital abonelik, hemen etkinleşir.<span id="trialInfo"></span> Ödemeyi yetkili satıcımız
+<p style="margin:6px 0">Hizmet: Staj Panosu Pro dijital abonelik, ödemeden hemen sonra etkinleşir. Ödemeyi yetkili satıcımız
 <b>Paddle</b> alır ve faturayı o keser. <b>14 gün içinde gerekçe göstermeden tam iade</b> isteyebilirsin
 (<a href="/iade">iade ve cayma</a>).</p>
 <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="consent">
@@ -80,12 +81,6 @@ Siparişin ödeme yükümlülüğü doğurduğunu biliyorum.</span></label>
   $('pMonthly').onclick = () => { period = 'monthly'; showPrice(); };
   $('pQuarterly').onclick = () => { period = 'quarterly'; showPrice(); };
   showPrice();
-  const trial = Number(cfg.trialDays) || 0;
-  if (trial > 0) {
-    $('trialNote').hidden = false;
-    $('trialNote').textContent = 'İlk ' + trial + ' gün ücretsiz. Deneme bitmeden iptal edersen ücret alınmaz. Deneme hesap başına bir kez.';
-    $('trialInfo').textContent = ' İlk ' + trial + ' gün ücretsizdir; deneme bitince seçtiğin dönemin ücreti kayıtlı kartından otomatik çekilir. Deneme hesap başına bir kez verilir.';
-  }
 
   function loadPaddle() {
     if (paddleReady) return paddleReady;

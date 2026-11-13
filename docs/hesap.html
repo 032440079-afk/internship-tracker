@@ -23,6 +23,7 @@
 <a class="btn primary" id="upgrade" href="/fiyatlar" hidden>Pro'ya geç</a>
 </div>
 <div class="muted" style="font-size:13px;margin-top:8px" id="manageMsg"></div>
+<div class="muted" style="font-size:13px;margin-top:8px" id="freeUse"></div>
 </div>
 <div class="card">
 <h2 style="margin-top:0">Verilerin</h2>
@@ -78,12 +79,21 @@ saklanır (<a href="/kvkk">KVKK aydınlatma metni</a>). Aktif bir aboneliğin va
     }
   }
 
+  async function loadFree() {
+    try {
+      const s = await Site.ready; if (!s || !s.db) return;
+      const d = await s.db.collection('freeUses').doc(user.uid).get();
+      $('freeUse').innerHTML = d.exists ? 'Ücretsiz AI düzeltme hakkını kullandın.'
+        : 'Bir ücretsiz AI ile CV düzeltme hakkın var: <a href="/cv">CV kontrolü</a>.';
+    } catch (e) {}
+  }
+
   Site.onUser(u => {
     user = u;
     $('signedOut').hidden = !!u; $('signedIn').hidden = !u;
     if (!u) return;
     $('email').textContent = u.email;
-    if (Site.verified(u)) loadPlan(10); else $('plan').textContent = 'Planını görmek için e-posta adresini doğrula.';
+    if (Site.verified(u)) { loadPlan(10); loadFree(); } else $('plan').textContent = 'Planını görmek için e-posta adresini doğrula.';
   });
   Site.ready.then(s => { if (!s) Site.banner('Giriş henüz ayarlanmadı.'); });
 

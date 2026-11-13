@@ -549,7 +549,7 @@
     const out = dlg.querySelector('#cvout'), drop = dlg.querySelector('#cvdrop'), input = dlg.querySelector('#cvfile');
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const LEVEL = { good: ['İyi: ATS okunabilirliği yüksek', 'var(--green)'], fix: ['Düzeltilmeli', 'var(--yellow)'], risk: ['Riskli: ATS bunu zor okur', 'var(--red)'] };
-    let current = null, pdfUrl = null;
+    let current = null, pdfUrl = null, usedFree = false;
 
     function scoreHead(res) {
       const head = el('div', 'cvscore');
@@ -578,13 +578,16 @@
       if (!r.ok) {
         const e = new Error('HTTP ' + r.status);
         // Eskiden her hata "ulaşılamadı" diye görünüyordu; artık Pro olmayan ve sınırı aşan kullanıcıya ne yapacağı söylenir.
-        if (r.status === 403) e.userMessage = 'AI ile düzeltme Pro üyelere açık (Fiyatlar sayfası).';
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 403 && j.error === 'free_used') e.userMessage = 'Ücretsiz AI düzeltme hakkını daha önce kullandın; devamı Pro\'da (Fiyatlar sayfası).';
+        else if (r.status === 403) e.userMessage = 'AI ile düzeltme için e-postanı doğrulaman gerekiyor.';
         else if (r.status === 429) e.userMessage = 'Kısa sürede çok fazla AI isteği yapıldı; bir dakika sonra tekrar dene.';
         else if (r.status === 413) e.userMessage = 'CV metni AI için çok uzun.';
         throw e;
       }
       const j = await r.json();
       if (!j || typeof j.text !== 'string') throw new Error('geçersiz yanıt');
+      usedFree = !!j.free;
       return j.text;
     }
 
@@ -598,12 +601,12 @@
       let aiBox = null;
       if (aiAvailable()) {
         const lab = el('label'); aiBox = el('input'); aiBox.type = 'checkbox';
-        lab.append(aiBox, el('span', '', 'AI ile de düzelt (Pro): CV metni yapay zekâ sunucusuna gönderilir, saklanmaz. Uydurma bilgi eklenirse otomatik reddedilir.'));
+        lab.append(aiBox, el('span', '', 'AI ile de düzelt (Pro; her hesaba 1 kez ücretsiz): CV metni yapay zekâ sunucusuna gönderilir, saklanmaz. Uydurma bilgi eklenirse otomatik reddedilir.'));
         act.appendChild(lab);
       } else if (root.CV_AI_URL) {
         const tip = el('div', 'cvnote'); tip.style.margin = '0 0 10px';
-        const a = el('a', '', 'Pro'); a.href = '/fiyatlar';
-        tip.append('AI ile düzeltme için giriş yap ve ', a, '\'ya geç.');
+        const a = el('a', '', 'giriş yap'); a.href = '/hesap';
+        tip.append('AI ile düzeltmeyi bir kez ücretsiz denemek için ', a, '.');
         act.appendChild(tip);
       }
       const go = el('button', 'btn primary', 'Hataları düzelt ve yeni PDF üret');
@@ -627,6 +630,11 @@
         out.appendChild(diff);
         out.appendChild(el('div', 'cvnote', LEVEL[r.after.level][0] + (r.aiUsed ? ' · AI düzeltmesi uygulandı' : ' · kural tabanlı düzeltme')));
         if (r.aiNote) out.appendChild(el('div', 'cvi warn', r.aiNote));
+        if (usedFree) {
+          const n = el('div', 'cvnote'); const a = el('a', '', 'Pro'); a.href = '/fiyatlar';
+          n.append('Ücretsiz AI düzeltme hakkını kullandın. Sınırsız AI düzeltme ve başvuru takibi için ', a, '.');
+          out.appendChild(n); usedFree = false;
+        }
         const dl = el('a', 'btn primary cvdl', '⬇ ' + r.fileName + ' indir'); dl.href = pdfUrl; dl.download = r.fileName;
         out.appendChild(dl);
         const remaining = r.after.checks.filter(c => c.sev !== 'ok');
