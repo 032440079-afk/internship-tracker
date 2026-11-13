@@ -150,6 +150,23 @@ test('tarayıcı yolları izinsiz origin\'e kapalı, webhook origin istemez', as
   assert.strictEqual((await handle(hook(event()), ENV, backend())).status, 200);
 });
 
+test('deneme hesap başına bir kez: ikinci denemede Pro açılmaz, ilk ödemeyle açılır', async () => {
+  await handle(hook(event({ event_id: 't1', event_type: 'subscription.trialing', occurred_at: '2026-11-01T10:00:00Z' },
+    { status: 'trialing', current_billing_period: { ends_at: '2026-11-08T10:00:00Z' } })), ENV, backend());
+  assert.strictEqual(db['entitlements/' + UID].validUntil.timestampValue, '2026-11-08T10:00:00.000Z');
+  await handle(hook(event({ event_id: 't2', event_type: 'subscription.canceled', occurred_at: '2026-11-07T10:00:00Z' }, { status: 'canceled' })), ENV, backend());
+  await handle(hook(event({ event_id: 't3', event_type: 'subscription.trialing', occurred_at: '2026-11-10T10:00:00Z' },
+    { id: 'sub_2', status: 'trialing', current_billing_period: { ends_at: '2026-11-17T10:00:00Z' } })), ENV, backend());
+  let doc = db['entitlements/' + UID];
+  assert.ok(Date.parse(doc.validUntil.timestampValue) <= Date.parse('2026-11-10T10:00:00Z'));
+  assert.strictEqual(doc.trialDenied.booleanValue, true);
+  await handle(hook(event({ event_id: 't4', event_type: 'subscription.activated', occurred_at: '2026-11-17T10:00:00Z' },
+    { id: 'sub_2', status: 'active', current_billing_period: { ends_at: '2026-12-17T10:00:00Z' } })), ENV, backend());
+  doc = db['entitlements/' + UID];
+  assert.strictEqual(doc.validUntil.timestampValue, '2026-12-17T10:00:00.000Z');
+  assert.strictEqual(doc.trialDenied.booleanValue, false);
+});
+
 test('ikinci abonelik ilkini ezmez: aylık iptal edilse de 3 aylık erişim sürer', async () => {
   await handle(hook(event({ event_id: 'e1', occurred_at: '2026-11-13T10:00:00Z' })), ENV, backend());
   await handle(hook(event({ event_id: 'e2', occurred_at: '2026-11-14T10:00:00Z' },

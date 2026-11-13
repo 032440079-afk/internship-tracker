@@ -12,5 +12,7 @@ window.APP_CONFIG = {
   prices: { monthly: '', quarterly: '' },
   // Paddle bağlanmadan önce gösterilecek fiyatlar. Bağlanınca fiyatlar Paddle'dan (vergiler dahil, yerel para) okunur.
   priceLabels: { monthly: '₺149', quarterly: '₺349' },
+  // Paddle'daki fiyatlara tanımlanan ücretsiz deneme (gün). 0 ise sayfada deneme anlatılmaz.
+  trialDays: 7,
 };
 window.CV_AI_URL = window.APP_CONFIG.apiUrl ? window.APP_CONFIG.apiUrl.replace(/\/$/, '') + '/ai' : '';

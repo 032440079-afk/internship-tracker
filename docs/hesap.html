@@ -62,11 +62,16 @@ saklanır (<a href="/kvkk">KVKK aydınlatma metni</a>). Aktif bir aboneliğin va
     }
     if (ent && ent.active) {
       const until = ent.cancelAt ? 'İptal edildi; ' + fmt(ent.cancelAt) + ' tarihine kadar Pro devam eder.'
+        : ent.status === 'trialing' ? 'Ücretsiz deneme; ' + fmt(ent.validUntil) + ' tarihinde ilk ödeme alınır (öncesinde iptal edersen ücret alınmaz).'
         : ent.status === 'past_due' ? 'Son ödeme alınamadı; ödeme yöntemini güncelle. Erişim ' + fmt(ent.validUntil) + ' tarihine kadar sürer.'
         : 'Sonraki yenileme: ' + fmt(ent.validUntil) + '.';
       $('plan').innerHTML = '<b>Pro</b> · ' + Site.esc(until);
       $('manage').hidden = false; $('upgrade').hidden = true;
     } else {
+      if (ent && ent.trialDenied) {
+        $('plan').innerHTML = 'Ücretsiz deneme bu hesapta daha önce kullanıldı. Pro, ilk ödemen alındığında (deneme süresi sonunda) açılır. Vazgeçtiysen deneme bitmeden "Aboneliği yönet / iptal et" ile iptal et; ücret alınmaz.';
+        $('manage').hidden = false; $('upgrade').hidden = true; return;
+      }
       $('plan').innerHTML = paid ? 'Ödemen henüz hesabına yansımadı. Birkaç dakika içinde sayfayı yenile; sorun sürerse bize yaz (<a href="/iletisim">iletişim</a>).'
         : '<b>Ücretsiz</b>' + (ent && ent.validUntil ? ' · Pro aboneliğin ' + Site.esc(fmt(ent.validUntil)) + ' tarihinde sona erdi.' : '');
       $('manage').hidden = !(ent && ent.customerId); $('upgrade').hidden = false;

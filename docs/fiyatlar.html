@@ -26,6 +26,7 @@
 </div>
 <div class="price"><span id="amount">—</span> <small id="per">/ ay</small></div>
 <div class="muted" style="font-size:13px" id="priceNote">Vergiler dahil. Otomatik yenilenir, istediğin zaman iptal edebilirsin.</div>
+<div style="font-size:14px;margin-top:6px;color:var(--green)" id="trialNote" hidden></div>
 <ul class="feat">
 <li>Ücretsiz plandaki her şey</li>
 <li>Başvuru takibi: Başvurdum / Görüşme / Red / Kabul, istatistikler</li>
@@ -34,7 +35,7 @@
 </ul>
 <div class="card" style="background:var(--panel2);font-size:13px" id="preinfo">
 <b>Satın almadan önce</b>
-<p style="margin:6px 0">Hizmet: Staj Panosu Pro dijital abonelik, ödemeden hemen sonra etkinleşir. Ödemeyi yetkili satıcımız
+<p style="margin:6px 0">Hizmet: Staj Panosu Pro dijital abonelik, hemen etkinleşir.<span id="trialInfo"></span> Ödemeyi yetkili satıcımız
 <b>Paddle</b> alır ve faturayı o keser. <b>14 gün içinde gerekçe göstermeden tam iade</b> isteyebilirsin
 (<a href="/iade">iade ve cayma</a>).</p>
 <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="consent">
@@ -79,6 +80,12 @@ Siparişin ödeme yükümlülüğü doğurduğunu biliyorum.</span></label>
   $('pMonthly').onclick = () => { period = 'monthly'; showPrice(); };
   $('pQuarterly').onclick = () => { period = 'quarterly'; showPrice(); };
   showPrice();
+  const trial = Number(cfg.trialDays) || 0;
+  if (trial > 0) {
+    $('trialNote').hidden = false;
+    $('trialNote').textContent = 'İlk ' + trial + ' gün ücretsiz. Deneme bitmeden iptal edersen ücret alınmaz. Deneme hesap başına bir kez.';
+    $('trialInfo').textContent = ' İlk ' + trial + ' gün ücretsizdir; deneme bitince seçtiğin dönemin ücreti kayıtlı kartından otomatik çekilir. Deneme hesap başına bir kez verilir.';
+  }
 
   function loadPaddle() {
     if (paddleReady) return paddleReady;
@@ -124,6 +131,7 @@ Siparişin ödeme yükümlülüğü doğurduğunu biliyorum.</span></label>
     try {
       const ent = await Site.entitlement(user);
       if (ent && ent.active) return msg('Zaten Pro\'sun. <a href="/hesap">Hesabım</a> sayfasından aboneliğini yönetebilirsin.');
+      if (ent && ent.trialDenied) return msg('Bu hesapta bekleyen bir aboneliğin var; <a href="/hesap">Hesabım</a> sayfasına bak.');
     } catch (e) {}
     $('buy').disabled = true;
     try {

@@ -249,9 +249,13 @@ async function handlePaddleWebhook(req, env, fetchImpl) {
     const old = subs[sub.id];
     // Paddle sıra garantisi vermez: aynı aboneliğin eski tarihli olayı yenisini ezmesin.
     if (old && Date.parse(old.eventAt) > occurred.getTime()) return json({ ok: true, ignored: 'stale' }, 200);
+    // Ücretsiz deneme hesap başına bir kez: daha önce aboneliği olan hesap yeni bir denemede Pro alamaz,
+    // ilk ödeme alınınca (status=active) açılır. Paddle denemeyi müşteri başına sınırlamadığı için bu kontrol burada.
+    const trialDenied = sub.status === 'trialing' && Object.keys(subs).some(id => id !== sub.id);
     subs[sub.id] = {
       status: sub.status || 'unknown',
-      validUntil: validUntilFor(sub, occurred.getTime()).toISOString(),
+      validUntil: (trialDenied ? occurred : validUntilFor(sub, occurred.getTime())).toISOString(),
+      trialDenied,
       cancelAt: sub.scheduled_change && sub.scheduled_change.action === 'cancel' && sub.scheduled_change.effective_at ? new Date(sub.scheduled_change.effective_at).toISOString() : null,
       priceId: priceIds[0], customerId: sub.customer_id || '', eventAt: occurred.toISOString(),
     };
@@ -264,6 +268,7 @@ async function handlePaddleWebhook(req, env, fetchImpl) {
       cancelAt: best.cancelAt ? new Date(best.cancelAt) : null,
       priceId: best.priceId,
       subscriptionId: bestId,
+      trialDenied: !!subs[sub.id].trialDenied && Date.parse(best.validUntil) <= occurred.getTime(),
       customerId: best.customerId || sub.customer_id || '',
       eventAt: occurred,
       eventId: evt.event_id || '',

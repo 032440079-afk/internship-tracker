@@ -18,8 +18,11 @@ Bu belge Staj Panosu'nun iki kişilik kişisel araçtan ücretli bir ürüne dö
 Parası ödenen her özellik sunucuda zorlanır (Firestore kuralı ya da Worker). Tarayıcıda kilitlenen bir
 özellik, kodu okuyan biri tarafından açılabileceği için ücretli yapılmadı.
 
-**Fiyat önerisi** (rakipler: Teal+ $29/30 gün, Huntr $40/ay, Jobscan $49.95/ay; hedef kitle öğrenci):
-aylık ₺149, 3 aylık ₺349 (staj dönemi), 14 gün koşulsuz iade. Fiyatları Paddle panelinde değiştirebilirsin; kod fiyat bilmez.
+**Fiyat (varsayılan olarak uygulandı, 2026-11-13)** — rakipler: Teal+ $29/30 gün, Huntr $40/ay, Jobscan $49.95/ay; hedef kitle öğrenci:
+aylık **₺149**, 3 aylık **₺349** (staj dönemi), KDV dahil; **7 gün ücretsiz deneme** (hesap başına bir kez, sunucuda zorlanır); 14 gün koşulsuz iade.
+Kesinti sonrası sana kalan (USD/TRY ≈ 50,4; KDV %20 ve Paddle %5 + $0,50 düşülünce): aylıkta ~₺92, 3 aylıkta ~₺248 (~₺83/ay).
+Sabit gider ayda ~₺5.000 sayılırsa (mali müşavir tahmini ₺3–5 bin, doğrulanmadı; Paddle para çekme $15/çekim) başabaş ~55 aktif abone.
+Fiyatı değiştirmek için: Paddle'daki fiyat + `docs/config.js` `priceLabels` + `docs/mesafeli-satis.html` tutarları.
 
 ## 2. Araştırmada çıkan engeller
 
@@ -62,7 +65,7 @@ Pro'nun ilk sürümü bunsuz çıkabilir; fiyat sayfası bu özellikleri "yakın
 
 ## 5. Senin yapacakların [Sen] (sırayla)
 
-1. **Karar:** ücretsiz/Pro ayrımı ve fiyatlar (yukarıdaki öneri).
+1. **Karar (varsayılan uygulandı):** ücretsiz/Pro ayrımı, ₺149 / ₺349 ve 7 gün deneme; değiştirmek istersen söyle.
 2. **Karar:** Bundesagentur kaynağı ticari sürümde kapatılsın mı?
 3. **Karar:** 14 günlük koşulsuz iade yalnızca ilk satın almada mı, her yenilemede de mi geçerli? (Metinler şu an yalnızca ilk alımı söylüyor.)
    Telegram bildirimleri yurt dışı aktarım olarak metinlerde yer alsın mı (yalnızca izinli kullanıcılar kullanıyor)?
