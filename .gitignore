@@ -10,3 +10,4 @@ functions/lib/
 .firebase/
 *-debug.log
 .DS_Store
+*.tsbuildinfo
