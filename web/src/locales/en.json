@@ -1,19 +1,154 @@
 {
   "brand": "Intern",
-  "nav": { "jobs": "Jobs", "board": "Applications", "documents": "Documents", "profile": "Profile", "admin": "Admin", "signIn": "Sign in" },
-  "lang": { "switch": "Türkçe", "label": "Language" },
+  "nav": {
+    "jobs": "Jobs",
+    "board": "Applications",
+    "documents": "Documents",
+    "profile": "Profile",
+    "admin": "Admin",
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "lang": {
+    "switch": "Türkçe",
+    "label": "Language"
+  },
   "beta": "Private beta",
   "home": {
     "title": "Internships from all over the world, matched to your CV",
     "lead": "We collect internship postings from Türkiye, Europe, the Americas and Asia in one place. A fit score for your CV, missing keywords and a cover letter for each posting.",
     "access": "For now, only Uludağ University students can join, with an invitation from a member.",
     "cta": "Join with your invite",
-    "points": ["Global internship postings, updated daily", "Estimated fit score for your CV", "Cover letters built only from your real experience", "Your documents and applications in one place"]
+    "points": [
+      "Global internship postings, updated daily",
+      "Estimated fit score for your CV",
+      "Cover letters built only from your real experience",
+      "Your documents and applications in one place"
+    ]
   },
   "soon": "This section opens during the beta.",
-  "pages": { "jobs": "Jobs", "board": "Applications", "documents": "Documents", "profile": "Profile", "admin": "Admin", "signIn": "Sign in", "privacy": "Privacy Policy", "terms": "Terms of Use", "notFound": "Page not found" },
+  "pages": {
+    "jobs": "Jobs",
+    "board": "Applications",
+    "documents": "Documents",
+    "profile": "Profile",
+    "admin": "Admin",
+    "signIn": "Sign in",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "notFound": "Page not found"
+  },
   "legalPlaceholder": "This text is being prepared.",
-  "footer": { "privacy": "Privacy", "terms": "Terms" },
-  "feedback": { "button": "Feedback", "title": "What do you think?", "placeholder": "A bug, an idea or a request…", "send": "Send", "close": "Close", "soon": "Sending feedback opens in a few days." },
-  "goHome": "Back to home"
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "feedback": {
+    "button": "Feedback",
+    "title": "What do you think?",
+    "placeholder": "A bug, an idea or a request…",
+    "send": "Send",
+    "close": "Close"
+  },
+  "goHome": "Back to home",
+  "auth": {
+    "title": "Sign in with your school email",
+    "lead": "No password. We'll send a sign-in link to your school address; click it to sign in.",
+    "email": "Your school email",
+    "emailHint": "e.g. 032440079@ogr.uludag.edu.tr",
+    "send": "Send sign-in link",
+    "sending": "Sending…",
+    "sent": "We sent a link to {{email}}. Check your inbox (and spam folder) and open the link on this device.",
+    "notSchool": "This isn't an Uludağ student address. Joining from outside the school needs a special invite code from an admin; you can still continue.",
+    "verifying": "Verifying sign-in…",
+    "confirmEmail": "For security, type your email address again",
+    "continue": "Continue",
+    "badLink": "This sign-in link is invalid or expired. Request a new one.",
+    "again": "Request a new link"
+  },
+  "join": {
+    "title": "Join Intern",
+    "lead": "Intern is invite-only for now. You can get an invite code from a member.",
+    "code": "Invite code",
+    "codeValid": "Your invite code is valid.",
+    "codeInvalid": "This invite code is invalid or used up.",
+    "signInFirst": "First sign in with your school email",
+    "consentLabel": "Explicit consent",
+    "consent": "I agree that my CV and profile information will be processed for job matching and cover letter generation and sent to an AI service (Anthropic API) for this purpose, and that the documents I upload will be stored in my account.",
+    "readPrivacy": "Read the privacy policy",
+    "submit": "Join",
+    "joining": "Joining…"
+  },
+  "welcome": {
+    "title": "Welcome!",
+    "lead": "Here's what we read from your student number. Is it right?",
+    "unit": "Faculty",
+    "department": "Department",
+    "classYear": "Year",
+    "entry": "Entry year",
+    "unknownDept": "We couldn't tell your department from your number. Can you pick it from the list?",
+    "yes": "Yes, that's right",
+    "fix": "Fix it",
+    "classN": "Year {{n}}",
+    "classUnknown": "unknown",
+    "pick": "Pick your department",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "fixNote": "Your correction also helps the system recognise student numbers better."
+  },
+  "profile": {
+    "student": "Your student info",
+    "credits": "Your allowance",
+    "creditJobs": "Jobs",
+    "creditCover": "Cover letters",
+    "creditAts": "Detailed ATS analyses",
+    "creditsNote": "Invite a friend: when they finish signing up and upload their CV, you get +3 jobs; every 3 invites also give +1 cover letter.",
+    "invite": "Your invite link",
+    "inviteLeft": "{{n}} invites left",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "danger": "Delete your account",
+    "deleteLead": "Your account and all your data (CV, profile, documents, cover letters, logs) will be permanently deleted. This can't be undone.",
+    "deleteType": "Type DELETE to confirm",
+    "deleteWord": "DELETE",
+    "delete": "Permanently delete my account",
+    "deleting": "Deleting…"
+  },
+  "blocked": {
+    "suspended": "Your account is suspended for overuse until {{until}}.",
+    "banned": "Your account was closed for overuse. If you think this is a mistake, send feedback."
+  },
+  "admin": {
+    "noAccess": "This page is for admins only.",
+    "invites": "Create invite codes",
+    "count": "How many codes",
+    "uses": "Uses per code",
+    "nonSchool": "Also allow non-school addresses",
+    "note": "Note (e.g. who got it)",
+    "create": "Create",
+    "created": "Created codes"
+  },
+  "loading": "Loading…",
+  "errors": {
+    "generic": "Something went wrong. Try again in a moment.",
+    "not_signed_in": "Please sign in first.",
+    "email_not_verified": "Your email address isn't verified.",
+    "not_member": "Join with an invite code first.",
+    "banned": "Your account is closed.",
+    "suspended": "Your account is temporarily suspended.",
+    "admin_only": "This action is for admins only.",
+    "rate_limited": "You're going too fast; wait a little and try again.",
+    "consent_required": "Tick the consent box to continue.",
+    "invite_required": "An invite code is required to join.",
+    "invite_invalid": "This invite code wasn't found.",
+    "invite_used_up": "This invite code is used up or expired.",
+    "school_email_required": "This invite code only works with a school email.",
+    "department_invalid": "Invalid department.",
+    "class_invalid": "Invalid year.",
+    "feedback_length": "Feedback must be between 3 and 4000 characters.",
+    "invalid_email": "Enter a valid email address."
+  },
+  "feedbackSent": "Thanks, got it!",
+  "feedbackSignIn": "Sign in to send feedback."
 }

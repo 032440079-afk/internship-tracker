@@ -1,19 +1,154 @@
 {
   "brand": "Intern",
-  "nav": { "jobs": "İlanlar", "board": "Başvurularım", "documents": "Belgelerim", "profile": "Profil", "admin": "Yönetim", "signIn": "Giriş" },
-  "lang": { "switch": "English", "label": "Dil" },
+  "nav": {
+    "jobs": "İlanlar",
+    "board": "Başvurularım",
+    "documents": "Belgelerim",
+    "profile": "Profil",
+    "admin": "Yönetim",
+    "signIn": "Giriş",
+    "signOut": "Çıkış"
+  },
+  "lang": {
+    "switch": "English",
+    "label": "Dil"
+  },
   "beta": "Kapalı beta",
   "home": {
     "title": "Dünyanın her yerinden staj ilanları, CV'ne göre",
     "lead": "Türkiye, Avrupa, Amerika ve Asya'daki staj ilanlarını tek yerde topluyoruz. CV'ne göre uyum skoru, eksik anahtar kelimeler ve ilana özel ön yazı.",
     "access": "Şimdilik yalnızca Uludağ Üniversitesi öğrencileri, bir üyenin davetiyle katılabilir.",
     "cta": "Davetinle katıl",
-    "points": ["Her gün güncellenen global staj ilanları", "CV'ne göre tahmini uyum skoru", "Gerçek bilgilerinle ön yazı", "Belgelerin ve başvuruların tek yerde"]
+    "points": [
+      "Her gün güncellenen global staj ilanları",
+      "CV'ne göre tahmini uyum skoru",
+      "Gerçek bilgilerinle ön yazı",
+      "Belgelerin ve başvuruların tek yerde"
+    ]
   },
   "soon": "Bu bölüm beta sırasında açılacak.",
-  "pages": { "jobs": "İlanlar", "board": "Başvurularım", "documents": "Belgelerim", "profile": "Profil", "admin": "Yönetim", "signIn": "Giriş", "privacy": "Gizlilik Politikası", "terms": "Kullanım Koşulları", "notFound": "Sayfa bulunamadı" },
+  "pages": {
+    "jobs": "İlanlar",
+    "board": "Başvurularım",
+    "documents": "Belgelerim",
+    "profile": "Profil",
+    "admin": "Yönetim",
+    "signIn": "Giriş",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları",
+    "notFound": "Sayfa bulunamadı"
+  },
   "legalPlaceholder": "Bu metin hazırlanıyor.",
-  "footer": { "privacy": "Gizlilik", "terms": "Koşullar" },
-  "feedback": { "button": "Geri bildirim", "title": "Ne düşünüyorsun?", "placeholder": "Hata, öneri ya da istek…", "send": "Gönder", "close": "Kapat", "soon": "Geri bildirim gönderme birkaç gün içinde açılıyor." },
-  "goHome": "Ana sayfaya dön"
+  "footer": {
+    "privacy": "Gizlilik",
+    "terms": "Koşullar"
+  },
+  "feedback": {
+    "button": "Geri bildirim",
+    "title": "Ne düşünüyorsun?",
+    "placeholder": "Hata, öneri ya da istek…",
+    "send": "Gönder",
+    "close": "Kapat"
+  },
+  "goHome": "Ana sayfaya dön",
+  "auth": {
+    "title": "Okul e-postanla giriş",
+    "lead": "Şifre yok. Okul adresine bir giriş bağlantısı göndereceğiz; bağlantıya tıklayınca giriş yaparsın.",
+    "email": "Okul e-postan",
+    "emailHint": "ör. 032440079@ogr.uludag.edu.tr",
+    "send": "Giriş bağlantısı gönder",
+    "sending": "Gönderiliyor…",
+    "sent": "Bağlantı {{email}} adresine gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et; bağlantıyı bu cihazda aç.",
+    "notSchool": "Bu bir Uludağ öğrenci adresi değil. Okul dışından katılmak için yöneticiden özel davet kodu gerekir; yine de devam edebilirsin.",
+    "verifying": "Giriş doğrulanıyor…",
+    "confirmEmail": "Güvenlik için e-posta adresini yeniden yaz",
+    "continue": "Devam",
+    "badLink": "Bu giriş bağlantısı geçersiz ya da süresi dolmuş. Yeni bağlantı iste.",
+    "again": "Yeni bağlantı iste"
+  },
+  "join": {
+    "title": "Intern'e katıl",
+    "lead": "Intern şimdilik davetle açılıyor. Davet kodunu bir üyeden alabilirsin.",
+    "code": "Davet kodu",
+    "codeValid": "Davet kodun geçerli.",
+    "codeInvalid": "Bu davet kodu geçersiz ya da hakkı dolmuş.",
+    "signInFirst": "Önce okul e-postanla giriş yap",
+    "consentLabel": "Açık rıza",
+    "consent": "CV'min ve profil bilgilerimin ilan eşleştirme ve ön yazı üretimi için işlenmesini ve bu amaçla yapay zekâ servisine (Anthropic API) gönderilmesini, yüklediğim belgelerin hesabımda saklanmasını kabul ediyorum.",
+    "readPrivacy": "Gizlilik politikasını oku",
+    "submit": "Katıl",
+    "joining": "Katılınıyor…"
+  },
+  "welcome": {
+    "title": "Hoş geldin!",
+    "lead": "Öğrenci numarandan şunları anladık. Doğru mu?",
+    "unit": "Birim",
+    "department": "Bölüm",
+    "classYear": "Sınıf",
+    "entry": "Giriş yılı",
+    "unknownDept": "Bölümünü numarandan çıkaramadık. Listeden seçer misin?",
+    "yes": "Evet, doğru",
+    "fix": "Düzelt",
+    "classN": "{{n}}. sınıf",
+    "classUnknown": "bilinmiyor",
+    "pick": "Bölümünü seç",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "cancel": "Vazgeç",
+    "fixNote": "Düzeltmen sistemin numaraları daha iyi tanımasına da yardım eder."
+  },
+  "profile": {
+    "student": "Öğrenci bilgilerin",
+    "credits": "Kullanım hakların",
+    "creditJobs": "İlan",
+    "creditCover": "Ön yazı",
+    "creditAts": "Detaylı ATS analizi",
+    "creditsNote": "Arkadaşını davet edersen, o kaydını tamamlayıp CV'sini yükleyince +3 ilan hakkı kazanırsın; her 3 davette +1 ön yazı.",
+    "invite": "Davet bağlantın",
+    "inviteLeft": "{{n}} davet hakkın kaldı",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Kopyalandı",
+    "danger": "Hesabını sil",
+    "deleteLead": "Hesabın ve bütün verilerin (CV, profil, belgeler, ön yazılar, kayıtlar) kalıcı olarak silinir. Bu geri alınamaz.",
+    "deleteType": "Onaylamak için SİL yaz",
+    "deleteWord": "SİL",
+    "delete": "Hesabımı kalıcı olarak sil",
+    "deleting": "Siliniyor…"
+  },
+  "blocked": {
+    "suspended": "Hesabın aşırı kullanım nedeniyle {{until}} tarihine kadar askıya alındı.",
+    "banned": "Hesabın aşırı kullanım nedeniyle kapatıldı. Bir yanlışlık olduğunu düşünüyorsan geri bildirim gönder."
+  },
+  "admin": {
+    "noAccess": "Bu sayfa yalnızca yöneticiler için.",
+    "invites": "Davet kodu üret",
+    "count": "Kaç kod",
+    "uses": "Her kod kaç kişi",
+    "nonSchool": "Okul dışı adreslere de izin ver",
+    "note": "Not (ör. kime verildi)",
+    "create": "Üret",
+    "created": "Üretilen kodlar"
+  },
+  "loading": "Yükleniyor…",
+  "errors": {
+    "generic": "Bir şeyler ters gitti. Biraz sonra yeniden dene.",
+    "not_signed_in": "Önce giriş yapmalısın.",
+    "email_not_verified": "E-posta adresin doğrulanmamış.",
+    "not_member": "Önce davet koduyla katılmalısın.",
+    "banned": "Hesabın kapatıldı.",
+    "suspended": "Hesabın geçici olarak askıda.",
+    "admin_only": "Bu işlem yalnızca yöneticiler için.",
+    "rate_limited": "Çok hızlı gidiyorsun; biraz bekleyip yeniden dene.",
+    "consent_required": "Devam etmek için açık rıza kutusunu işaretlemelisin.",
+    "invite_required": "Katılmak için davet kodu gerekli.",
+    "invite_invalid": "Bu davet kodu bulunamadı.",
+    "invite_used_up": "Bu davet kodunun hakkı dolmuş ya da süresi geçmiş.",
+    "school_email_required": "Bu davet kodu yalnızca okul e-postasıyla kullanılabilir.",
+    "department_invalid": "Geçersiz bölüm seçimi.",
+    "class_invalid": "Geçersiz sınıf.",
+    "feedback_length": "Geri bildirim 3 ile 4000 karakter arasında olmalı.",
+    "invalid_email": "Geçerli bir e-posta adresi yaz."
+  },
+  "feedbackSent": "Teşekkürler, aldık!",
+  "feedbackSignIn": "Geri bildirim göndermek için giriş yap."
 }

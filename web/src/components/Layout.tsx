@@ -1,6 +1,9 @@
-import { NavLink, Link, Outlet } from 'react-router';
+import { useEffect } from 'react';
+import { NavLink, Link, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { setLang } from '../i18n';
+import { useAuth } from '../auth';
+import { call } from '../api';
 import FeedbackButton from './FeedbackButton';
 
 const NAV = [
@@ -12,21 +15,36 @@ const NAV = [
 
 export default function Layout() {
   const { t, i18n } = useTranslation();
+  const { user, profile, isAdmin, signOut } = useAuth();
+  const loc = useLocation();
   const other = i18n.language === 'tr' ? 'en' : 'tr';
+
+  // Üyelerin sayfa gezintisi (çerezsiz, ürün içi): canlıya geçiş kararı için hangi bölümlerin kullanıldığı.
+  // Bağımlılık belge değil "üye mi" bilgisi: kredi değişince belge yenilenir ama sayfa görüntülenmiş sayılmamalı.
+  const isMember = !!profile;
+  useEffect(() => {
+    if (isMember) void call('track', { name: 'page_view', props: { path: loc.pathname } }).catch(() => {});
+  }, [loc.pathname, isMember]);
+
   return (
     <div className="shell">
       <header className="top">
         <Link to="/" className="brand">{t('brand')}<span className="badge">{t('beta')}</span></Link>
-        <nav className="nav" aria-label="main">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to}>{t(`nav.${n.key}`)}</NavLink>
-          ))}
-        </nav>
+        {profile && (
+          <nav className="nav" aria-label="main">
+            {NAV.map((n) => <NavLink key={n.to} to={n.to}>{t(`nav.${n.key}`)}</NavLink>)}
+            {isAdmin && <NavLink to="/yonetim">{t('nav.admin')}</NavLink>}
+          </nav>
+        )}
         <div className="actions">
           <button type="button" className="ghost" onClick={() => setLang(other)} title={t('lang.label')} lang={other}>
             {t('lang.switch')}
           </button>
-          <NavLink to="/giris" className="btn">{t('nav.signIn')}</NavLink>
+          {user ? (
+            <button type="button" className="ghost" onClick={() => void signOut()}>{t('nav.signOut')}</button>
+          ) : (
+            <NavLink to="/giris" className="btn">{t('nav.signIn')}</NavLink>
+          )}
         </div>
       </header>
       <main className="main">

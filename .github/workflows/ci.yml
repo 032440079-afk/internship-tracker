@@ -33,7 +33,7 @@ jobs:
       - run: npm run build && npm test
         working-directory: functions
       - name: Emulator ile uctan uca deneme
-        run: npx -y firebase-tools@15 emulators:exec --project demo-intern --only auth,functions "node functions/test/ping.emulator.mjs"
+        run: npx -y firebase-tools@15 emulators:exec --project demo-intern --only auth,firestore,functions,storage "node --test functions/test/*.emulator.mjs"
 
   legacy:
     runs-on: ubuntu-24.04

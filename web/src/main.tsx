@@ -4,11 +4,14 @@ import { BrowserRouter } from 'react-router';
 import './i18n';
 import './styles.css';
 import App from './App';
+import { AuthProvider } from './auth';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 );

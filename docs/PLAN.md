@@ -17,9 +17,9 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - Kayıt yalnızca okul adresiyle: `<öğrenci no>@ogr.uludag.edu.tr`, e-posta doğrulaması şart. Okullar `schools/{id}`
   belgesinde (alan adı, numara deseni, kod tablosu); yeni okul eklemek kod değişikliği gerektirmez.
 - Numara yapısı `FF YY BB SSS`: FF birim, YY giriş yılı, BB bölüm/program, SSS sıra. Örnek 032440079 → Mühendislik
-  Fakültesi · Endüstri Mühendisliği · 2024 girişli. Kod tablosu `data/schools/uludag.json` (26 birim, 89 bölüm),
+  Fakültesi · Endüstri Mühendisliği · 2024 girişli · 2026-27'de 3. sınıf. Kod tablosu `data/schools/uludag.json` (26 birim, 89 bölüm),
   okulun herkese açık kimlik kartı listesinden çıkarıldı; listedeki kişisel veriler saklanmadı, PDF silindi.
-- Kayıtta sistem "Mühendislik Fakültesi · Endüstri Mühendisliği · 2. sınıf — doğru mu?" diye sorar; yanlışsa
+- Kayıtta sistem "Mühendislik Fakültesi · Endüstri Mühendisliği · 3. sınıf — doğru mu?" diye sorar; yanlışsa
   kullanıcı listeden seçer. Kaynak alanı tutulur (`numaradan` / `kullanıcı`).
 - Kendini düzelten öğrenci kod tablosunu da besler: aynı bilinmeyen/yanlış kod için yeterince aynı düzeltme
   gelince admin sayfasında öneri olarak çıkar, onaylanınca tablo güncellenir. 2017 sonrası açılan bölümler
@@ -84,18 +84,22 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - [x] CLAUDE.md yeni yapıya göre güncellendi
 - [ ] Kullanıcıda: Blaze planı + bütçe uyarısı, `ANTHROPIC_API_KEY` secret'i, repoyu private yapmak, mevcut Firestore bölgesini kontrol (Console → Firestore → konum)
 
-### Faz 1 — Beta erişimi, gizlilik, hesap silme (M)
-- [ ] Üyelik kapısı (B12): `schools/{id}` alan adı + doğrulanmış e-posta; numaradan birim/bölüm/sınıf çıkarımı ve onay/düzeltme ekranı; `referrals` (zorunlu davet kodu/bağlantısı, üye başı 5 hak, kim kimi getirdi; ilk kodlar admin'den); okul dışı için admin kodu `invites/{code}`; `config/access.open=true` herkese açar
-- [ ] Düzeltmelerden kod tablosu önerisi (admin onayıyla güncellenir)
-- [ ] E-posta bağlantısıyla giriş (şifresiz); doğrulanmamış hesap hiçbir veriye erişemez
-- [ ] Kredi sistemi: deneme 10 ilan + 1 ön yazı + 3 ATS; açılan ilanlar kaydı (tekrar ücretsiz); davet ödülü +3 ilan, 3 davette +1 ön yazı; sunucuda atomik düşüm, detay ve başvuru linki yalnızca Function'dan döner (istemci atlatamaz)
-- [ ] Hız sınırları ve otomatik askı/yasak (`users/{uid}.status`: active / suspended_until / banned), admin'den kaldırma
-- [ ] Kayıt ekranında zorunlu açık rıza kutusu (metin aynen görev tanımındaki); sürüm + zaman `users/{uid}.consents`'e
-- [ ] `/gizlilik`, `/kosullar` yer tutucu sayfalar (metni kullanıcı ekler)
-- [ ] Hesabı ve tüm veriyi kalıcı silme: Firestore alt koleksiyonları, Storage `users/{uid}/`, AI logları, Auth kullanıcısı
-- [ ] Geri bildirim: her sayfada buton → `feedback/{id}` (uid, sayfa, metin, zaman)
-- [ ] Ürün içi olaylar `events/{id}` (çerezsiz; analitik aracı yok)
-- [ ] Firestore kuralları: herkes yalnızca kendi `users/{uid}/**`'ine; `jobs` herkese okunur, yalnızca sunucu yazar
+### Faz 1 — Üyelik, davet, gizlilik, hesap silme (M) — kod bitti 2026-11-14
+- [x] Şifresiz giriş: okul adresine e-posta bağlantısı (`/giris` → `/giris/dogrula`); başka cihazda e-posta yeniden sorulur
+- [x] Katılma (`join`): doğrulanmış e-posta + zorunlu davet kodu + açık rıza (sürümlü); okul dışı adres yalnızca `allowNonSchool` admin koduyla; `config/access.open=true` herkese açar
+- [x] Öğrenci numarasından birim/bölüm/giriş yılı/sınıf (Eylül'de akademik yıl); `/hosgeldin`'de onay ya da düzeltme; düzeltmeler `codeCorrections`'ta sayılır, admin `approveCodeCorrection` ile `schools/{id}.overrides`'a yazar
+- [x] Deneme kotası (10 ilan, 1 ön yazı, 3 ATS) `users/{uid}.credits`'te; davet ödülü `rewardReferral` hazır (CV yüklemeye Faz 5'te bağlanacak)
+- [x] Her üyeye 5 haklı davet kodu ve paylaşılabilir bağlantı (`/katil?kod=…`); davet zinciri `referrals/{davetEdilenUid}`
+- [x] Hız sınırları (`rateLimits`), sınırın 3 katında 24 saat askı, tekrarında yasak; yasakta `member` claim'i ve davet kodları kapanır; admin `setUserStatus` (ban/restore/grant)
+- [x] Geri bildirim (`sendFeedback` → `feedback`), ürün içi olaylar (`track` → `events`, izinli olay listesi), sayfa görüntüleme
+- [x] Hesabı kalıcı silme: kullanıcı belgesi + alt koleksiyonlar, Storage `users/{uid}/`, aiUsage, events, feedback, davet kodları ve kayıtları, sayaçlar, Auth
+- [x] Firestore kuralları yeniden yazıldı: istemci hiçbir şey yazmaz; yalnızca kendi `users/{uid}/**`'ini ve kendi davet kodlarını okur; `jobs` yalnızca üyeler
+- [x] Yönetim sayfasında davet kodu üretimi (ilk halka için)
+- [x] Bağımsız inceleme bulguları düzeltildi: claim yarıda kalırsa join tamamlar; okul kuralı beta açıkken de geçerli; silinen hesabın izi (`deletedAccounts/{e-posta özeti}`: yasaklı mı, deneme kullanıldı mı) — silip yeniden gelen yasaklı giremez, deneme kotasını ikinci kez alamaz; askı/yasak kurallarda da anında geçerli; olay kaydı yalnızca üyelere; silmede başkalarının kayıtlarındaki uid izleri temizlenir
+- [x] Birim testleri (10) ve emulator uçtan uca testleri (15 senaryo); tarayıcıda davet → e-posta bağlantısı → katılma → bölüm onayı → profil denendi
+- [ ] Gizlilik metnine: silinen hesaptan yalnızca e-posta özeti ve "yasaklı/deneme kullanıldı" bilgisinin kötüye kullanımı önlemek için saklandığı yazılmalı
+- [ ] Kullanıcıda: Firebase Console → Authentication → E-posta/Şifre içinde **E-posta bağlantısı (şifresiz giriş)** açılmalı; ilk admin hesabı için `admin` claim'i (`functions/scripts/set-admin.mjs`)
+- [ ] Yayında: kurallar ve Hosting birlikte deploy edilmeli (yeni kurallar eski panoyu kapatır)
 
 ### Faz 2 — AI katmanı (S–M)
 - [ ] `functions/src/ai/`: tek giriş noktası, görev → model eşlemesi tek config'te

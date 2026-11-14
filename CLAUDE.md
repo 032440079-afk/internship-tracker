@@ -18,9 +18,9 @@ Firebase projesi `internshipeu-d40b7` · Repo: github.com/032440079-afk/internsh
 | Yer | Ne işe yarar |
 |---|---|
 | `web/src/` | `App.tsx` (yollar), `components/` (Layout, FeedbackButton), `pages/`, `locales/{tr,en}.json`, `firebase.ts`, `i18n.ts` |
-| `functions/src/` | `index.ts` (uçlar), `config.ts` (bölge, sınırlar); `functions/test/*.emulator.mjs` emulator denemeleri |
+| `functions/src/` | `index.ts` (dışa açılan uçlar), `config.ts` (bölge, beta kuralları, hız sınırları), `handlers/` (join, invites, profile, feedback, events, account, admin), `lib/` (guard: giriş/üyelik/hız sınırı/askı; student: numara çözümü; options: bölge — index'te ilk import), `schools/` (okul kod tabloları) |
+| `functions/test/*.emulator.mjs`, `functions/scripts/` | Emulator uçtan uca testleri; tek seferlik yönetim betikleri (set-admin) |
 | `docs/` | Belgeler (PLAN.md). Artık yayınlanmaz |
-| `data/schools/` | Okul e-posta alan adı + öğrenci numarası kod tablosu (uludag.json: FF YY BB SSS) |
 | `data/geo/`, `lib/geo.py`, `lib/dedupe.py`, `tools/build_geo.py` | GeoNames konum çözümü ve tekrar ayıklama (Faz 3'te functions'a taşınacak) |
 | `run.py`, `track.py`, `scrapers/`, `lib/` | Eski Python hattı (kişisel Telegram bildirimleri) |
 | `legacy/site/`, `legacy/tests/` | Eski statik site (arşiv; CV kontrolü `cv-check.js` Faz 5'te taşınacak) |
@@ -28,8 +28,12 @@ Firebase projesi `internshipeu-d40b7` · Repo: github.com/032440079-afk/internsh
 
 ## Firestore şeması
 Bugün (eski hat): `offers`, `matches`, `allowed`, `telegram_links`, `trackers/{email}/applications|documents`.
-Hedef (Faz 1+): `users/{uid}` (+ `applications`, `documents`, `cvVersions`), `jobs`, `companies`, `sources`,
-`schools`, `invites`, `referrals`, `aiUsage`, `events`, `feedback`, `config/access`. Ayrıntı: docs/PLAN.md.
+Intern (istemci yalnızca okur, her şeyi Functions yazar):
+- `users/{uid}`: email, schoolId, student{studentNo, unit, deptCode, department, entryYear, classYear, source, confirmed},
+  credits{jobs, coverLetters, ats}, referral{inviterUid, code, successful}, myInviteCode, abuse{strikes, suspendedUntil, banned}, consents[]
+- `invites/{code}`: ownerUid|null(admin), usesLeft, used, allowNonSchool, disabled, expiresAt · `referrals/{davetEdilenUid}`
+- `schools/{id}.overrides`, `codeCorrections/{okul_kod}`, `rateLimits/{özne_anahtar}`, `events`, `feedback`, `config/access`
+- Claim'ler: `member` (join'de), `admin` (set-admin betiği). Sonraki fazlar: `jobs`, `companies`, `sources`, `aiUsage`.
 
 ## Komutlar
 ```bash
@@ -38,7 +42,7 @@ npm --prefix web run dev            # http://localhost:5173, emulator'a bağlan�
 npm --prefix web test && npm --prefix web run build
 npm --prefix functions run build && npm --prefix functions test
 firebase emulators:start --project demo-intern            # Auth, Firestore, Functions, Storage, UI :4000
-firebase emulators:exec --project demo-intern --only auth,functions "node functions/test/ping.emulator.mjs"
+firebase emulators:exec --project demo-intern --only auth,firestore,functions,storage "node --test functions/test/*.emulator.mjs"   # Java 21 gerekir
 node --test legacy/tests/            # eski site testleri
 python run.py --dry-run              # eski hat, yazmadan
 ```
@@ -57,5 +61,5 @@ veriye yazma yalnızca kullanıcının açık onayıyla.**
 - Kod işi `claude/` dalında; `main`'e birleştirme ve push kullanıcının kararı.
 
 ## Mevcut durum (2026-11-14)
-- Dal `claude/intern-beta`: Faz 0 bitti (iskelet, emulator, CI). Sıradaki: Faz 1 (üyelik, davet, giriş, hesap silme).
+- Dal `claude/intern-beta`: Faz 0 ve Faz 1 bitti. Sıradaki: Faz 2 (AI katmanı) — Anthropic anahtarı ve Blaze gerekir.
 - Ödeme/Pro kodu bu dalda yok; `claude/cv-kontrolu` dalında saklı.

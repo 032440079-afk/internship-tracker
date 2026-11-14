@@ -12,7 +12,7 @@ export default function Home() {
         {points.map((p) => <li key={p}>{p}</li>)}
       </ul>
       <p className="muted">{t('home.access')}</p>
-      <Link to="/giris" className="btn big">{t('home.cta')}</Link>
+      <Link to="/katil" className="btn big">{t('home.cta')}</Link>
     </section>
   );
 }

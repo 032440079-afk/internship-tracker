@@ -52,3 +52,35 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .dialog h2 { margin-top: 0; }
 .dialog textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
 .row { display: flex; gap: 8px; justify-content: flex-end; }
+.narrow { max-width: 520px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack-lg { display: flex; flex-direction: column; gap: 24px; }
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+label.check { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; }
+label.check input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+input, select, textarea {
+  font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); width: 100%;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); margin: 0; }
+.note.ok { border-color: #3aa76d; }
+.note.error { border-color: #e05555; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.card.danger { border-color: #e05555; }
+.card h2, .card h3 { margin: 0; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; }
+.consent { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.consent legend { font-weight: 600; padding: 0 4px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; }
+.stat b { font-size: 26px; }
+.stat span { color: var(--muted); font-size: 14px; }
+.small { font-size: 14px; }
+.row.between { justify-content: space-between; align-items: center; }
+code.link { word-break: break-all; background: var(--bg); padding: 8px 10px; border-radius: 8px; }
+.btn.red { background: #d64545; border-color: #d64545; color: #fff; }
+.codes { margin: 0; padding-left: 18px; }
+h2 { font-size: 18px; }
