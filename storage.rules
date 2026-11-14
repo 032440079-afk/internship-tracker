@@ -1,0 +1,9 @@
+rules_version = '2';
+// Faz 0: Storage tamamen kapalı. Belgelerim (Faz 8) burada açılacak: yalnızca sahibi, PDF/DOCX/PNG/JPG, dosya ≤ 10 MB.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

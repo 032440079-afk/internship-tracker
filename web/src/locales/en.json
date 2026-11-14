@@ -1,0 +1,19 @@
+{
+  "brand": "Intern",
+  "nav": { "jobs": "Jobs", "board": "Applications", "documents": "Documents", "profile": "Profile", "admin": "Admin", "signIn": "Sign in" },
+  "lang": { "switch": "Türkçe", "label": "Language" },
+  "beta": "Private beta",
+  "home": {
+    "title": "Internships from all over the world, matched to your CV",
+    "lead": "We collect internship postings from Türkiye, Europe, the Americas and Asia in one place. A fit score for your CV, missing keywords and a cover letter for each posting.",
+    "access": "For now, only Uludağ University students can join, with an invitation from a member.",
+    "cta": "Join with your invite",
+    "points": ["Global internship postings, updated daily", "Estimated fit score for your CV", "Cover letters built only from your real experience", "Your documents and applications in one place"]
+  },
+  "soon": "This section opens during the beta.",
+  "pages": { "jobs": "Jobs", "board": "Applications", "documents": "Documents", "profile": "Profile", "admin": "Admin", "signIn": "Sign in", "privacy": "Privacy Policy", "terms": "Terms of Use", "notFound": "Page not found" },
+  "legalPlaceholder": "This text is being prepared.",
+  "footer": { "privacy": "Privacy", "terms": "Terms" },
+  "feedback": { "button": "Feedback", "title": "What do you think?", "placeholder": "A bug, an idea or a request…", "send": "Send", "close": "Close", "soon": "Sending feedback opens in a few days." },
+  "goHome": "Back to home"
+}

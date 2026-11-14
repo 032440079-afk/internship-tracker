@@ -1,5 +1,5 @@
 """
-Firestore'daki ilanlari okuyup tek dosyalik bir web paneli (docs/index.html) uretir; Firebase Hosting'de yayinlanir.
+Firestore'daki ilanlari okuyup tek dosyalik bir web paneli (legacy/site/index.html) uretir; Firebase Hosting'de yayinlanir.
 
 Sayfa herkese acik oldugu icin icine sadece herkese acik ilan bilgileri gomulur (baslik, sirket, konum, link, tarih).
 Basvuru durumlari ve uygunluk skorlari sayfaya gomulmez: Google ile giris yapan izinli kullanicinin tarayicisi
@@ -12,7 +12,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from lib import store
 from lib.filters import is_europe_location, is_non_internship_role, has_excluded_keyword, fix_mojibake
-OUTPUT_PATH = "docs/index.html"
+OUTPUT_PATH = "legacy/site/index.html"
 # Kaynakta bu kadar gundur gorulmeyen ilan "kapanmis olabilir" sayilir: Yeni sekmesinde gosterilmez (basvurulanlar kalir).
 # Sadece tum ilan listesini gezen kaynaklarda uygulanir; Arbeitsagentur / Arbeitnow gibi en yeni N sayfayi okuyan
 # kaynaklarda eski ama acik ilanlar listeye girmeyebilir.
@@ -57,7 +57,7 @@ def _fetch_all_offers() -> list[dict]:
 
 
 def asset_version(name: str) -> str:
-    """docs/ altindaki dosyanin icerik ozeti (ilk 10 hane).
+    """legacy/site/ altindaki dosyanin icerik ozeti (ilk 10 hane).
 
     Firebase Hosting dosyalari 1 saat onbellekte tutuyor (max-age=3600). Eskiden ayni adla yayinlanan bir
     JS degisince tarayici bir saat boyunca yeni index.html ile eski JS'yi birlikte calistirabilirdi; artik

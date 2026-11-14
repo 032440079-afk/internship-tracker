@@ -1,7 +1,7 @@
 // Çalıştır: node --test tests/
 const test = require('node:test');
 const assert = require('node:assert');
-const { messageFor, validEmail, passwordIssues, passwordStrength, needsVerification } = require('../docs/auth-ui.js');
+const { messageFor, validEmail, passwordIssues, passwordStrength, needsVerification } = require('../site/auth-ui.js');
 
 test('hata kodları Türkçe mesaja çevrilir; hesap var/yok sızdırılmaz', () => {
   assert.strictEqual(messageFor('auth/user-not-found'), messageFor('auth/wrong-password'));

@@ -1,0 +1,54 @@
+/* Renkler tek yerde; koyu tema sistem ayarına göre. Mobil öncelikli: dar ekranda menü yatay kayar. */
+:root {
+  --bg: #f7f8fb; --panel: #ffffff; --line: #e3e6ee; --text: #151821; --muted: #5d6475;
+  --accent: #2f6fed; --accent-text: #ffffff; --shadow: 0 6px 24px rgba(20, 30, 60, .12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1117; --panel: #171a23; --line: #272c38; --text: #e7e9ee; --muted: #9aa1b2;
+    --accent: #6ea8fe; --accent-text: #0b1020; --shadow: 0 6px 24px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5;
+}
+a { color: var(--accent); }
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px;
+  border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.brand { font-weight: 800; font-size: 20px; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-text); }
+.nav { display: flex; gap: 4px; overflow-x: auto; order: 3; width: 100%; }
+.nav a { padding: 6px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.nav a.active { color: var(--text); background: var(--bg); font-weight: 600; }
+.actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+@media (min-width: 760px) { .nav { order: 0; width: auto; } }
+.main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 16px 96px; }
+.foot { display: flex; gap: 16px; justify-content: center; padding: 16px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+.btn, .ghost {
+  display: inline-block; border-radius: 10px; padding: 8px 14px; font: inherit; cursor: pointer; text-decoration: none;
+}
+.btn { background: var(--accent); color: var(--accent-text); border: 1px solid var(--accent); font-weight: 600; }
+.btn.big { padding: 12px 20px; font-size: 17px; }
+.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.muted { color: var(--muted); }
+.hero h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.15; margin: 16px 0 12px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 680px; }
+.points { padding-left: 20px; }
+.points li { margin: 6px 0; }
+.feedback-fab {
+  position: fixed; right: 16px; bottom: 16px; padding: 10px 14px; border-radius: 99px; border: none;
+  background: var(--text); color: var(--bg); font: inherit; font-weight: 600; box-shadow: var(--shadow); cursor: pointer;
+}
+.dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .4); display: grid; place-items: center; padding: 16px; }
+.dialog { background: var(--panel); border-radius: 14px; padding: 20px; width: 100%; max-width: 440px; box-shadow: var(--shadow); }
+.dialog h2 { margin-top: 0; }
+.dialog textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+.row { display: flex; gap: 8px; justify-content: flex-end; }

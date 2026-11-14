@@ -1,7 +1,7 @@
 // Çalıştır: node --test tests/
 const test = require('node:test');
 const assert = require('node:assert');
-const { analyze, detectLanguage, dateFamilies } = require('../docs/cv-check.js');
+const { analyze, detectLanguage, dateFamilies } = require('../site/cv-check.js');
 
 const GOOD = `Ad Soyad
 ad.soyad@example.com +90 555 123 45 67 Bursa, Türkiye
@@ -96,7 +96,7 @@ test('skor 0–100 aralığında kalır', () => {
 });
 
 // ---- Otomatik düzeltici ----
-const { normalizeText, normalizeDates, parseCV, guardAI, findPhone } = require('../docs/cv-check.js');
+const { normalizeText, normalizeDates, parseCV, guardAI, findPhone } = require('../site/cv-check.js');
 
 test('tarih aralığı telefon sanılmaz', () => {
   assert.strictEqual(findPhone('Example GmbH 07/2025 - 09/2025'), null);

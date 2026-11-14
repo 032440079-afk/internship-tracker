@@ -1,0 +1,208 @@
+# Global staj platformu — kapalı beta planı
+
+Hedef: önce okulumuza açılan, ücretsiz, üyelikle kısıtlı beta; altyapı herkese açılmaya hazır. Görev tanımı: kullanıcının 2026-11-14 tarihli mesajı.
+Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: S (bir oturum) · M (2–3) · L (4+).
+
+> Ürün adı **Intern** (kullanıcı, 2026-11-14). `docs/` artık yayınlanmıyor (Hosting `web/dist`'i yayınlıyor).
+
+## Beta modeli (kullanıcı, 2026-11-14)
+- Ücretsiz, yalnızca üyelikle. İlk açılış kendi okulumuza; altyapı herkese açılmaya hazır kurulur.
+- Para yok: Paddle, fiyat sayfaları ve Pro kapalı (kod ayrı dalda saklanır).
+- Canlıya geçiş kararı kullanıcı davranışına göre verilir: ürün içi olaylar baştan ölçülür (bkz. Faz 1, Faz 10).
+- Kapsam global: Türkiye, Avrupa, Amerika (Kuzey + Latin), Uzak Doğu (Doğu + Güneydoğu Asya), ayrıca Orta Doğu,
+  Hindistan, Okyanusya. Tüm alanlar. Kurallara uyan her kaynaktan bulunabilen her staj ilanı çekilir.
+- Filtreleme üst düzey (bkz. Faz 4).
+
+## Öğrenci üyeliği (kullanıcı, 2026-11-14)
+- Kayıt yalnızca okul adresiyle: `<öğrenci no>@ogr.uludag.edu.tr`, e-posta doğrulaması şart. Okullar `schools/{id}`
+  belgesinde (alan adı, numara deseni, kod tablosu); yeni okul eklemek kod değişikliği gerektirmez.
+- Numara yapısı `FF YY BB SSS`: FF birim, YY giriş yılı, BB bölüm/program, SSS sıra. Örnek 032440079 → Mühendislik
+  Fakültesi · Endüstri Mühendisliği · 2024 girişli. Kod tablosu `data/schools/uludag.json` (26 birim, 89 bölüm),
+  okulun herkese açık kimlik kartı listesinden çıkarıldı; listedeki kişisel veriler saklanmadı, PDF silindi.
+- Kayıtta sistem "Mühendislik Fakültesi · Endüstri Mühendisliği · 2. sınıf — doğru mu?" diye sorar; yanlışsa
+  kullanıcı listeden seçer. Kaynak alanı tutulur (`numaradan` / `kullanıcı`).
+- Kendini düzelten öğrenci kod tablosunu da besler: aynı bilinmeyen/yanlış kod için yeterince aynı düzeltme
+  gelince admin sayfasında öneri olarak çıkar, onaylanınca tablo güncellenir. 2017 sonrası açılan bölümler
+  (listede yok) böyle tamamlanır.
+- Bölüm ve sınıf; varsayılan filtreleri (ör. Endüstri Müh. → operasyon, tedarik zinciri, üretim), uygunluk
+  skorunu (sınıf şartı) ve admin'deki fakülte/bölüm kırılımlarını besler.
+- Referans **şart** (kullanıcı, 2026-11-14): kayıt için hem okul adresi hem de mevcut bir üyenin davet bağlantısı/kodu
+  gerekir. İlk halka admin'in ürettiği kodlarla girer. Varsayılan: her üyeye 5 davet hakkı, admin kişi bazında
+  artırıp azaltabilir; her kayıt bir hak düşer. Kim kimi getirdi kaydedilir (davet ağacı, yayılma ölçümü,
+  kötüye kullanımda davet zincirini kapatma). Okul dışı adresler beta'da yalnızca admin koduyla girer.
+- Giriş: şifre yok; e-postaya gelen tek kullanımlık bağlantıyla doğrulanır ve oturum açılır (Firebase e-posta
+  bağlantısıyla giriş). Okul adresine gelen bağlantıya tıklamak hem kimliği hem okul üyeliğini kanıtlar.
+- Deneme kotası (kullanıcı, 2026-11-14): yeni üye **10 ilan kredisi** ile başlar. CV'sine ve tercihlerine göre
+  eşleşen bir ilanın detayını ve başvuru linkini açmak 1 kredi; aynı ilanı yeniden açmak ücretsiz. Deneme içinde
+  ayrıca 1 ön yazı ve 3 detaylı ATS analizi. Kredi bitince liste (başlık, şirket, ülke, skor) görünür kalır, detay
+  ve başvuru linki kilitlenir.
+- Davetle çok az ek kullanım: davet edilen kişi kaydı tamamlayıp CV'sini yükleyince davet eden +3 ilan kredisi
+  kazanır; her 3 başarılı davette +1 ön yazı. Görev tanımındaki haftalık tavan (10 ön yazı, 30 ATS) üst sınır
+  olarak kalır. Tüm sayılar ve elle kredi verme admin sayfasından.
+- İlk aramada CV'ye ve isteğe uyan 10 ilanın gerçekten bulunması kalite hedefidir; bulunamayan kullanıcı oranı
+  admin'de izlenir (10'dan az uygun ilan çıkarsa kredi düşülmez).
+- Aşırı kullanım yasağı: kullanıcı başı hız sınırları (Function çağrısı/dakika, ilan detayı/gün, toplu
+  indirme/kazıma örüntüsü). Aşan hesap otomatik 24 saat askıya alınır; tekrarında kalıcı yasak. Yasaklı hesabın
+  davet hakları da kapanır; admin kaldırabilir. Kullanıcıya nedenini söyleyen mesaj gösterilir.
+- Gizlilik: öğrenci numarası e-postanın parçası olduğundan zaten işlenir; aydınlatma metnine "bölüm ve sınıf
+  bilgisi numaradan çıkarılır" eklenir.
+
+## Kararlar
+| # | Karar | Durum |
+|---|---|---|
+| B1 | Ön yüz: Vite + React + TypeScript + i18n (TR/EN), `web/` | Önerim; itiraz gelmedi |
+| B2 | Toplayıcılar: Cloud Functions (TypeScript), kaynak başına görev kuyruğu (Cloud Tasks) | Önerim; itiraz gelmedi |
+| B3 | Ödeme/Pro/fiyat sayfaları beta'da kapalı | **Karar verildi** |
+| B4 | Kişisel hat (Telegram, kişiye özel CV, NIM, Supabase) beta'dan ayrılır, `legacy/` | Önerim; itiraz gelmedi |
+| B5 | Repo gizli (private) | Kullanıcı GitHub'dan yapar |
+| B6 | Bölge europe-west1 (mevcut Firestore bölgesi kontrol edilecek) | Önerim |
+| B7 | Kaynaklar: aşağıdaki "Kaynak raporu"ndaki YEŞİL/SARI kaynakların hepsi; kural dışı olanlar kapalı | **Karar verildi** ("her şeyi çek", kurallar içinde) |
+| B8 | Tüm alanlar | **Karar verildi** |
+| B9 | Basit skor her ilanda; model değerlendirmesi yalnızca detaylı analizde | Önerim |
+| B10 | `trackers/{email}` → `users/{uid}/applications` | Önerim |
+| B11 | Yükleme Function'dan imzalı URL; kota sayacı Firestore'da | Önerim |
+| B12 | Üyelik kapısı: okul e-postası (`@ogr.uludag.edu.tr`, doğrulanmış) + referans sistemi; öğrenci numarasından birim/bölüm/giriş yılı çıkarılır, kullanıcı düzeltebilir (bkz. Öğrenci üyeliği) | **Karar verildi**: okul e-postası **ve** bir üyenin referansı şart |
+
+## Benden (kullanıcıdan) gerekenler
+- Firebase projesini **Blaze** planına geçirmek (Functions, Secret Manager ve Storage için şart; beta tutarı büyük olasılıkla ücretsiz kotada kalır, bütçe uyarısı kurulacak)
+- **Anthropic API anahtarı**: `firebase functions:secrets:set ANTHROPIC_API_KEY` ile kendin girersin; sohbete yazılmaz
+- ~~Okulun e-posta alan adı~~ (alındı: ogr.uludag.edu.tr) ve varsa öncelikli şirketler (zorunlu değil; şirket listesi otomatik keşfedilir)
+- Onaylanan ücretli/anahtarlı kaynaklar için hesap (Adzuna, Jooble vb. — rapora göre)
+- Admin hesabı e-postası, davet kodu sayısı, gizlilik ve kullanım koşulları metinleri
+
+## Fazlar
+
+### Faz 0 — Altyapı ve temizlik (M) — bitti 2026-11-14
+- [x] Proje iCloud dışına taşındı: `~/Developer/internship-tracker`, dal `claude/intern-beta`
+- [x] Hosting artık `web/dist` (SPA yönlendirmesi, önbellek başlıkları); eski site `legacy/site/`'a arşivlendi, `docs/` belgeler için
+- [x] `functions/` (Node 22, TypeScript, ESM, europe-west1, örnek sınırı 10); `ping` ucu; Emulator Suite ayarı; uçtan uca emulator testi
+- [x] `web/` (Vite + React + TS), Intern adı, TR/EN (anahtar eşitliği testli), mobil düzen, koyu/açık tema, her sayfada geri bildirim butonu (gönderme Faz 1)
+- [x] Yerel geliştirme gerçek projeye dokunmaz (`demo-intern` emulator projesi; yayında Hosting'in `init.json`'ı)
+- [x] B3/B4: Paddle, Worker, fiyat/hesap/mesafeli satış/iade sayfaları bu daldan çıkarıldı (`claude/cv-kontrolu`'da saklı); eski gece işi Hosting'e deploy etmeyi ve repoya yazmayı bıraktı
+- [x] Kural dışı kaynaklar eski hatta kapatıldı: Bundesagentur, SmartRecruiters, SuccessFactors (`?q=`), Stageplaza
+- [x] CI: web test + build, functions build + test + emulator, eski testler; deploy yok
+- [x] CLAUDE.md yeni yapıya göre güncellendi
+- [ ] Kullanıcıda: Blaze planı + bütçe uyarısı, `ANTHROPIC_API_KEY` secret'i, repoyu private yapmak, mevcut Firestore bölgesini kontrol (Console → Firestore → konum)
+
+### Faz 1 — Beta erişimi, gizlilik, hesap silme (M)
+- [ ] Üyelik kapısı (B12): `schools/{id}` alan adı + doğrulanmış e-posta; numaradan birim/bölüm/sınıf çıkarımı ve onay/düzeltme ekranı; `referrals` (zorunlu davet kodu/bağlantısı, üye başı 5 hak, kim kimi getirdi; ilk kodlar admin'den); okul dışı için admin kodu `invites/{code}`; `config/access.open=true` herkese açar
+- [ ] Düzeltmelerden kod tablosu önerisi (admin onayıyla güncellenir)
+- [ ] E-posta bağlantısıyla giriş (şifresiz); doğrulanmamış hesap hiçbir veriye erişemez
+- [ ] Kredi sistemi: deneme 10 ilan + 1 ön yazı + 3 ATS; açılan ilanlar kaydı (tekrar ücretsiz); davet ödülü +3 ilan, 3 davette +1 ön yazı; sunucuda atomik düşüm, detay ve başvuru linki yalnızca Function'dan döner (istemci atlatamaz)
+- [ ] Hız sınırları ve otomatik askı/yasak (`users/{uid}.status`: active / suspended_until / banned), admin'den kaldırma
+- [ ] Kayıt ekranında zorunlu açık rıza kutusu (metin aynen görev tanımındaki); sürüm + zaman `users/{uid}.consents`'e
+- [ ] `/gizlilik`, `/kosullar` yer tutucu sayfalar (metni kullanıcı ekler)
+- [ ] Hesabı ve tüm veriyi kalıcı silme: Firestore alt koleksiyonları, Storage `users/{uid}/`, AI logları, Auth kullanıcısı
+- [ ] Geri bildirim: her sayfada buton → `feedback/{id}` (uid, sayfa, metin, zaman)
+- [ ] Ürün içi olaylar `events/{id}` (çerezsiz; analitik aracı yok)
+- [ ] Firestore kuralları: herkes yalnızca kendi `users/{uid}/**`'ine; `jobs` herkese okunur, yalnızca sunucu yazar
+
+### Faz 2 — AI katmanı (S–M)
+- [ ] `functions/src/ai/`: tek giriş noktası, görev → model eşlemesi tek config'te
+      (`parse/extract/match/ats` → `claude-haiku-5-5`, `coverLetter` → `claude-sonnet-5-5`)
+- [ ] Prompt caching: sabit sistem talimatı + kullanıcının CV metni önbellekli önek; değişken kısım sonda
+- [ ] Batch API yardımcısı (gece toplu ilan işleme; %50 indirim)
+- [ ] Her çağrı `aiUsage/{id}`: uid, işlem türü, model, girdi/çıktı/önbellek okuma/yazma token'ı, tahmini maliyet
+- [ ] Haftalık kotalar (ISO hafta): 10 ön yazı, 30 detaylı ATS analizi; işlemle atomik sayaç; dolunca anlaşılır mesaj
+- [ ] Çıktılar yapılandırılmış (JSON şeması); şema dışı yanıt reddedilir ve loglanır
+
+### Faz 3 — Global ilan toplama (L)
+- [ ] `sources/{id}` ve `companies/{id}` (ad, ATS türü, pano kimliği, ülke, açık/kapalı) — admin sayfasından yönetilir
+- [ ] Toplayıcılar: Greenhouse, Lever, Ashby, Workable, Personio, Recruitee, Teamtailor (RSS), Arbeitnow; şirket kariyer sitelerinde Workday ve SuccessFactors **sitemap üzerinden** (robots.txt arama sayfalarını yasaklıyor, sitemap'e izin veriyor); kamu API'leri (ör. USAJOBS — koşulları doğrulanacak)
+- [ ] Şirket keşfi: herkese açık listelerden ve ilanlardaki ATS bağlantılarından pano kimliklerini bul, doğrula, `companies`'e ekle (hedef: binlerce pano; Türkiye, ABD, Asya ağırlıklı ek listeler)
+- [ ] Ölçek: zamanlayıcı her panoyu Cloud Tasks kuyruğuna atar; alan adı başına hız sınırı (Lever 1 sn), yeniden deneme; tek Function süre sınırına takılmaz
+- [ ] Günlük zamanlanmış Function (`onSchedule`), kaynak başına hız sınırı, robots.txt ve koşul kontrolü
+- [ ] Yalnızca staj: çok dilli anahtar kelime ön elemesi (intern, internship, co-op, placement, Praktikum, Werkstudent ayrımı, stage, stagiaire, praktik, praktyka, tirocinio, prácticas, estágio, stagiair, staj, stajyer, インターン, 实习, 인턴…) + Haiku doğrulaması
+- [ ] Haiku (Batch) ile standart şema: başlık, şirket, ülke, şehir, uzaktan/hibrit/ofis, süre, başlangıç, son başvuru, ilan dili, gerekli/tercih edilen beceriler, eğitim, dil şartı, istenen belgeler, vize notu, orijinal link
+- [ ] Tekrar ayıklama (ATS iş kimliği → şirket+başlık), konum çözümü (GeoNames) — commit edilmemiş Faz A kodu buraya taşınır
+- [ ] Süresi geçen ilan arşivi: son başvuru geçti ya da kaynakta N gün görülmedi → `status: archived`
+- [ ] Her ilanda kaynak adı; "Başvur" orijinal ilana gider
+
+### Faz 4 — İlan listesi ve detay (M)
+- [ ] Konum: bölge → ülke → şehir (çoklu seçim), şehre km yarıçapı, "uzaktan (ülke/bölge kısıtlı)" ayrımı
+- [ ] İş: alan/departman (standart sınıflar), staj türü (yaz, dönem, zorunlu staj, co-op, tez/ar-ge), süre aralığı, başlangıç ayı, son başvuru (bu hafta/ay, geçmeyenler), yarı/tam zamanlı, ücretli/ücretsiz (belirtilmişse)
+- [ ] Uygunluk: ilan dili, istenen diller ve seviye, eğitim düzeyi (lisans/yüksek lisans) ve sınıf şartı, vize/çalışma izni (sponsorluk var/yok, AB vatandaşlığı şartı), Erasmus+ uygunluğu
+- [ ] Şirket ve kaynak: şirket adı, şirket büyüklüğü/sektör (varsa), kaynak, yayın tarihi (24 sa / 7 gün / 30 gün)
+- [ ] Serbest metin arama (başlık, şirket, beceri), kaydedilmiş filtreler, filtre adresi paylaşılabilir (URL), sonuç sayısı her seçenekte görünür
+- [ ] Sıralama: en yeni / son başvuru yaklaşan / uyum skoru / mesafe
+- [ ] Teknik: arama dizini gece üretilir, filtreleme tarayıcıda anlık; ilan sayısı büyürse bölgeye göre parçalı dizin
+- [ ] Okuma maliyeti için gece üretilen sıkıştırılmış arama dizini (JSON) + detayda Firestore belgesi
+- [ ] İlan detayı: özet, beceriler, istenen belgeler, kaynak, Başvur, Panoya ekle
+
+### Faz 5 — CV yükleme ve profil (M)
+- [ ] PDF/DOCX yükleme → Storage; metin sunucuda çıkarılır (pdf + docx ayrıştırıcı)
+- [ ] Haiku ile yapılandırılmış profil: eğitim, deneyim, projeler, beceriler, diller, sertifikalar
+- [ ] Profil düzenleme ekranı; birden fazla CV sürümü (her sürümün kendi profili)
+- [ ] Mevcut tarayıcı içi ATS okunabilirlik kontrolü korunur
+
+### Faz 6 — Uyum skoru (M)
+- [ ] Deterministik kısım: gerekli/tercih edilen beceri eşleşmesi, eş anlamlı ve kısaltma sözlüğü ("JS" = "JavaScript")
+- [ ] Model kısmı (Haiku): eğitim, deneyim düzeyi, dil, lokasyon uygunluğu
+- [ ] Gösterim: 0–100 skor, eşleşenler, eksikler (gerekli/tercih ayrı), 2–3 somut öneri
+- [ ] Uyarı metni: "Bu tahmini bir skordur; şirketlerin kullandığı ATS sistemleri farklı çalışabilir."
+- [ ] Öneriler yalnızca var olanı daha iyi ifade etmeye yönelik; uydurma kontrolü (önerideki beceri profilde yoksa düşürülür)
+
+### Faz 7 — Ön yazı (S–M)
+- [ ] Tek tıkla üretim (Sonnet), ilan dili ya da seçilen dil; seçilen CV sürümü
+- [ ] Sistem promptunda açık kural: yalnızca profildeki gerçek bilgiler; beceri/deneyim/not/başarı uydurma yok
+- [ ] Düzenle + kopyala; kopyalama olayı loglanır. Otomatik başvuru/form doldurma yok
+
+### Faz 8 — Belgelerim (M)
+- [ ] Türler: CV sürümleri, transkript, öğrenci belgesi, dil sertifikası, referans mektubu, motivasyon mektubu, portfolyo, sertifika, diğer. Kimlik/pasaport türü yok
+- [ ] Alanlar: ad, tür, dil, yükleme tarihi, geçerlilik bitişi, not; 30 gün içinde dolacaklar için panoda uyarı
+- [ ] Storage `users/{uid}/docs/`: yalnızca sahibi; PDF/DOCX/PNG/JPG; dosya ≤ 10 MB; toplam ≤ 100 MB (B11)
+- [ ] İlan bazlı kontrol listesi (istenen belge ↔ yüklenen: ✓/✗), ilan başına CV sürümü seçimi
+- [ ] AI'a yalnızca CV ve motivasyon/ön yazı metni gider; transkript, sertifika, referans asla
+
+### Faz 9 — Başvuru panosu (S)
+- [ ] Mevcut takip korunur; durumlar: kaydedildi, başvuruldu, mülakat, teklif, reddedildi
+- [ ] İlandan tek tıkla ekleme; seçilen belgeler ve CV sürümü başvuruya bağlanır
+- [ ] B10'a göre veri taşıma
+
+### Faz 10 — Admin sayfası (S–M)
+- [ ] `admin` custom claim; kullanıcı sayısı, aktif kullanıcı (7 gün), kullanıcı başı token ve tahmini maliyet, üretilen/kopyalanan ön yazı
+- [ ] Canlıya geçiş kararı için davranış göstergeleri: haftalık geri dönen kullanıcı, ilan tıklama → "başvurdum" oranı, en çok kullanılan filtreler, ön yazı kopyalama oranı, geri bildirimler
+- [ ] Davet kodları, şirket/kaynak listesi, geri bildirimler
+
+### Faz 11 — Beta öncesi kontrol (M)
+- [ ] Kurallar ve Function testleri (emulator), uçtan uca deneme, bağımsız kod incelemesi
+- [ ] Maliyet provası (gerçek ilan hacmiyle bir gece), bütçe uyarısı, hata izleme
+- [ ] Davetlerin gönderilmesi
+
+## Tahmini AI maliyeti (beta, aylık)
+Fiyatlar (2026-11): Haiku 5.5 $0,10/$0,50, Sonnet 5.5 $2/$10 (milyon token, girdi/çıktı); Batch %50 indirim; önbellek okuma ~0,1×.
+- Gece ilan işleme (global kapsamla günde ~2.000–5.000 yeni ilan × ~3k girdi + 0,6k çıktı, Batch): ~$0,6–1,5/gün → **~$18–45/ay**
+- Ön yazı (30 kişi × 10/hafta üst sınır, ~4k + 0,8k, Sonnet): **≤ ~$20/ay**
+- ATS analizi + CV ayrıştırma (Haiku): **< $5/ay**
+Toplam üst sınır ~ **$70/ay**; gerçek kullanım büyük olasılıkla bunun altında.
+
+## Kaynak raporu (2026-11-14; hukuki görüş değildir)
+| Kaynak | Anahtar | Ticari kullanım | Şart | Öneri |
+|---|---|---|---|---|
+| Greenhouse Job Board API | Yok | Koşullar satıcı ↔ müşteri arasında; üçüncü taraf için ne izin ne yasak | — | **Aç** (yavaş, kaynak + şirket adı göster) |
+| Lever Postings API | Yok | Aynı; robots.txt her şeye izin veriyor, `Crawl-delay: 1` (doğrulandı) | Saniyede ≤ 1 istek | **Aç** |
+| Ashby Posting API | Yok | Belirtilmemiş | — | **Aç** |
+| Arbeitnow API | Yok | Yasak yok; geri bağlantı zorunlu (koşullar §11) | Arbeitnow'a link | **Aç**; ücretli sürümden önce yazılı teyit |
+| Workable / Personio XML / Recruitee | Yok | Doğrulanmadı | — | Beta'nın ikinci haftasında, aynı kurallarla |
+| Workday / SuccessFactors kariyer siteleri | Yok | Şirket sitesi; robots.txt sitemap'e izin veriyor, SuccessFactors arama sorgularını (`?q=`) yasaklıyor (doğrulandı) | Sitemap kullan | **Aç** (bugünkü SuccessFactors kodu `?q=` kullanıyor, değişecek) |
+| SmartRecruiters | Belgeye göre anahtar | `api.smartrecruiters.com/robots.txt` yalnızca LinkedInBot'a izin veriyor (doğrulandı) | — | **Kapalı** (bugün Bosch için kullanılıyor) |
+| Adzuna | Anahtar | Gelir/potansiyel müşteri üreten üründe lisans şart; deneme 14 gün | İlan başına Adzuna etiketi | Yazılı izin olmadan kapalı |
+| Jooble | Formla anahtar | API saklama/YZ şartları belirsiz | — | Yazılı izin olmadan kapalı |
+| EURES | Resmî açık API yok | Erişim EURES ortaklığıyla | — | Kapalı |
+| Bundesagentur Jobsuche | Gayriresmî sabit anahtar | Kullanım koşulları bot ve izinsiz arayüzü yasaklıyor | — | **Kapalı** (bugün kullanılıyor) |
+
+ATS kaynakları için ortak kurallar: robots.txt'ye uy, saniyede ≤ 1 istek, kaynak ve şirket adını göster, tam ilan
+metni yerine AI özeti + orijinal ilan linki göster, ilan kaynakta kapanınca kaydı arşivle. Ücretli sürümden önce
+hukuki görüş ve şirketler için kaldırma (opt-out) yolu.
+Bugünkü diğer kaynaklar: Stageplaza ve Erasmus Careers ilan panosu kazıması olduğu için taşınmaz. Continental,
+Amazon ve NIM ile okunan kariyer siteleri yalnızca robots.txt ve koşullar izin veriyorsa, sitemap ya da resmî
+JSON üzerinden taşınır.
+
+## Alınan kararlar
+- 2026-11-14 · Görev tanımından: tüm AI çağrıları Cloud Functions üzerinden, anahtar Secret Manager'da; Haiku 5.5 (ayrıştırma, çıkarma, eşleştirme, ATS) ve Sonnet 5.5 (ön yazı); prompt caching ve gece Batch API; çağrı başına token logu.
+- 2026-11-14 · Beta kapsam dışı: otomatik başvuru/form doldurma, ödeme, kimlik/pasaport yükleme, kazımayı yasaklayan siteler.
+- 2026-11-14 · Beta: ücretsiz, üyelikle, önce okula; global kapsam, tüm alanlar, üst düzey filtre; ödeme kapalı.
+- 2026-11-14 · Üyelik: Uludağ öğrenci e-postası + zorunlu referans (üye başı 5 davet, ilk halka admin kodu); bölüm numaradan çıkarılır, kullanıcı düzeltir.
+- 2026-11-14 · Şifresiz e-posta bağlantısıyla giriş; deneme kotası 10 ilan kredisi (+1 ön yazı, +3 ATS), davetle +3 ilan; aşırı kullanımda askı/yasak.
+- 2026-11-14 · Ürün içi olaylar Firestore'da; çerez kullanan analitik yok.
+- Önceki çalışma: Faz A (GeoNames konum çözümü, tekrar ayıklama) Faz 3'e taşınır.

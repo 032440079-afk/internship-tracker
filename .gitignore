@@ -4,3 +4,9 @@ __pycache__/
 .env
 # Firebase servis hesabi JSON dosyalari (firebase.json hosting config haric)
 *-adminsdk-*.json
+node_modules/
+web/dist/
+functions/lib/
+.firebase/
+*-debug.log
+.DS_Store

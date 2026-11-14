@@ -1,0 +1,19 @@
+{
+  "brand": "Intern",
+  "nav": { "jobs": "İlanlar", "board": "Başvurularım", "documents": "Belgelerim", "profile": "Profil", "admin": "Yönetim", "signIn": "Giriş" },
+  "lang": { "switch": "English", "label": "Dil" },
+  "beta": "Kapalı beta",
+  "home": {
+    "title": "Dünyanın her yerinden staj ilanları, CV'ne göre",
+    "lead": "Türkiye, Avrupa, Amerika ve Asya'daki staj ilanlarını tek yerde topluyoruz. CV'ne göre uyum skoru, eksik anahtar kelimeler ve ilana özel ön yazı.",
+    "access": "Şimdilik yalnızca Uludağ Üniversitesi öğrencileri, bir üyenin davetiyle katılabilir.",
+    "cta": "Davetinle katıl",
+    "points": ["Her gün güncellenen global staj ilanları", "CV'ne göre tahmini uyum skoru", "Gerçek bilgilerinle ön yazı", "Belgelerin ve başvuruların tek yerde"]
+  },
+  "soon": "Bu bölüm beta sırasında açılacak.",
+  "pages": { "jobs": "İlanlar", "board": "Başvurularım", "documents": "Belgelerim", "profile": "Profil", "admin": "Yönetim", "signIn": "Giriş", "privacy": "Gizlilik Politikası", "terms": "Kullanım Koşulları", "notFound": "Sayfa bulunamadı" },
+  "legalPlaceholder": "Bu metin hazırlanıyor.",
+  "footer": { "privacy": "Gizlilik", "terms": "Koşullar" },
+  "feedback": { "button": "Geri bildirim", "title": "Ne düşünüyorsun?", "placeholder": "Hata, öneri ya da istek…", "send": "Gönder", "close": "Kapat", "soon": "Geri bildirim gönderme birkaç gün içinde açılıyor." },
+  "goHome": "Ana sayfaya dön"
+}
