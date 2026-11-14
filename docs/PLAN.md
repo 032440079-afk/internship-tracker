@@ -47,6 +47,13 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - Gizlilik: öğrenci numarası e-postanın parçası olduğundan zaten işlenir; aydınlatma metnine "bölüm ve sınıf
   bilgisi numaradan çıkarılır" eklenir.
 
+## Açık karar: Blaze olmadan çalışmak (kullanıcı, 2026-11-14: Blaze açılmayacak)
+Spark'ta çalışanlar: Auth (e-posta bağlantısı dahil), Firestore (günde 50 bin okuma / 20 bin yazma, 1 GB), Hosting.
+Spark'ta çalışmayanlar: Cloud Functions, Secret Manager, Storage. Öneri: sunucu tarafı (Faz 1–2'deki join, kredi,
+AI, hesap silme…) Cloudflare Workers'a taşınır (ücretsiz, kart istemez, ticari kullanım serbest, sırlar Cloudflare
+Secrets'ta, gece işleri Cron Trigger ya da GitHub Actions). Firestore'a REST + servis hesabıyla erişilir; iş kuralları
+ve testler aynen korunur. Belgelerim için depolama ayrıca seçilecek (ör. Supabase ücretsiz 1 GB → kişi başı sınır düşer).
+
 ## Kararlar
 | # | Karar | Durum |
 |---|---|---|
