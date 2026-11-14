@@ -79,7 +79,7 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - [x] `web/` (Vite + React + TS), Intern adı, TR/EN (anahtar eşitliği testli), mobil düzen, koyu/açık tema, her sayfada geri bildirim butonu (gönderme Faz 1)
 - [x] Yerel geliştirme gerçek projeye dokunmaz (`demo-intern` emulator projesi; yayında Hosting'in `init.json`'ı)
 - [x] B3/B4: Paddle, Worker, fiyat/hesap/mesafeli satış/iade sayfaları bu daldan çıkarıldı (`claude/cv-kontrolu`'da saklı); eski gece işi Hosting'e deploy etmeyi ve repoya yazmayı bıraktı
-- [x] Kural dışı kaynaklar eski hatta kapatıldı: Bundesagentur, SmartRecruiters, SuccessFactors (`?q=`), Stageplaza
+- [x] Bundesagentur, SmartRecruiters, SuccessFactors ve Stageplaza açık kalır (kullanıcı kararı, 2026-11-14: satışa kadar)
 - [x] CI: web test + build, functions build + test + emulator, eski testler; deploy yok
 - [x] CLAUDE.md yeni yapıya göre güncellendi
 - [ ] Kullanıcıda: Blaze planı + bütçe uyarısı, `ANTHROPIC_API_KEY` secret'i, repoyu private yapmak, mevcut Firestore bölgesini kontrol (Console → Firestore → konum)
@@ -204,5 +204,6 @@ JSON üzerinden taşınır.
 - 2026-11-14 · Beta: ücretsiz, üyelikle, önce okula; global kapsam, tüm alanlar, üst düzey filtre; ödeme kapalı.
 - 2026-11-14 · Üyelik: Uludağ öğrenci e-postası + zorunlu referans (üye başı 5 davet, ilk halka admin kodu); bölüm numaradan çıkarılır, kullanıcı düzeltir.
 - 2026-11-14 · Şifresiz e-posta bağlantısıyla giriş; deneme kotası 10 ilan kredisi (+1 ön yazı, +3 ATS), davetle +3 ilan; aşırı kullanımda askı/yasak.
+- 2026-11-14 · Bundesagentur, SmartRecruiters, SuccessFactors ve Stageplaza beta boyunca, satışa kadar kaynak olarak kalır (kullanıcı kararı); Faz 3 toplayıcılarına da dahil edilir.
 - 2026-11-14 · Ürün içi olaylar Firestore'da; çerez kullanan analitik yok.
 - Önceki çalışma: Faz A (GeoNames konum çözümü, tekrar ayıklama) Faz 3'e taşınır.

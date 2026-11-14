@@ -23,16 +23,16 @@ from lib.job_details import JobPageReader
 # Aktif scraper modülleri. Her biri scrapers/ altında, scrape() fonksiyonu içerir.
 SCRAPER_MODULES = [
     # "scrapers.erasmus_careers",  # Cloudflare IP bloğu — GitHub Actions datacenter IP'si engelliyor
-    # "scrapers.stageplaza",  # Kapalı (2026-11-14): ilan panosu kaziması; koşullar izin vermiyor
+    "scrapers.stageplaza",
     "scrapers.company_continental",
     "scrapers.company_nim_fallback",
-    # "scrapers.company_successfactors",  # Kapalı (2026-11-14): robots.txt arama sorgularını (?q=) yasaklıyor; sitemap'e geçince açılacak
+    "scrapers.company_successfactors",
     "scrapers.company_workday",
-    # "scrapers.company_smartrecruiters",  # Kapalı (2026-11-14): api.smartrecruiters.com/robots.txt yalnızca LinkedInBot'a izin veriyor
+    "scrapers.company_smartrecruiters",
     "scrapers.company_greenhouse",
     "scrapers.arbeitnow",
     "scrapers.company_amazon",
-    # "scrapers.arbeitsagentur",  # Kapalı (2026-11-14): BA kullanım koşulları bot ve izinsiz arayüzü yasaklıyor
+    "scrapers.arbeitsagentur",
     # "scrapers.company_zf",
     # "scrapers.company_festo",
 ]
