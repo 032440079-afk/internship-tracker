@@ -9,6 +9,7 @@ export { sendFeedback } from './handlers/feedback.js';
 export { track } from './handlers/events.js';
 export { deleteAccount } from './handlers/account.js';
 export { setUserStatus } from './handlers/admin.js';
+export { aiSelfTest } from './handlers/ai.js';
 
 // Altyapı denemesi: istemci ↔ Functions bağlantısını ve giriş kontrolünü doğrular.
 export const ping = onCall((request) => {

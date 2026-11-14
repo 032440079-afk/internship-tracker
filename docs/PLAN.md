@@ -101,14 +101,17 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - [ ] Kullanıcıda: Firebase Console → Authentication → E-posta/Şifre içinde **E-posta bağlantısı (şifresiz giriş)** açılmalı; ilk admin hesabı için `admin` claim'i (`functions/scripts/set-admin.mjs`)
 - [ ] Yayında: kurallar ve Hosting birlikte deploy edilmeli (yeni kurallar eski panoyu kapatır)
 
-### Faz 2 — AI katmanı (S–M)
-- [ ] `functions/src/ai/`: tek giriş noktası, görev → model eşlemesi tek config'te
-      (`parse/extract/match/ats` → `claude-haiku-5-5`, `coverLetter` → `claude-sonnet-5-5`)
-- [ ] Prompt caching: sabit sistem talimatı + kullanıcının CV metni önbellekli önek; değişken kısım sonda
-- [ ] Batch API yardımcısı (gece toplu ilan işleme; %50 indirim)
-- [ ] Her çağrı `aiUsage/{id}`: uid, işlem türü, model, girdi/çıktı/önbellek okuma/yazma token'ı, tahmini maliyet
-- [ ] Haftalık kotalar (ISO hafta): 10 ön yazı, 30 detaylı ATS analizi; işlemle atomik sayaç; dolunca anlaşılır mesaj
-- [ ] Çıktılar yapılandırılmış (JSON şeması); şema dışı yanıt reddedilir ve loglanır
+### Faz 2 — AI katmanı (S–M) — kod bitti 2026-11-14
+- [x] `functions/src/ai/`: tek giriş `runTask`; görev → model/effort/max_tokens ve fiyatlar `ai/models.ts`'de (Haiku 5.5: parseJob, extractRequirements, parseCv, matchProfile, atsAnalysis; Sonnet 5.5: coverLetter)
+- [x] Prompt caching: sabit sistem talimatı + kullanıcının CV metni önbellekli önek, değişken girdi sonda
+- [x] Yapılandırılmış çıktı: zod şeması → JSON schema; yanıt ayrıca zod ile doğrulanır; red, kesilme, bozuk çıktı ayrı hata kodları
+- [x] Sonnet 5.5 çağrılarında sunucu tarafı yedek model (`fallbacks: "default"`); Haiku'da yok, red hatası döner
+- [x] Her çağrı `aiUsage`'e: uid, görev, model, girdi/çıktı/önbellek okuma/yazma token'ı, tahmini USD, süre, başarı; kişi toplamı `users/{uid}.aiTotals`
+- [x] Kredi + haftalık tavan (`ai/quota.ts`): işlem içinde düşer, AI hatasında iade; eşzamanlı isteklerde aşılmaz (testli)
+- [x] Batch yardımcısı (`ai/batch.ts`): gönder → `aiBatches/{id}`, bitince sonuçları custom_id ile topla, her sonucun maliyetini %50 indirimle kaydet
+- [x] Admin `aiSelfTest` ucu (anahtar ve kayıt zincirini dener); 9 AI birim testi (sahte model), 4 emulator testi
+- [ ] Kullanıcıda: Blaze + `firebase functions:secrets:set ANTHROPIC_API_KEY`; sonra deploy ve `aiSelfTest` ile gerçek deneme
+- [ ] Yerelde gerçek AI denemek için `functions/.secret.local` (git'e girmez) içine anahtar
 
 ### Faz 3 — Global ilan toplama (L)
 - [ ] `sources/{id}` ve `companies/{id}` (ad, ATS türü, pano kimliği, ülke, açık/kapalı) — admin sayfasından yönetilir

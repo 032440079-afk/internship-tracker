@@ -32,6 +32,8 @@ jobs:
         working-directory: functions
       - run: npm run build && npm test
         working-directory: functions
+      # Emulator gercek projedeki secret'i aramasin: testler gercek AI cagirmaz, sahte deger yeterli
+      - run: echo "ANTHROPIC_API_KEY=ci-sahte" > functions/.secret.local
       - name: Emulator ile uctan uca deneme
         run: npx -y firebase-tools@15 emulators:exec --project demo-intern --only auth,firestore,functions,storage "node --test functions/test/*.emulator.mjs"
 
