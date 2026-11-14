@@ -74,7 +74,7 @@
     "codeInvalid": "Bu davet kodu geçersiz ya da hakkı dolmuş.",
     "signInFirst": "Önce okul e-postanla giriş yap",
     "consentLabel": "Açık rıza",
-    "consent": "CV'min ve profil bilgilerimin ilan eşleştirme ve ön yazı üretimi için işlenmesini ve bu amaçla yapay zekâ servisine (Anthropic API) gönderilmesini, yüklediğim belgelerin hesabımda saklanmasını kabul ediyorum.",
+    "consent": "CV'min ve profil bilgilerimin ilan eşleştirme ve ön yazı üretimi için işlenmesini ve bu amaçla yapay zekâ servisine (NVIDIA API) gönderilmesini, yüklediğim belgelerin hesabımda saklanmasını kabul ediyorum.",
     "readPrivacy": "Gizlilik politikasını oku",
     "submit": "Katıl",
     "joining": "Katılınıyor…"
@@ -147,7 +147,8 @@
     "department_invalid": "Geçersiz bölüm seçimi.",
     "class_invalid": "Geçersiz sınıf.",
     "feedback_length": "Geri bildirim 3 ile 4000 karakter arasında olmalı.",
-    "invalid_email": "Geçerli bir e-posta adresi yaz."
+    "invalid_email": "Geçerli bir e-posta adresi yaz.",
+    "ai_busy": "Yapay zekâ servisi şu an yoğun; bir dakika sonra yeniden dene."
   },
   "feedbackSent": "Teşekkürler, aldık!",
   "feedbackSignIn": "Geri bildirim göndermek için giriş yap."

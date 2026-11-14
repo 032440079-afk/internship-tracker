@@ -11,7 +11,7 @@ Firebase projesi `internshipeu-d40b7` · Repo: github.com/032440079-afk/internsh
 - Ön yüz `web/`: Vite 8 + React 19 + TypeScript 7 + react-router 8 + i18next (TR/EN), Firebase JS SDK 13
 - Sunucu `worker/`: Cloudflare Worker (TypeScript, ESM). Firebase Blaze açılmadığı için Cloud Functions YOK (karar 2026-11-14); Firestore ve Auth'a REST + servis hesabıyla gidilir, firebase-admin kullanılamaz
 - Firebase (ücretsiz Spark): Auth, Firestore, Hosting (`web/dist`). Storage yok; sırlar Cloudflare Secrets'ta
-- AI: yalnızca `worker/src/ai/` üzerinden; Haiku 5.5 ayrıştırma/eşleştirme/ATS, Sonnet 5.5 ön yazı
+- AI: yalnızca `worker/src/ai/` üzerinden; sağlayıcı NVIDIA API (OpenAI uyumlu, `integrate.api.nvidia.com`; kullanıcı kararı 2026-11-14, Anthropic kullanılmıyor). Önbellek ve Batch yok; ücretsiz katman ticari kullanıma kapalı, satıştan önce sağlayıcı değişmeli
 - Eski hat `legacy/`, kök Python dosyaları: gece GitHub Actions'ta ilan toplar, Telegram'a yazar (Hosting'e artık deploy etmez)
 
 ## Klasörler
@@ -19,7 +19,7 @@ Firebase projesi `internshipeu-d40b7` · Repo: github.com/032440079-afk/internsh
 |---|---|
 | `web/src/` | `App.tsx` (yollar), `components/` (Layout, FeedbackButton), `pages/`, `locales/{tr,en}.json`, `firebase.ts`, `i18n.ts` |
 | `worker/src/` | `index.ts` (yönlendirici: `POST /call/<ad>`, CORS), `env.ts`, `google/` (firestore: REST istemcisi + transaction; auth: claim/silme; idtoken: ID token doğrulama; token: servis hesabı), `config.ts` (bölge, beta kuralları, hız sınırları), `handlers/` (join, invites, profile, feedback, events, account, admin), `lib/` (context: istek bağlamı; guard: giriş/üyelik/hız sınırı/askı; student: numara çözümü; http: ApiError), `schools/` (okul kod tabloları) |
-| `worker/src/ai/` | AI'ın tek kapısı: `models.ts` (görev→model, fiyat), `run.ts` (runTask: önbellek, şema, kayıt), `quota.ts` (kredi, haftalık tavan), `batch.ts` (gece toplu), `usage.ts` (aiUsage) |
+| `worker/src/ai/` | AI'ın tek kapısı: `models.ts` (sağlayıcı, görev→model, fiyat), `run.ts` (runTask: JSON ayıklama + zod, yeniden deneme, kayıt), `quota.ts` (kredi, haftalık tavan), `usage.ts` (aiUsage) |
 | `worker/test/` | `harness.mjs` + `*.emulator.mjs`: Worker'ı doğrudan çağıran uçtan uca testler (Auth + Firestore emulator) |
 | `worker/scripts/` | `dev-server.mjs` (yerel API :8787), `seed-emulator.mjs`, `set-admin.mjs` · `worker/wrangler.toml` yayın ayarı |
 | `docs/` | Belgeler (PLAN.md). Artık yayınlanmaz |
@@ -35,7 +35,7 @@ Intern (istemci yalnızca okur, her şeyi Worker yazar):
   credits{jobs, coverLetters, ats}, referral{inviterUid, code, successful}, myInviteCode, abuse{strikes, suspendedUntil, banned}, consents[]
 - `invites/{code}`: ownerUid|null(admin), usesLeft, used, allowNonSchool, disabled, expiresAt · `referrals/{davetEdilenUid}`
 - `schools/{id}.overrides`, `codeCorrections/{okul_kod}`, `rateLimits/{özne_anahtar}`, `events`, `feedback`, `config/access`
-- Claim'ler: `member` (join'de), `admin` (set-admin betiği). `aiUsage` (her AI çağrısı), `aiBatches`, `users/{uid}/usageWeeks/{ISO hafta}`, `deletedAccounts/{e-posta özeti}`. Sonraki: `jobs`, `companies`, `sources`.
+- Claim'ler: `member` (join'de), `admin` (set-admin betiği). `aiUsage` (her AI çağrısı), `users/{uid}/usageWeeks/{ISO hafta}`, `deletedAccounts/{e-posta özeti}`. Sonraki: `jobs`, `companies`, `sources`.
 
 ## Komutlar
 ```bash

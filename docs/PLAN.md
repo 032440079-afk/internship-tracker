@@ -52,10 +52,21 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - [x] Sunucu `worker/` altında Cloudflare Worker: `POST /call/<ad>`; Firebase ID token'ı Worker doğrular; Firestore ve Auth'a REST + servis hesabı
 - [x] Faz 1–2'nin bütün uçları ve AI modülü taşındı; kurallar aynı; 24 birim + 19 uçtan uca test; tarayıcıda giriş → katılma denendi
 - [x] Yerel geliştirme: `scripts/dev-emulators.sh` (emulator + yerel API), CI güncellendi
-- [ ] Kullanıcıda: Cloudflare hesabı (ücretsiz), `npx wrangler login`, sırlar (`FIREBASE_SERVICE_ACCOUNT`, `ANTHROPIC_API_KEY`), ilk yayın; sonra Worker adresi `web/.env.production` → `VITE_API_URL`
+- [ ] Kullanıcıda: Cloudflare hesabı (ücretsiz), `npx wrangler login`, sırlar (`FIREBASE_SERVICE_ACCOUNT`, `NVIDIA_API_KEY`), ilk yayın; sonra Worker adresi `web/.env.production` → `VITE_API_URL`
 - Gece ilan toplama (Faz 3): GitHub Actions (ücretsiz, uzun süre) + Batch; Worker ücretsiz planda istek başı 10 ms CPU ve 50 alt istek sınırı var, ağır iş orada yapılmaz
 - Belgelerim (Faz 8) depolaması ayrıca seçilecek (Firebase Storage yok): öneri Supabase ücretsiz 1 GB ya da Cloudflare R2 ücretsiz 10 GB (R2 kart ister)
 - Firestore ücretsiz kotası: günde 50 bin okuma / 20 bin yazma. İlan listesi tek tek belge okumak yerine gece üretilen dizin dosyasından gösterilir (Faz 4).
+
+## AI sağlayıcısı: NVIDIA (kullanıcı kararı, 2026-11-14)
+- Anthropic API kullanılmıyor; bütün AI çağrıları NVIDIA API'ye (build.nvidia.com, OpenAI uyumlu) gider. Varsayılan model
+  eski hattın kullandığı `nvidia/nemotron-3.5-lightning-30b-a3b`; `NIM_MODEL` ile kod yayını olmadan değiştirilebilir.
+- [x] `worker/src/ai` NVIDIA'ya çevrildi; açık rıza metni "NVIDIA API" oldu; Anthropic SDK kaldırıldı
+- Kaybedilenler: prompt önbelleği, Batch API, şema garantili çıktı (yerine: JSON ayıklama + doğrulama + bir kez yeniden deneme).
+  Gece ilan işleme sıralı çağrılarla, dakika sınırına uyarak yapılır (Faz 3).
+- Riskler: (1) ücretsiz deneme koşulları ticari kullanıma izin vermiyor — satıştan önce ücretli sağlayıcıya geçilmeli;
+  (2) öğrencilerin CV'leri deneme amaçlı bir API'ye gidiyor — gizlilik metninde açıkça yazılmalı; (3) dakika başı istek
+  sınırı (yaklaşık 40) yoğun anda "şu an yoğun, biraz sonra dene" hatasına yol açar; (4) ön yazı kalitesi ölçülmedi.
+- [ ] Kullanıcıda: `cd worker && npx wrangler secret put NVIDIA_API_KEY` (build.nvidia.com'dan `nvapi-…` anahtarı)
 
 ## Kararlar
 | # | Karar | Durum |
@@ -120,7 +131,7 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - [x] Kredi + haftalık tavan (`ai/quota.ts`): işlem içinde düşer, AI hatasında iade; eşzamanlı isteklerde aşılmaz (testli)
 - [x] Batch yardımcısı (`ai/batch.ts`): gönder → `aiBatches/{id}`, bitince sonuçları custom_id ile topla, her sonucun maliyetini %50 indirimle kaydet
 - [x] Admin `aiSelfTest` ucu (anahtar ve kayıt zincirini dener); 9 AI birim testi (sahte model), 4 emulator testi
-- [ ] Kullanıcıda: Anthropic hesabına kredi + `npx wrangler secret put ANTHROPIC_API_KEY`; sonra yayın ve `aiSelfTest` ile gerçek deneme
+- [ ] Kullanıcıda: `npx wrangler secret put NVIDIA_API_KEY`; sonra yayın ve `aiSelfTest` ile gerçek deneme
 
 ### Faz 3 — Global ilan toplama (L)
 - [ ] `sources/{id}` ve `companies/{id}` (ad, ATS türü, pano kimliği, ülke, açık/kapalı) — admin sayfasından yönetilir

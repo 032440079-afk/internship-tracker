@@ -9,7 +9,7 @@ ALLOWED_ORIGINS = "https://internshipeu-d40b7.web.app,https://internshipeu-d40b7
 
 # Gizli değerler buraya YAZILMAZ; Cloudflare Secrets'a girilir:
 #   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   (servis hesabı JSON'u, tek satır)
-#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put NVIDIA_API_KEY
 
 [observability]
 enabled = true

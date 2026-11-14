@@ -1,6 +1,6 @@
 /*
  * Sunucu tarafı ortak ayarlar. Bölge, sınırlar ve beta kuralları tek yerde; gizli anahtarlar burada değil
- * Secret Manager'da (ör. ANTHROPIC_API_KEY, Faz 2'de defineSecret ile bağlanacak).
+ * Cloudflare Secrets'ta (Cloudflare Secrets: NVIDIA_API_KEY).
  * Sayıların çoğu admin sayfasından değiştirilecek (config/beta); buradakiler varsayılanlar.
  */
 export const REGION = 'europe-west1';

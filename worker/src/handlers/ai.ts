@@ -1,6 +1,6 @@
 /*
  * Admin: AI bağlantısını dener (anahtar doğru mu, model yanıt veriyor mu, kayıt düşüyor mu).
- * Tek kısa Haiku çağrısı; maliyeti aiUsage'e "selfTest" olarak düşer.
+ * Tek kısa çağrı; aiUsage'e "selfTest" olarak düşer. Hangi modelin yanıt verdiğini de döndürür.
  */
 import { z } from 'zod';
 import { AiError, runTask } from '../ai/index.js';

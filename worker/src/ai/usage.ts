@@ -5,9 +5,9 @@ export interface UsageRecord {
   uid: string | null;
   task: string;
   model: string;
+  provider: string;
   usage: TokenUsage;
   costUsd: number;
-  batch: boolean;
   ok: boolean;
   error?: string;
   stopReason?: string | null;
@@ -28,7 +28,6 @@ export async function writeUsage(db: Firestore, r: UsageRecord) {
       await db.batch().update(`users/${r.uid}`, {
         'aiTotals.calls': inc(1), 'aiTotals.costUsd': inc(r.costUsd),
         'aiTotals.inputTokens': inc(r.usage.input), 'aiTotals.outputTokens': inc(r.usage.output),
-        'aiTotals.cacheReadTokens': inc(r.usage.cacheRead), 'aiTotals.cacheWriteTokens': inc(r.usage.cacheWrite),
       }).commit().catch(() => {});
     }
   } catch (e) {

@@ -74,7 +74,7 @@
     "codeInvalid": "This invite code is invalid or used up.",
     "signInFirst": "First sign in with your school email",
     "consentLabel": "Explicit consent",
-    "consent": "I agree that my CV and profile information will be processed for job matching and cover letter generation and sent to an AI service (Anthropic API) for this purpose, and that the documents I upload will be stored in my account.",
+    "consent": "I agree that my CV and profile information will be processed for job matching and cover letter generation and sent to an AI service (NVIDIA API) for this purpose, and that the documents I upload will be stored in my account.",
     "readPrivacy": "Read the privacy policy",
     "submit": "Join",
     "joining": "Joining…"
@@ -147,7 +147,8 @@
     "department_invalid": "Invalid department.",
     "class_invalid": "Invalid year.",
     "feedback_length": "Feedback must be between 3 and 4000 characters.",
-    "invalid_email": "Enter a valid email address."
+    "invalid_email": "Enter a valid email address.",
+    "ai_busy": "The AI service is busy right now; try again in a minute."
   },
   "feedbackSent": "Thanks, got it!",
   "feedbackSignIn": "Sign in to send feedback."
