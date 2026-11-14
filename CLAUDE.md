@@ -9,27 +9,28 @@ Firebase projesi `internshipeu-d40b7` · Repo: github.com/032440079-afk/internsh
 
 ## Yığın
 - Ön yüz `web/`: Vite 8 + React 19 + TypeScript 7 + react-router 8 + i18next (TR/EN), Firebase JS SDK 13
-- Sunucu `functions/`: Cloud Functions 2. nesil, Node 22, TypeScript, ESM, bölge `europe-west1`
-- Firebase: Auth, Firestore, Storage, Hosting (`web/dist`), Secret Manager (AI anahtarı, Faz 2)
-- AI (Faz 2): yalnızca `functions/src/ai/` üzerinden; Haiku 5.5 ayrıştırma/eşleştirme/ATS, Sonnet 5.5 ön yazı
+- Sunucu `worker/`: Cloudflare Worker (TypeScript, ESM). Firebase Blaze açılmadığı için Cloud Functions YOK (karar 2026-11-14); Firestore ve Auth'a REST + servis hesabıyla gidilir, firebase-admin kullanılamaz
+- Firebase (ücretsiz Spark): Auth, Firestore, Hosting (`web/dist`). Storage yok; sırlar Cloudflare Secrets'ta
+- AI: yalnızca `worker/src/ai/` üzerinden; Haiku 5.5 ayrıştırma/eşleştirme/ATS, Sonnet 5.5 ön yazı
 - Eski hat `legacy/`, kök Python dosyaları: gece GitHub Actions'ta ilan toplar, Telegram'a yazar (Hosting'e artık deploy etmez)
 
 ## Klasörler
 | Yer | Ne işe yarar |
 |---|---|
 | `web/src/` | `App.tsx` (yollar), `components/` (Layout, FeedbackButton), `pages/`, `locales/{tr,en}.json`, `firebase.ts`, `i18n.ts` |
-| `functions/src/` | `index.ts` (dışa açılan uçlar), `config.ts` (bölge, beta kuralları, hız sınırları), `handlers/` (join, invites, profile, feedback, events, account, admin), `lib/` (guard: giriş/üyelik/hız sınırı/askı; student: numara çözümü; options: bölge — index'te ilk import), `schools/` (okul kod tabloları) |
-| `functions/src/ai/` | AI'ın tek kapısı: `models.ts` (görev→model, fiyat), `run.ts` (runTask: önbellek, şema, kayıt), `quota.ts` (kredi, haftalık tavan), `batch.ts` (gece toplu), `usage.ts` (aiUsage) |
-| `functions/test/*.emulator.mjs`, `functions/scripts/` | Emulator uçtan uca testleri; tek seferlik yönetim betikleri (set-admin) |
+| `worker/src/` | `index.ts` (yönlendirici: `POST /call/<ad>`, CORS), `env.ts`, `google/` (firestore: REST istemcisi + transaction; auth: claim/silme; idtoken: ID token doğrulama; token: servis hesabı), `config.ts` (bölge, beta kuralları, hız sınırları), `handlers/` (join, invites, profile, feedback, events, account, admin), `lib/` (context: istek bağlamı; guard: giriş/üyelik/hız sınırı/askı; student: numara çözümü; http: ApiError), `schools/` (okul kod tabloları) |
+| `worker/src/ai/` | AI'ın tek kapısı: `models.ts` (görev→model, fiyat), `run.ts` (runTask: önbellek, şema, kayıt), `quota.ts` (kredi, haftalık tavan), `batch.ts` (gece toplu), `usage.ts` (aiUsage) |
+| `worker/test/` | `harness.mjs` + `*.emulator.mjs`: Worker'ı doğrudan çağıran uçtan uca testler (Auth + Firestore emulator) |
+| `worker/scripts/` | `dev-server.mjs` (yerel API :8787), `seed-emulator.mjs`, `set-admin.mjs` · `worker/wrangler.toml` yayın ayarı |
 | `docs/` | Belgeler (PLAN.md). Artık yayınlanmaz |
 | `data/geo/`, `lib/geo.py`, `lib/dedupe.py`, `tools/build_geo.py` | GeoNames konum çözümü ve tekrar ayıklama (Faz 3'te functions'a taşınacak) |
 | `run.py`, `track.py`, `scrapers/`, `lib/` | Eski Python hattı (kişisel Telegram bildirimleri) |
 | `legacy/site/`, `legacy/tests/` | Eski statik site (arşiv; CV kontrolü `cv-check.js` Faz 5'te taşınacak) |
-| `firebase.json`, `.firebaserc`, `firestore.rules`, `storage.rules` | Firebase ayarları; `firestore.rules` henüz eski kurallar (Faz 1'de yenilenecek) |
+| `firebase.json`, `.firebaserc`, `firestore.rules` | Hosting, emulator ve kurallar (istemci yazmaz, yalnızca kendi verisini okur) |
 
 ## Firestore şeması
 Bugün (eski hat): `offers`, `matches`, `allowed`, `telegram_links`, `trackers/{email}/applications|documents`.
-Intern (istemci yalnızca okur, her şeyi Functions yazar):
+Intern (istemci yalnızca okur, her şeyi Worker yazar):
 - `users/{uid}`: email, schoolId, student{studentNo, unit, deptCode, department, entryYear, classYear, source, confirmed},
   credits{jobs, coverLetters, ats}, referral{inviterUid, code, successful}, myInviteCode, abuse{strikes, suspendedUntil, banned}, consents[]
 - `invites/{code}`: ownerUid|null(admin), usesLeft, used, allowNonSchool, disabled, expiresAt · `referrals/{davetEdilenUid}`
@@ -38,29 +39,28 @@ Intern (istemci yalnızca okur, her şeyi Functions yazar):
 
 ## Komutlar
 ```bash
-npm --prefix web ci && npm --prefix functions ci
-npm --prefix web run dev            # http://localhost:5173, emulator'a bağlanır (demo-intern), canlıya dokunmaz
+npm --prefix web ci && npm --prefix worker ci
+sh scripts/dev-emulators.sh          # Auth+Firestore emulator, deneme verisi (kod DENEME26), yerel API :8787 — Java 21
+npm --prefix web run dev             # http://localhost:5173, emulator'a ve yerel API'ye bağlanır; canlıya dokunmaz
 npm --prefix web test && npm --prefix web run build
-npm --prefix functions run build && npm --prefix functions test
-firebase emulators:start --project demo-intern            # Auth, Firestore, Functions, Storage, UI :4000
-firebase emulators:exec --project demo-intern --only auth,firestore,functions,storage "node --test functions/test/*.emulator.mjs"   # Java 21 gerekir
+npm --prefix worker run build && npm --prefix worker test
+firebase emulators:exec --project demo-intern --only auth,firestore "node --test --test-timeout=60000 worker/test/*.emulator.mjs"
 node --test legacy/tests/            # eski site testleri
-python run.py --dry-run              # eski hat, yazmadan
 ```
-CI (`.github/workflows/ci.yml`) yalnızca test ve derleme yapar. **Deploy (`firebase deploy`), push ve canlı
+CI (`.github/workflows/ci.yml`) yalnızca test ve derleme yapar. **Deploy (`firebase deploy`, `wrangler deploy`), push ve canlı
 veriye yazma yalnızca kullanıcının açık onayıyla.**
 
 ## Kurallar
 - Yanıtlar, commit mesajları, kod yorumları Türkçe. Commit kısa, emir kipinde. Yorumlar *nedeni* anlatır ("Eskiden …, artık …").
-- Gizli anahtar asla koda, git'e, sohbete girmez. Sunucu sırları Secret Manager'da (`firebase functions:secrets:set`).
+- Gizli anahtar asla koda, git'e, sohbete girmez. Sunucu sırları Cloudflare Secrets'ta (`npx wrangler secret put …`).
 - Yerelde her şey emulator'da (`demo-intern`); gerçek projeye yalnızca deploy ile gidilir.
 - Arayüz metinleri yalnızca `locales/*.json`'da; iki dilde aynı anahtarlar (testi var).
-- AI çağrısı yalnızca Functions'tan; her çağrı `aiUsage`'e loglanır; AI'a yalnızca CV ve ön yazı/motivasyon metni gider.
+- AI çağrısı yalnızca Worker'dan; her çağrı `aiUsage`'e loglanır; AI'a yalnızca CV ve ön yazı/motivasyon metni gider.
 - Kredi/kota ve ilan detayı sunucuda; istemciye güvenilmez.
 - Kazımayı yasaklayan kaynaklar kullanılmaz; robots.txt'e uyulur (bkz. PLAN.md Kaynak raporu).
 - Disk dolu olabilir (Mac ~7 GB boş): büyük indirmelerden önce `df -h /`.
 - Kod işi `claude/` dalında; `main`'e birleştirme ve push kullanıcının kararı.
 
 ## Mevcut durum (2026-11-14)
-- Dal `claude/intern-beta`: Faz 0, 1, 2 bitti. Sıradaki: Faz 3 (global ilan toplama). AI gerçek anahtarla henüz denenmedi.
+- Dal `claude/intern-beta`: Faz 0, 1, 2 bitti ve sunucu Cloudflare Worker'a taşındı. Sıradaki: Faz 3 (global ilan toplama; zamanlama GitHub Actions ya da Worker Cron). AI gerçek anahtarla ve Worker canlıda henüz denenmedi.
 - Ödeme/Pro kodu bu dalda yok; `claude/cv-kontrolu` dalında saklı.

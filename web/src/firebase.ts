@@ -7,11 +7,8 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
-import { connectFunctionsEmulator, getFunctions, type Functions } from 'firebase/functions';
 
-export const REGION = 'europe-west1';
-
-export interface Services { app: FirebaseApp; auth: Auth; db: Firestore; functions: Functions }
+export interface Services { app: FirebaseApp; auth: Auth; db: Firestore }
 
 let ready: Promise<Services> | null = null;
 
@@ -31,11 +28,9 @@ async function init(): Promise<Services> {
   const app = initializeApp(config);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const functions = getFunctions(app, REGION);
   if (useEmulator) {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
     connectFirestoreEmulator(db, '127.0.0.1', 8080);
-    connectFunctionsEmulator(functions, '127.0.0.1', 5001);
   }
-  return { app, auth, db, functions };
+  return { app, auth, db };
 }

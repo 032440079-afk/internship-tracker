@@ -20,22 +20,20 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  functions:
+  worker:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: functions/package-lock.json }
+        with: { node-version: 22, cache: npm, cache-dependency-path: worker/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
-        working-directory: functions
+        working-directory: worker
       - run: npm run build && npm test
-        working-directory: functions
-      # Emulator gercek projedeki secret'i aramasin: testler gercek AI cagirmaz, sahte deger yeterli
-      - run: echo "ANTHROPIC_API_KEY=ci-sahte" > functions/.secret.local
+        working-directory: worker
       - name: Emulator ile uctan uca deneme
-        run: npx -y firebase-tools@15 emulators:exec --project demo-intern --only auth,firestore,functions,storage "node --test functions/test/*.emulator.mjs"
+        run: npx -y firebase-tools@15 emulators:exec --project demo-intern --only auth,firestore "node --test --test-timeout=60000 worker/test/*.emulator.mjs"
 
   legacy:
     runs-on: ubuntu-24.04

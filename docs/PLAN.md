@@ -47,12 +47,15 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - Gizlilik: öğrenci numarası e-postanın parçası olduğundan zaten işlenir; aydınlatma metnine "bölüm ve sınıf
   bilgisi numaradan çıkarılır" eklenir.
 
-## Açık karar: Blaze olmadan çalışmak (kullanıcı, 2026-11-14: Blaze açılmayacak)
-Spark'ta çalışanlar: Auth (e-posta bağlantısı dahil), Firestore (günde 50 bin okuma / 20 bin yazma, 1 GB), Hosting.
-Spark'ta çalışmayanlar: Cloud Functions, Secret Manager, Storage. Öneri: sunucu tarafı (Faz 1–2'deki join, kredi,
-AI, hesap silme…) Cloudflare Workers'a taşınır (ücretsiz, kart istemez, ticari kullanım serbest, sırlar Cloudflare
-Secrets'ta, gece işleri Cron Trigger ya da GitHub Actions). Firestore'a REST + servis hesabıyla erişilir; iş kuralları
-ve testler aynen korunur. Belgelerim için depolama ayrıca seçilecek (ör. Supabase ücretsiz 1 GB → kişi başı sınır düşer).
+## Blaze'siz mimari (kullanıcı kararı, 2026-11-14) — taşıma bitti
+- Firebase ücretsiz planda kalır: Auth, Firestore, Hosting. Cloud Functions, Secret Manager ve Storage kullanılmaz.
+- [x] Sunucu `worker/` altında Cloudflare Worker: `POST /call/<ad>`; Firebase ID token'ı Worker doğrular; Firestore ve Auth'a REST + servis hesabı
+- [x] Faz 1–2'nin bütün uçları ve AI modülü taşındı; kurallar aynı; 24 birim + 19 uçtan uca test; tarayıcıda giriş → katılma denendi
+- [x] Yerel geliştirme: `scripts/dev-emulators.sh` (emulator + yerel API), CI güncellendi
+- [ ] Kullanıcıda: Cloudflare hesabı (ücretsiz), `npx wrangler login`, sırlar (`FIREBASE_SERVICE_ACCOUNT`, `ANTHROPIC_API_KEY`), ilk yayın; sonra Worker adresi `web/.env.production` → `VITE_API_URL`
+- Gece ilan toplama (Faz 3): GitHub Actions (ücretsiz, uzun süre) + Batch; Worker ücretsiz planda istek başı 10 ms CPU ve 50 alt istek sınırı var, ağır iş orada yapılmaz
+- Belgelerim (Faz 8) depolaması ayrıca seçilecek (Firebase Storage yok): öneri Supabase ücretsiz 1 GB ya da Cloudflare R2 ücretsiz 10 GB (R2 kart ister)
+- Firestore ücretsiz kotası: günde 50 bin okuma / 20 bin yazma. İlan listesi tek tek belge okumak yerine gece üretilen dizin dosyasından gösterilir (Faz 4).
 
 ## Kararlar
 | # | Karar | Durum |
@@ -89,7 +92,7 @@ ve testler aynen korunur. Belgelerim için depolama ayrıca seçilecek (ör. Sup
 - [x] Bundesagentur, SmartRecruiters, SuccessFactors ve Stageplaza açık kalır (kullanıcı kararı, 2026-11-14: satışa kadar)
 - [x] CI: web test + build, functions build + test + emulator, eski testler; deploy yok
 - [x] CLAUDE.md yeni yapıya göre güncellendi
-- [ ] Kullanıcıda: Blaze planı + bütçe uyarısı, `ANTHROPIC_API_KEY` secret'i, repoyu private yapmak, mevcut Firestore bölgesini kontrol (Console → Firestore → konum)
+- [ ] Kullanıcıda: repoyu private yapmak
 
 ### Faz 1 — Üyelik, davet, gizlilik, hesap silme (M) — kod bitti 2026-11-14
 - [x] Şifresiz giriş: okul adresine e-posta bağlantısı (`/giris` → `/giris/dogrula`); başka cihazda e-posta yeniden sorulur
@@ -105,7 +108,7 @@ ve testler aynen korunur. Belgelerim için depolama ayrıca seçilecek (ör. Sup
 - [x] Bağımsız inceleme bulguları düzeltildi: claim yarıda kalırsa join tamamlar; okul kuralı beta açıkken de geçerli; silinen hesabın izi (`deletedAccounts/{e-posta özeti}`: yasaklı mı, deneme kullanıldı mı) — silip yeniden gelen yasaklı giremez, deneme kotasını ikinci kez alamaz; askı/yasak kurallarda da anında geçerli; olay kaydı yalnızca üyelere; silmede başkalarının kayıtlarındaki uid izleri temizlenir
 - [x] Birim testleri (10) ve emulator uçtan uca testleri (15 senaryo); tarayıcıda davet → e-posta bağlantısı → katılma → bölüm onayı → profil denendi
 - [ ] Gizlilik metnine: silinen hesaptan yalnızca e-posta özeti ve "yasaklı/deneme kullanıldı" bilgisinin kötüye kullanımı önlemek için saklandığı yazılmalı
-- [ ] Kullanıcıda: Firebase Console → Authentication → E-posta/Şifre içinde **E-posta bağlantısı (şifresiz giriş)** açılmalı; ilk admin hesabı için `admin` claim'i (`functions/scripts/set-admin.mjs`)
+- [ ] Kullanıcıda: Firebase Console → Authentication → E-posta/Şifre içinde **E-posta bağlantısı (şifresiz giriş)** açılmalı; ilk admin hesabı için `admin` claim'i (`worker/scripts/set-admin.mjs`)
 - [ ] Yayında: kurallar ve Hosting birlikte deploy edilmeli (yeni kurallar eski panoyu kapatır)
 
 ### Faz 2 — AI katmanı (S–M) — kod bitti 2026-11-14
@@ -117,8 +120,7 @@ ve testler aynen korunur. Belgelerim için depolama ayrıca seçilecek (ör. Sup
 - [x] Kredi + haftalık tavan (`ai/quota.ts`): işlem içinde düşer, AI hatasında iade; eşzamanlı isteklerde aşılmaz (testli)
 - [x] Batch yardımcısı (`ai/batch.ts`): gönder → `aiBatches/{id}`, bitince sonuçları custom_id ile topla, her sonucun maliyetini %50 indirimle kaydet
 - [x] Admin `aiSelfTest` ucu (anahtar ve kayıt zincirini dener); 9 AI birim testi (sahte model), 4 emulator testi
-- [ ] Kullanıcıda: Blaze + `firebase functions:secrets:set ANTHROPIC_API_KEY`; sonra deploy ve `aiSelfTest` ile gerçek deneme
-- [ ] Yerelde gerçek AI denemek için `functions/.secret.local` (git'e girmez) içine anahtar
+- [ ] Kullanıcıda: Anthropic hesabına kredi + `npx wrangler secret put ANTHROPIC_API_KEY`; sonra yayın ve `aiSelfTest` ile gerçek deneme
 
 ### Faz 3 — Global ilan toplama (L)
 - [ ] `sources/{id}` ve `companies/{id}` (ad, ATS türü, pano kimliği, ülke, açık/kapalı) — admin sayfasından yönetilir
