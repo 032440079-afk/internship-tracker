@@ -66,7 +66,13 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - Riskler: (1) ücretsiz deneme koşulları ticari kullanıma izin vermiyor — satıştan önce ücretli sağlayıcıya geçilmeli;
   (2) öğrencilerin CV'leri deneme amaçlı bir API'ye gidiyor — gizlilik metninde açıkça yazılmalı; (3) dakika başı istek
   sınırı (yaklaşık 40) yoğun anda "şu an yoğun, biraz sonra dene" hatasına yol açar; (4) ön yazı kalitesi ölçülmedi.
-- [ ] Kullanıcıda: `cd worker && npx wrangler secret put NVIDIA_API_KEY` (build.nvidia.com'dan `nvapi-…` anahtarı)
+- [x] Gerçek deneme (2026-11-14): Almanca bir ilan ~1 sn'de doğru JSON'a çevrildi (düşünme kapalıyken 63 çıktı token'ı;
+  açıkken ~1.100 ve 11 sn). Ön yazı 2 sn'de geldi ama **uydurdu**: profilde Almanca A2 yazarken "Deutsch B2", "3. sınıf"
+  yerine "3. dönem" yazdı. Faz 7'de şart: üretilen metindeki dil seviyesi, beceri ve sayıların profille otomatik
+  karşılaştırılması (uymayan çıktı reddedilir/yeniden üretilir) ve daha güçlü model denemesi.
+- Görev bazında düşünme ayarı `ai/models.ts`'de: ayıklama işlerinde kapalı, eşleştirme ve ATS'de açık.
+- [ ] Kullanıcıda: sohbete yapıştırılan anahtarı NVIDIA panelinden iptal edip yenisini üretmek; yenisini
+  `cd worker && npx wrangler secret put NVIDIA_API_KEY` ile girmek
 
 ## Kararlar
 | # | Karar | Durum |

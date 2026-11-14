@@ -18,16 +18,21 @@ export const PROVIDER = {
 // Eski gece hattının kullandığı ve çalıştığı bilinen model.
 const DEFAULT_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
-export interface TaskConfig { model: string; maxTokens: number; temperature: number }
+/*
+ * thinking: bu model varsayılan olarak yanıttan önce "düşünür" ve düşünme de max_tokens'tan yer
+ * (gerçek denemede küçük bir JSON için ~1.000 token, ön yazı 2.000'de kesildi). Ayıklama işlerinde kapalı
+ * (hızlı, ucuz); yargı gerektiren işlerde açık ve pay geniş.
+ */
+export interface TaskConfig { model: string; maxTokens: number; temperature: number; thinking: boolean }
 
 export const TASKS = {
-  parseJob: { model: DEFAULT_MODEL, maxTokens: 2000, temperature: 0 },
-  extractRequirements: { model: DEFAULT_MODEL, maxTokens: 2000, temperature: 0 },
-  parseCv: { model: DEFAULT_MODEL, maxTokens: 4000, temperature: 0 },
-  matchProfile: { model: DEFAULT_MODEL, maxTokens: 2000, temperature: 0 },
-  atsAnalysis: { model: DEFAULT_MODEL, maxTokens: 3000, temperature: 0.2 },
-  coverLetter: { model: DEFAULT_MODEL, maxTokens: 2000, temperature: 0.6 },
-  selfTest: { model: DEFAULT_MODEL, maxTokens: 200, temperature: 0 },
+  parseJob: { model: DEFAULT_MODEL, maxTokens: 2000, temperature: 0, thinking: false },
+  extractRequirements: { model: DEFAULT_MODEL, maxTokens: 2000, temperature: 0, thinking: false },
+  parseCv: { model: DEFAULT_MODEL, maxTokens: 4000, temperature: 0, thinking: false },
+  matchProfile: { model: DEFAULT_MODEL, maxTokens: 6000, temperature: 0, thinking: true },
+  atsAnalysis: { model: DEFAULT_MODEL, maxTokens: 8000, temperature: 0.2, thinking: true },
+  coverLetter: { model: DEFAULT_MODEL, maxTokens: 2000, temperature: 0.6, thinking: false },
+  selfTest: { model: DEFAULT_MODEL, maxTokens: 200, temperature: 0, thinking: false },
 } as const satisfies Record<string, TaskConfig>;
 export type TaskName = keyof typeof TASKS;
 

@@ -58,6 +58,8 @@ export function buildBody(args: RunInput<z.ZodType | undefined>, env: Env) {
     model: (env as unknown as Record<string, string | undefined>)[PROVIDER.modelEnv] || cfg.model,
     max_tokens: cfg.maxTokens,
     temperature: cfg.temperature,
+    // NVIDIA NIM'e özel alan: düşünmeyi aç/kapat (bkz. models.ts)
+    chat_template_kwargs: { enable_thinking: cfg.thinking },
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: args.context ? `${args.context}\n\n---\n\n${args.input}` : args.input },
