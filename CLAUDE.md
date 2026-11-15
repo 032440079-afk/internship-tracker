@@ -62,5 +62,5 @@ veriye yazma yalnızca kullanıcının açık onayıyla.**
 - Kod işi `claude/` dalında; `main`'e birleştirme ve push kullanıcının kararı.
 
 ## Mevcut durum (2026-11-14)
-- Dal `claude/intern-beta`: Faz 0, 1, 2 bitti ve sunucu Cloudflare Worker'a taşındı. Sıradaki: Faz 3 (global ilan toplama; zamanlama GitHub Actions ya da Worker Cron). AI gerçek anahtarla ve Worker canlıda henüz denenmedi.
+- Dal `claude/intern-beta`: Faz 0, 1, 2 bitti ve sunucu Cloudflare Worker'a taşındı. Sıradaki: Faz 3 (global ilan toplama; zamanlama GitHub Actions ya da Worker Cron). Worker yayında: https://intern-api.internship-app.workers.dev (site ve Firestore kuralları henüz yayınlanmadı; canlı site hâlâ eski pano).
 - Ödeme/Pro kodu bu dalda yok; `claude/cv-kontrolu` dalında saklı.

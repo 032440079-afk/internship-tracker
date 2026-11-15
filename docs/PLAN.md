@@ -52,7 +52,8 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - [x] Sunucu `worker/` altında Cloudflare Worker: `POST /call/<ad>`; Firebase ID token'ı Worker doğrular; Firestore ve Auth'a REST + servis hesabı
 - [x] Faz 1–2'nin bütün uçları ve AI modülü taşındı; kurallar aynı; 24 birim + 19 uçtan uca test; tarayıcıda giriş → katılma denendi
 - [x] Yerel geliştirme: `scripts/dev-emulators.sh` (emulator + yerel API), CI güncellendi
-- [ ] Kullanıcıda: Cloudflare hesabı (ücretsiz), `npx wrangler login`, sırlar (`FIREBASE_SERVICE_ACCOUNT`, `NVIDIA_API_KEY`), ilk yayın; sonra Worker adresi `web/.env.production` → `VITE_API_URL`
+- [x] Worker yayında (2026-11-15): https://intern-api.internship-app.workers.dev — sırlar girildi (`FIREBASE_SERVICE_ACCOUNT`, `NVIDIA_API_KEY`); canlıda denendi: sağlık, Firestore okuma (servis hesabı), girişsiz ve imzasız token reddi, yabancı köken reddi, CORS. Adres `web/.env.production`'da
+- [ ] Canlıda henüz denenmeyenler: gerçek ID token ile giriş, `join`, `aiSelfTest` (site ve kurallar yayınlanınca, admin hesabıyla)
 - Gece ilan toplama (Faz 3): GitHub Actions (ücretsiz, uzun süre) + Batch; Worker ücretsiz planda istek başı 10 ms CPU ve 50 alt istek sınırı var, ağır iş orada yapılmaz
 - Belgelerim (Faz 8) depolaması ayrıca seçilecek (Firebase Storage yok): öneri Supabase ücretsiz 1 GB ya da Cloudflare R2 ücretsiz 10 GB (R2 kart ister)
 - Firestore ücretsiz kotası: günde 50 bin okuma / 20 bin yazma. İlan listesi tek tek belge okumak yerine gece üretilen dizin dosyasından gösterilir (Faz 4).
