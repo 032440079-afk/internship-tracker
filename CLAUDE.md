@@ -46,7 +46,7 @@ npm --prefix web run dev             # http://localhost:5173, emulator'a ve yere
 npm --prefix web test && npm --prefix web run build
 npm --prefix worker run build && npm --prefix worker test
 firebase emulators:exec --project demo-intern --only auth,firestore "node --test --test-timeout=60000 worker/test/*.emulator.mjs"
-node --test legacy/tests/            # eski site testleri
+node --test legacy/tests/*.test.js    # eski site testleri (Node 22 klasör adı almaz)
 ```
 CI (`.github/workflows/ci.yml`) yalnızca test ve derleme yapar. **Deploy (`firebase deploy`, `wrangler deploy`), push ve canlı
 veriye yazma yalnızca kullanıcının açık onayıyla.**
