@@ -28,15 +28,11 @@ export default function Layout() {
 
   return (
     <div className="shell">
-      <header className="top">
-        <Link to="/" className="brand">{t('brand')}<span className="badge">{t('beta')}</span></Link>
-        {profile && (
-          <nav className="nav" aria-label="main">
-            {NAV.map((n) => <NavLink key={n.to} to={n.to}>{t(`nav.${n.key}`)}</NavLink>)}
-            {isAdmin && <NavLink to="/yonetim">{t('nav.admin')}</NavLink>}
-          </nav>
-        )}
+      {/* Eskiden menü başlığın içindeydi; artık canlıdaki Staj Panosu gibi: başlık satırı, altında bağlantılar */}
+      <header className="site-head">
+        <Link to="/" className="brand">🎯 {t('brand')}<span className="badge">{t('beta')}</span></Link>
         <div className="actions">
+          {user?.email && <span className="who">{user.email}</span>}
           <button type="button" className="ghost" onClick={() => setLang(other)} title={t('lang.label')} lang={other}>
             {t('lang.switch')}
           </button>
@@ -47,6 +43,13 @@ export default function Layout() {
           )}
         </div>
       </header>
+      {profile && (
+        <nav className="nav" aria-label="main">
+          {NAV.map((n) => <NavLink key={n.to} to={n.to}>{t(`nav.${n.key}`)}</NavLink>)}
+          {isAdmin && <NavLink to="/asistan">{t('nav.assistant')}</NavLink>}
+          {isAdmin && <NavLink to="/yonetim">{t('nav.admin')}</NavLink>}
+        </nav>
+      )}
       <main className="main">
         <Outlet />
       </main>

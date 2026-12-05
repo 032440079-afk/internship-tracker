@@ -5,11 +5,14 @@ import { isoWeek } from './quota.js';
 import { AiError, buildBody, extractJson, runTask } from './run.js';
 import type { UsageRecord } from './usage.js';
 
-const env = { FIREBASE_PROJECT_ID: 'x', ALLOWED_ORIGINS: '', NVIDIA_API_KEY: 'nvapi-test' };
+// Eski testler NVIDIA yolunu dener (AI_PROVIDER=nvidia); Anthropic yolu aşağıda ayrıca denenir.
+const env = { FIREBASE_PROJECT_ID: 'x', ALLOWED_ORIGINS: '', NVIDIA_API_KEY: 'nvapi-test', AI_PROVIDER: 'nvidia' };
+const aEnv = { FIREBASE_PROJECT_ID: 'x', ALLOWED_ORIGINS: '', ANTHROPIC_API_KEY: 'sk-ant-test' };
 const Schema = z.object({ title: z.string(), remote: z.boolean() });
 
-test('ücretsiz modelde maliyet 0, bilinmeyen model de 0', () => {
+test('ücretsiz modelde maliyet 0, bilinmeyen model de 0; Sonnet fiyatlı', () => {
   expect(estimateCostUsd('nvidia/nemotron-3.5-lightning-30b-a3b', { input: 1e6, output: 1e6 })).toBe(0);
+  expect(estimateCostUsd('claude-sonnet-5-5', { input: 1e6, output: 1e5 })).toBe(3);
   expect(estimateCostUsd('baska/model', { input: 10, output: 10 })).toBe(0);
 });
 
@@ -21,15 +24,35 @@ test('ISO hafta: pazartesi başlar, yıl dönümü doğru', () => {
 });
 
 describe('istek yapısı', () => {
+  test('PDF belge bloğu Anthropic isteğinde metinden önce gider; NVIDIA reddeder', () => {
+    const doc = { mediaType: 'application/pdf' as const, data: 'JVBERi0x' };
+    const b = buildBody({ uid: 'u', task: 'parseCv', system: 'S', input: 'Oku', documents: [doc], schema: Schema }, aEnv);
+    const content = (b.body.messages as { content: { type: string; source?: unknown; text?: string }[] }[])[0].content;
+    expect(content[0]).toMatchObject({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: 'JVBERi0x' } });
+    expect(content.at(-1)).toMatchObject({ type: 'text', text: 'Oku' });
+    expect(() => buildBody({ uid: 'u', task: 'parseCv', system: 'S', input: 'Oku', documents: [doc] }, env)).toThrow(AiError);
+  });
   test('şema sistem talimatına eklenir; CV girdiden önce gelir', () => {
     const b = buildBody({ uid: 'u', task: 'atsAnalysis', system: 'SABİT', context: 'CV METNİ', input: 'İLAN', schema: Schema }, env);
-    expect(b.messages[0].content).toContain('SABİT');
-    expect(b.messages[0].content).toContain('"additionalProperties":false');
-    expect(b.messages[1].content).toBe('CV METNİ\n\n---\n\nİLAN');
+    const msgs = b.body.messages as { content: string }[];
+    expect(msgs[0].content).toContain('SABİT');
+    expect(msgs[0].content).toContain('"additionalProperties":false');
+    expect(msgs[1].content).toBe('CV METNİ\n\n---\n\nİLAN');
     expect(b.model).toBe('nvidia/nemotron-3.5-lightning-30b-a3b');
   });
   test('NIM_MODEL tanımlıysa o model kullanılır', () => {
     expect(buildBody({ uid: 'u', task: 'coverLetter', system: 's', input: 'i' }, { ...env, NIM_MODEL: 'meta/baska' }).model).toBe('meta/baska');
+  });
+  test('Anthropic: sistem ayrı, CV önbelleğe işaretli, Haiku/Sonnet görev bazında', () => {
+    const b = buildBody({ uid: 'u', task: 'atsAnalysis', system: 'SABİT', context: 'CV', input: 'İLAN', schema: Schema }, aEnv);
+    expect(b.provider).toBe('anthropic');
+    expect(b.model).toBe('claude-haiku-5-5');
+    const sys = b.body.system as { text: string; cache_control: unknown }[];
+    expect(sys[0].text).toContain('SABİT');
+    const content = (b.body.messages as { content: { text: string; cache_control?: unknown }[] }[])[0].content;
+    expect(content[0]).toMatchObject({ text: 'CV', cache_control: { type: 'ephemeral' } });
+    expect(content[1].text).toBe('İLAN');
+    expect(buildBody({ uid: 'u', task: 'coverLetter', system: 's', input: 'i' }, aEnv).model).toBe('claude-sonnet-5-5');
   });
   test('JSON kod çitinden, açıklamadan ve düşünme etiketinden ayıklanır', () => {
     expect(extractJson('```json\n{"a":1}\n```')).toEqual({ a: 1 });
@@ -104,5 +127,43 @@ describe('runTask', () => {
       .rejects.toMatchObject({ reason: 'api_error' });
     expect(ff.calls.length).toBe(0);
     expect(await runTask({ uid: 'u2', task: 'coverLetter', system: 's', context: 'cv', input: 'ilan' }, { env, log, fetch: ff.f, sleep })).toBe('Sayın Yetkili, ...');
+  });
+});
+
+describe('Anthropic yolu', () => {
+  function aFetch(replies: { status?: number; text?: string; stop?: string }[]) {
+    const calls: { url: string; headers: Record<string, string> }[] = [];
+    const f = (async (url: string, init: RequestInit) => {
+      calls.push({ url, headers: init.headers as Record<string, string> });
+      const r = replies[Math.min(calls.length - 1, replies.length - 1)];
+      if (r.status && r.status !== 200) return new Response('{}', { status: r.status });
+      return new Response(JSON.stringify({
+        model: 'claude-haiku-5-5', stop_reason: r.stop ?? 'end_turn',
+        content: [{ type: 'text', text: r.text ?? '' }],
+        usage: { input_tokens: 100, output_tokens: 50, cache_read_input_tokens: 1000 },
+      }), { status: 200 });
+    }) as unknown as typeof fetch;
+    return { f, calls };
+  }
+  const logs: UsageRecord[] = [];
+  const deps = (f: typeof fetch) => ({ env: aEnv, log: async (r: UsageRecord) => { logs.push(r); }, fetch: f, sleep: async () => {} });
+
+  test('anahtar x-api-key başlığında, yanıt ayıklanır, önbellek okuması ucuz sayılır', async () => {
+    const ff = aFetch([{ text: '{"title":"Intern","remote":false}' }]);
+    expect(await runTask({ uid: 'u', task: 'parseJob', system: 's', input: 'i', schema: Schema }, deps(ff.f))).toEqual({ title: 'Intern', remote: false });
+    expect(ff.calls[0].url).toBe('https://api.anthropic.com/v1/messages');
+    expect(ff.calls[0].headers['x-api-key']).toBe('sk-ant-test');
+    expect(ff.calls[0].headers['anthropic-version']).toBe('2023-06-01');
+    expect(logs.at(-1)).toMatchObject({ provider: 'anthropic', usage: { input: 200, output: 50 }, ok: true });
+  });
+  test('max_tokens kesilme, refusal red sayılır; 529 yoğunluktur', async () => {
+    await expect(runTask({ uid: 'u', task: 'coverLetter', system: 's', input: 'i' }, deps(aFetch([{ text: 'Dear', stop: 'max_tokens' }]).f))).rejects.toMatchObject({ reason: 'truncated' });
+    await expect(runTask({ uid: 'u', task: 'coverLetter', system: 's', input: 'i' }, deps(aFetch([{ text: '', stop: 'refusal' }]).f))).rejects.toMatchObject({ reason: 'refused' });
+    await expect(runTask({ uid: 'u', task: 'coverLetter', system: 's', input: 'i' }, deps(aFetch([{ status: 529 }]).f))).rejects.toMatchObject({ reason: 'busy' });
+  });
+  test('ANTHROPIC_API_KEY yoksa çağrı yapılmaz', async () => {
+    const ff = aFetch([{ text: 'x' }]);
+    await expect(runTask({ uid: 'u', task: 'coverLetter', system: 's', input: 'i' }, { ...deps(ff.f), env: { FIREBASE_PROJECT_ID: 'x', ALLOWED_ORIGINS: '' } })).rejects.toMatchObject({ reason: 'api_error' });
+    expect(ff.calls.length).toBe(0);
   });
 });

@@ -1,0 +1,342 @@
+/*
+ * İlan listesi. Düzen canlıdaki Staj Panosu'yla aynı: üstte güncelleme bilgisi, arama + şirket + sıralama,
+ * sayı, kartlar, "Daha fazla göster". Veri `jobs` koleksiyonundan (yalnızca üyeler okur, Worker yazar).
+ * Toplama Faz 3'te; o zamana kadar canlıda liste boş görünür, yerelde emulator'daki örnek ilanlar çıkar.
+ * Kartta bağlantı yalnızca özet belgesinde `url` varsa: ilan detayı kredi düşülerek sunucudan gelecek (Faz 4).
+ * Eski panodaki "Claude ile başvur" ve uygunluk rozeti korunur: artık Başvuru asistanına bağlı. Asistan şimdilik
+ * yalnızca admin'de, bu yüzden düğme ve rozetler de yalnızca admin'e görünür. Rozetler asistanın kendi kayıtlarından
+ * (users/{uid}/applications) ilan linkiyle eşleştirilir; liste açılırken AI çağrılmaz, kredi harcanmaz.
+ * Eskiden başlık doğrudan ilana gidiyordu; artık kart tıklanınca altında küçük bir detay açılır (ülke, şehir,
+ * ilan dili, önerilen süre…), orijinal ilan oradaki bağlantıdan açılır.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { firebase } from '../firebase';
+import { useAuth } from '../auth';
+
+type Verdict = 'fit' | 'ask' | 'no';
+type ReqStatus = 'met' | 'partial' | 'missing';
+interface AnalysisReq { text: string; kind: 'must' | 'nice'; status: ReqStatus }
+interface Analysis { verdict: Verdict; eligibility: number; fit: number; status: string; requirements: AnalysisReq[] }
+const REQ_ICON: Record<ReqStatus, string> = { met: '✓', partial: '~', missing: '✗' };
+
+// Aynı ilan farklı yazılmış linkle gelebilir (sondaki /, #, izleme parametreleri)
+export function normUrl(u: string): string {
+  try {
+    const x = new URL(u);
+    for (const k of [...x.searchParams.keys()]) if (/^(utm_|gh_src|ref$|source$)/i.test(k)) x.searchParams.delete(k);
+    return `${x.host.replace(/^www\./, '')}${x.pathname.replace(/\/+$/, '')}${x.search}`.toLowerCase();
+  } catch { return u.trim().toLowerCase(); }
+}
+const VERDICT_CLASS: Record<Verdict, string> = { fit: 'b-hi', ask: 'b-mid', no: 'b-lo' };
+const atsClass = (n: number) => (n >= 70 ? 'b-hi' : n >= 40 ? 'b-mid' : 'b-lo');
+
+export interface JobSummary {
+  id: string;
+  title: string;
+  company: string;
+  city?: string | null;
+  country?: string | null; // kaynaktaki yazım; countryCode yoksa gösterilir
+  countryCode?: string | null; // ISO 3166-1 alfa-2 (GeoNames'ten); ekranda seçili dilde ad olarak gösterilir
+  workMode?: 'remote' | 'hybrid' | 'onsite' | null;
+  postedAt?: string | null; // YYYY-MM-DD; kaynak vermezse yok
+  foundAt: string; // ISO; toplayıcının ilk gördüğü an
+  deadline?: string | null;
+  start?: string | null; // YYYY-MM-DD ya da serbest metin ("Mart 2027", "esnek")
+  language?: string | null; // ilan metninin dili, ISO 639-1 (de, en, fr…)
+  durationMonths?: number | null; // önerilen/istenen staj süresi; aralık verilmişse alt sınır
+  durationMaxMonths?: number | null; // aralığın üst sınırı (ör. 3–6 ay); tek değerse yok
+  // İlanın aradığı ve "tercih sebebi" saydığı nitelikler. İlan hangi dilde olursa olsun TÜRKÇE saklanır
+  // (toplayıcı çevirir); kullanıcı Almanca/Fransızca ilanı da anlasın.
+  requirements?: string[] | null;
+  preferred?: string[] | null;
+  source?: string | null;
+  url?: string | null;
+}
+
+// Süre filtresi kovaları (ay). İlan aralık veriyorsa (3–6 ay) aralığı kovayla kesişen her kovada görünür.
+const DURATIONS = { short: [1, 3], mid: [4, 5], long: [6, 99] } as const;
+type DurationKey = keyof typeof DURATIONS | 'unknown' | '';
+export function durationMatches(j: { durationMonths?: number | null; durationMaxMonths?: number | null }, k: DurationKey): boolean {
+  if (!k) return true;
+  if (!j.durationMonths) return k === 'unknown';
+  if (k === 'unknown') return false;
+  const [lo, hi] = DURATIONS[k];
+  const max = j.durationMaxMonths && j.durationMaxMonths > j.durationMonths ? j.durationMaxMonths : j.durationMonths;
+  return j.durationMonths <= hi && max >= lo;
+}
+
+const PAGE = 60;
+const MAX = 1000;
+
+function daysAgo(iso: string): number {
+  const d = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  return Math.max(0, Math.floor((Date.now() - d.getTime()) / 864e5));
+}
+
+export default function Jobs() {
+  const { t, i18n } = useTranslation();
+  const { user, isAdmin } = useAuth();
+  const [analyses, setAnalyses] = useState<Map<string, Analysis>>(new Map());
+  const [jobs, setJobs] = useState<JobSummary[] | null>(null);
+  const [error, setError] = useState(false);
+  const [q, setQ] = useState('');
+  const [company, setCompany] = useState('');
+  const [country, setCountry] = useState('');
+  const [lang, setLang] = useState('');
+  const [dur, setDur] = useState<DurationKey>('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters = [company, country, lang, dur].filter(Boolean).length;
+  const clearFilters = () => { setCompany(''); setCountry(''); setLang(''); setDur(''); };
+  const [open, setOpen] = useState<string | null>(null);
+  const [sort, setSort] = useState<'posted' | 'found'>('posted');
+  const [shown, setShown] = useState(PAGE);
+
+  useEffect(() => {
+    let alive = true;
+    firebase()
+      .then(({ db }) => getDocs(query(collection(db, 'jobs'), orderBy('foundAt', 'desc'), limit(MAX))))
+      .then((snap) => { if (alive) setJobs(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<JobSummary, 'id'>) }))); })
+      .catch(() => { if (alive) setError(true); });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!isAdmin || !user) return;
+    let alive = true;
+    firebase()
+      .then(({ db }) => getDocs(collection(db, 'users', user.uid, 'applications')))
+      .then((snap) => {
+        if (!alive) return;
+        const m = new Map<string, Analysis>();
+        for (const d of snap.docs) {
+          const a = d.data();
+          if (!a.url || !a.eligibility) continue;
+          // Genel uyum (uygunluk + CV) varsa o; eski analizlerde yalnızca CV uyumu vardı
+          m.set(normUrl(a.url), {
+            verdict: a.eligibility.verdict, eligibility: a.eligibility.score, fit: a.overall ?? a.ats?.score ?? 0, status: a.status,
+            requirements: Array.isArray(a.ats?.requirements) ? a.ats.requirements : [],
+          });
+        }
+        setAnalyses(m);
+      })
+      .catch(() => {}); // rozetler olmadan da liste çalışır
+    return () => { alive = false; };
+  }, [isAdmin, user]);
+
+  const companies = useMemo(
+    () => [...new Set((jobs ?? []).map((j) => j.company).filter(Boolean))].sort((a, b) => a.localeCompare(b, i18n.language)),
+    [jobs, i18n.language],
+  );
+
+  const [langName, regionName] = useMemo(() => {
+    const make = (type: 'language' | 'region') => {
+      let dn: Intl.DisplayNames | null = null;
+      try { dn = new Intl.DisplayNames([i18n.language], { type }); } catch { /* eski tarayıcı: kodu göster */ }
+      return (code: string) => { try { return dn?.of(code) ?? code; } catch { return code; } };
+    };
+    return [make('language'), make('region')];
+  }, [i18n.language]);
+  // Filtre ve ekran aynı anahtarı kullanır: kod varsa kod, yoksa kaynaktaki ad
+  const countryKey = (j: JobSummary) => j.countryCode?.toUpperCase() || j.country || '';
+  const countryName = (key: string) => (/^[A-Z]{2}$/.test(key) ? regionName(key) : key);
+  const countries = useMemo(
+    () => [...new Set((jobs ?? []).map(countryKey).filter(Boolean))]
+      .map((k) => ({ key: k, name: countryName(k) }))
+      .sort((a, b) => a.name.localeCompare(b.name, i18n.language)),
+    [jobs, i18n.language],
+  );
+  const duration = (j: JobSummary) => {
+    if (!j.durationMonths) return t('jobs.detail.unknown');
+    return j.durationMaxMonths && j.durationMaxMonths > j.durationMonths
+      ? t('jobs.detail.monthsRange', { min: j.durationMonths, max: j.durationMaxMonths })
+      : t('jobs.detail.months', { count: j.durationMonths });
+  };
+
+  const languages = useMemo(
+    () => [...new Set((jobs ?? []).map((j) => j.language?.toLowerCase()).filter((l): l is string => !!l))]
+      .map((code) => ({ code, name: langName(code) }))
+      .sort((a, b) => a.name.localeCompare(b.name, i18n.language)),
+    [jobs, i18n.language, langName],
+  );
+
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLocaleLowerCase(i18n.language);
+    const list = (jobs ?? []).filter((j) =>
+      (!company || j.company === company)
+      && (!country || countryKey(j) === country)
+      && (!lang || j.language?.toLowerCase() === lang)
+      && durationMatches(j, dur)
+      && (!needle || [j.title, j.company, j.city, j.country, countryName(countryKey(j))].some((v) => v?.toLocaleLowerCase(i18n.language).includes(needle))));
+    // Yayın tarihi olmayanlar "en yeni yayın"da sona düşer (eski panodaki gibi)
+    const key = (j: JobSummary) => (sort === 'posted' ? j.postedAt ?? '' : j.foundAt);
+    return list.sort((a, b) => key(b).localeCompare(key(a)));
+  }, [jobs, q, company, country, lang, dur, sort, i18n.language]);
+
+  useEffect(() => { setShown(PAGE); }, [q, company, country, lang, dur, sort]);
+
+  const fmt = (iso: string) =>
+    new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const rel = (iso: string) => {
+    const n = daysAgo(iso);
+    return n === 0 ? t('jobs.today') : n === 1 ? t('jobs.yesterday') : t('jobs.daysAgo', { count: n });
+  };
+  const lastFound = jobs?.reduce((m, j) => (j.foundAt > m ? j.foundAt : m), '');
+
+  return (
+    <section>
+      <h1 className="sr-only">{t('pages.jobs')}</h1>
+      <div className="meta">
+        {lastFound ? `${t('jobs.updated', { date: new Date(lastFound).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) })} · ` : ''}
+        {jobs ? `${t('jobs.total', { count: jobs.length })} · ` : ''}
+        {t('jobs.about')}
+      </div>
+
+      {error && <p className="note error">{t('jobs.loadError')}</p>}
+
+      {/* Eskiden her filtre ayrı bir açılır menüydü; artık hepsi tek "Filtreler" kutusunda (kullanıcı isteği) */}
+      <div className="controls">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('jobs.search')} aria-label={t('jobs.search')} />
+        <button type="button" className={`ghost filter-toggle${activeFilters ? ' on' : ''}`} aria-expanded={filtersOpen}
+          aria-controls="job-filters" onClick={() => setFiltersOpen((o) => !o)}>
+          ⚙ {t('jobs.filters')}{activeFilters ? ` (${activeFilters})` : ''}
+        </button>
+        <select value={sort} onChange={(e) => setSort(e.target.value as 'posted' | 'found')} aria-label={t('jobs.sortLabel')}>
+          <option value="posted">{t('jobs.sortPosted')}</option>
+          <option value="found">{t('jobs.sortFound')}</option>
+        </select>
+      </div>
+      {filtersOpen && (
+        <div className="filter-box" id="job-filters">
+          <label>{t('jobs.filter.country')}
+            <select value={country} onChange={(e) => setCountry(e.target.value)}>
+              <option value="">{t('jobs.allCountries')}</option>
+              {countries.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
+            </select>
+          </label>
+          <label>{t('jobs.filter.language')}
+            <select value={lang} onChange={(e) => setLang(e.target.value)}>
+              <option value="">{t('jobs.allLanguages')}</option>
+              {languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+            </select>
+          </label>
+          <label>{t('jobs.filter.duration')}
+            <select value={dur} onChange={(e) => setDur(e.target.value as DurationKey)}>
+              <option value="">{t('jobs.anyDuration')}</option>
+              {(['short', 'mid', 'long', 'unknown'] as const).map((k) => <option key={k} value={k}>{t(`jobs.durations.${k}`)}</option>)}
+            </select>
+          </label>
+          <label>{t('jobs.filter.company')}
+            <select value={company} onChange={(e) => setCompany(e.target.value)}>
+              <option value="">{t('jobs.allCompanies')}</option>
+              {companies.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+          <div className="filter-foot">
+            <button type="button" className="ghost small" disabled={!activeFilters} onClick={clearFilters}>{t('jobs.clearFilters')}</button>
+          </div>
+        </div>
+      )}
+
+      {jobs === null && !error && <div className="empty">{t('jobs.loading')}</div>}
+      {jobs && <div className="count">{t('jobs.total', { count: filtered.length })}</div>}
+      {jobs && jobs.length === 0 && <div className="empty">{t('jobs.none')}</div>}
+      {jobs && jobs.length > 0 && filtered.length === 0 && <div className="empty">{t('jobs.noMatch')}</div>}
+
+      {filtered.slice(0, shown).map((j) => {
+        const cname = countryKey(j) ? countryName(countryKey(j)) : '';
+        const place = [j.city, cname].filter(Boolean).join(', ') || t('jobs.noLocation');
+        const a = j.url ? analyses.get(normUrl(j.url)) : undefined;
+        const isOpen = open === j.id;
+        const toggle = () => setOpen(isOpen ? null : j.id);
+        return (
+          // Kartın boş yerine tıklamak da açar; içindeki bağlantı ve düğmeler kendi işini yapar
+          <article className={`job clickable${isOpen ? ' open' : ''}`} key={j.id}
+            onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) toggle(); }}>
+            <div className="job-top">
+              <button type="button" className="job-title" aria-expanded={isOpen} aria-controls={`d-${j.id}`} onClick={toggle}>
+                {j.title}
+              </button>
+              {a && (
+                <div className="job-badges">
+                  <span className={`badge ${VERDICT_CLASS[a.verdict]}`} title={t('jobs.eligibilityHint')}>
+                    {t(`assistant.verdict.${a.verdict}`)} · {a.eligibility}
+                  </span>
+                  <span className={`badge ${atsClass(a.fit)}`} title={t('assistant.overallHint')}>%{a.fit} {t('jobs.fit')}</span>
+                </div>
+              )}
+            </div>
+            <div className="job-sub">{j.company || '-'} · {place}</div>
+            <div className="job-dates">
+              📅 {j.postedAt
+                ? t('jobs.posted', { when: `${rel(j.postedAt)} (${fmt(j.postedAt)})` })
+                : t('jobs.postedUnknown', { when: `${rel(j.foundAt)} (${fmt(j.foundAt)})` })}
+              {j.deadline ? ` · ⏳ ${t('jobs.deadline', { date: fmt(j.deadline) })}` : ''}
+            </div>
+            {(j.workMode || j.source) && (
+              <div className="chips">
+                {j.workMode && <span className="chip">{t(`jobs.mode.${j.workMode}`)}</span>}
+                {j.source && <span className="chip">{j.source}</span>}
+              </div>
+            )}
+            {isOpen && (
+              <dl className="job-detail" id={`d-${j.id}`}>
+                <dt>{t('jobs.detail.country')}</dt><dd>{cname || t('jobs.detail.unknown')}</dd>
+                <dt>{t('jobs.detail.city')}</dt><dd>{j.city || (j.workMode === 'remote' ? t('jobs.mode.remote') : t('jobs.detail.unknown'))}</dd>
+                <dt>{t('jobs.detail.language')}</dt><dd>{j.language ? langName(j.language) : t('jobs.detail.unknown')}</dd>
+                <dt>{t('jobs.detail.duration')}</dt><dd>{duration(j)}</dd>
+                {j.workMode && <><dt>{t('jobs.detail.mode')}</dt><dd>{t(`jobs.mode.${j.workMode}`)}</dd></>}
+                {j.start && <><dt>{t('jobs.detail.start')}</dt><dd>{/^\d{4}-\d{2}-\d{2}$/.test(j.start) ? fmt(j.start) : j.start}</dd></>}
+                {j.deadline && <><dt>{t('jobs.detail.deadline')}</dt><dd>{fmt(j.deadline)}</dd></>}
+                {j.url && <><dt /><dd><a href={j.url} target="_blank" rel="noopener noreferrer">{t('jobs.detail.openAd')} ↗</a></dd></>}
+              </dl>
+            )}
+            {isOpen && <Qualifications job={j} analysis={a} />}
+            {a && <div className="job-state">{t(`assistant.statuses.${a.status}`, { defaultValue: a.status })}</div>}
+            {isAdmin && j.url && (
+              <div className="job-actions">
+                {a
+                  ? <Link className="ghost small" to="/asistan">🤖 {t('jobs.openInAssistant')}</Link>
+                  : <Link className="ghost small" to={`/asistan?url=${encodeURIComponent(j.url)}`} title={t('jobs.applyHint')}>🤖 {t('jobs.applyWithClaude')}</Link>}
+              </div>
+            )}
+          </article>
+        );
+      })}
+
+      {filtered.length > shown && (
+        <button type="button" className="ghost more" onClick={() => setShown((s) => s + PAGE)}>{t('jobs.more')}</button>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Aranan nitelikler ve tercih sebepleri. Asistanda analiz edilmiş ilanda CV'deki karşılığıyla (✓ var, ~ kısmen,
+ * ✗ yok) gösterilir; analiz yoksa ilan özetindeki Türkçe listeler. İkisi de yoksa bölüm hiç çıkmaz.
+ */
+function Qualifications({ job, analysis }: { job: JobSummary; analysis?: Analysis }) {
+  const { t } = useTranslation();
+  const fromAnalysis = analysis && analysis.requirements.length > 0;
+  const must = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'must') : (job.requirements ?? []).map((text) => ({ text }));
+  const nice = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'nice') : (job.preferred ?? []).map((text) => ({ text }));
+  if (!must.length && !nice.length) return null;
+  const list = (items: { text: string; status?: ReqStatus }[]) => (
+    <ul className="quals">
+      {items.map((r, i) => (
+        <li key={i} className={r.status ? `req ${r.status}` : undefined}>
+          {r.status && <strong title={t(`jobs.qual.${r.status}`)}>{REQ_ICON[r.status]} </strong>}{r.text}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="job-quals">
+      {must.length > 0 && <div><h4>{t('jobs.qual.required')}</h4>{list(must)}</div>}
+      {nice.length > 0 && <div><h4>{t('jobs.qual.preferred')}</h4>{list(nice)}</div>}
+      {fromAnalysis && <p className="muted small">{t('jobs.qual.legend')}</p>}
+    </div>
+  );
+}

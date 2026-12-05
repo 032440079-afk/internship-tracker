@@ -1,5 +1,6 @@
 /*
- * Tek AI giriş noktası (OpenAI uyumlu chat/completions; sağlayıcı models.ts'de). Her çağrı:
+ * Tek AI giriş noktası. Sağlayıcı models.ts'de: Anthropic Messages API (varsayılan) ya da NVIDIA'nın OpenAI uyumlu
+ * chat/completions ucu (yedek). Her çağrı:
  *  - görevin modelini ve sınırlarını models.ts'den alır,
  *  - şema verilmişse modelden yalnızca JSON ister, yanıttan JSON'u ayıklar ve zod ile doğrular;
  *    bozuk çıktıda bir kez daha dener (bu sağlayıcıda şema garantisi yok),
@@ -11,7 +12,10 @@ import { z } from 'zod';
 import type { Env } from '../env.js';
 import type { Firestore } from '../google/firestore.js';
 import { estimateCostUsd, type TokenUsage } from './cost.js';
-import { PROVIDER, TASKS, type TaskName } from './models.js';
+
+// Anthropic'e ayarlı bir görev AI_PROVIDER=nvidia ile NVIDIA'ya çevrilince kullanılacak model
+const NIM_FALLBACK = 'nvidia/nemotron-3.5-lightning-30b-a3b';
+import { PROVIDERS, TASKS, providerFor, type ProviderName, type TaskName } from './models.js';
 import { writeUsage, type UsageRecord } from './usage.js';
 
 export class AiError extends Error {
@@ -28,6 +32,8 @@ export interface RunInput<S extends z.ZodType | undefined> {
   /** Kullanıcıya özel bağlam (ör. CV metni); girdiden önce gönderilir */
   context?: string;
   input: string;
+  /** Belgeler (şimdilik yalnızca kullanıcının kendi CV'si, PDF): Anthropic'te document bloğu olarak gider */
+  documents?: { mediaType: 'application/pdf'; data: string /* base64 */ }[];
   schema?: S;
   /** Kayıtta işlemi tanımlamak için kısa etiketler (ör. jobId); kişisel veri konmaz */
   meta?: Record<string, string | number | boolean>;
@@ -43,27 +49,59 @@ export interface RunDeps {
   sleep?: (ms: number) => Promise<void>;
 }
 
-interface ChatResponse {
+/** Sağlayıcıdan bağımsız yanıt: metin, duruş nedeni ve token kullanımı. */
+interface Reply {
   model?: string;
-  choices?: { finish_reason?: string; message?: { content?: string | null } }[];
-  usage?: { prompt_tokens?: number; completion_tokens?: number };
+  text: string;
+  /** 'stop' | 'truncated' | 'refused' */
+  stop: 'stop' | 'truncated' | 'refused';
+  rawStop: string | null;
+  usage: TokenUsage;
 }
 
-export function buildBody(args: RunInput<z.ZodType | undefined>, env: Env) {
+export interface Built { provider: ProviderName; model: string; body: Record<string, unknown> }
+
+export function buildBody(args: RunInput<z.ZodType | undefined>, env: Env): Built {
   const cfg = TASKS[args.task];
+  const e = env as unknown as Record<string, string | undefined>;
   const system = args.schema
     ? `${args.system}\n\nReply with ONE JSON object only, no prose and no code fences. It must match this JSON Schema:\n${JSON.stringify(z.toJSONSchema(args.schema, { target: 'draft-7' }))}`
     : args.system;
+  const provider = providerFor(cfg.model, e.AI_PROVIDER);
+  if (provider === 'anthropic') {
+    // Sabit talimat ve kullanıcı bağlamı (CV) önbelleğe alınır: aynı CV ile art arda yapılan ilan analizlerinde
+    // girdi maliyeti düşer. Önbellek alt sınırının altındaki metinlerde Anthropic işareti yok sayar.
+    const content: Record<string, unknown>[] = [];
+    if (args.context) content.push({ type: 'text', text: args.context, cache_control: { type: 'ephemeral' } });
+    for (const d of args.documents ?? []) content.push({ type: 'document', source: { type: 'base64', media_type: d.mediaType, data: d.data } });
+    content.push({ type: 'text', text: args.input });
+    return {
+      provider, model: cfg.model,
+      body: {
+        model: cfg.model,
+        max_tokens: cfg.maxTokens,
+        temperature: cfg.temperature,
+        system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
+        messages: [{ role: 'user', content }],
+      },
+    };
+  }
+  // NVIDIA'nın OpenAI uyumlu ucu PDF okumaz; belge gerektiren görev yedek sağlayıcıda çalışmaz
+  if (args.documents?.length) throw new AiError('api_error', 'documents_unsupported_on_nvidia');
+  const model = e[PROVIDERS.nvidia.modelEnv] || (cfg.model.startsWith('claude-') ? NIM_FALLBACK : cfg.model);
   return {
-    model: (env as unknown as Record<string, string | undefined>)[PROVIDER.modelEnv] || cfg.model,
-    max_tokens: cfg.maxTokens,
-    temperature: cfg.temperature,
-    // NVIDIA NIM'e özel alan: düşünmeyi aç/kapat (bkz. models.ts)
-    chat_template_kwargs: { enable_thinking: cfg.thinking },
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: args.context ? `${args.context}\n\n---\n\n${args.input}` : args.input },
-    ],
+    provider, model,
+    body: {
+      model,
+      max_tokens: cfg.maxTokens,
+      temperature: cfg.temperature,
+      // NVIDIA NIM'e özel alan: düşünmeyi aç/kapat (bkz. models.ts)
+      chat_template_kwargs: { enable_thinking: cfg.thinking },
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: args.context ? `${args.context}\n\n---\n\n${args.input}` : args.input },
+      ],
+    },
   };
 }
 
@@ -76,57 +114,95 @@ export function extractJson(text: string): unknown {
   return JSON.parse(t.slice(start, end + 1));
 }
 
-async function post(body: unknown, deps: RunDeps): Promise<ChatResponse> {
-  const key = (deps.env as unknown as Record<string, string | undefined>)[PROVIDER.keyEnv];
-  if (!key) throw new AiError('api_error', `${PROVIDER.keyEnv} tanımlı değil`);
+interface AnthropicResponse {
+  model?: string;
+  stop_reason?: string | null;
+  content?: { type: string; text?: string }[];
+  usage?: { input_tokens?: number; output_tokens?: number; cache_creation_input_tokens?: number; cache_read_input_tokens?: number };
+}
+interface ChatResponse {
+  model?: string;
+  choices?: { finish_reason?: string; message?: { content?: string | null } }[];
+  usage?: { prompt_tokens?: number; completion_tokens?: number };
+}
+
+function normalize(provider: ProviderName, raw: unknown): Reply {
+  if (provider === 'anthropic') {
+    const r = raw as AnthropicResponse;
+    const u = r.usage ?? {};
+    const text = (r.content ?? []).filter((b) => b.type === 'text').map((b) => b.text ?? '').join('').trim();
+    const rawStop = r.stop_reason ?? null;
+    return {
+      model: r.model, text, rawStop,
+      stop: rawStop === 'max_tokens' ? 'truncated' : rawStop === 'refusal' ? 'refused' : 'stop',
+      // Maliyet tahmini için: önbelleğe yazma ~1.25x, önbellekten okuma ~0.1x girdi fiyatı
+      usage: {
+        input: (u.input_tokens ?? 0) + Math.round((u.cache_creation_input_tokens ?? 0) * 1.25) + Math.round((u.cache_read_input_tokens ?? 0) * 0.1),
+        output: u.output_tokens ?? 0,
+      },
+    };
+  }
+  const r = raw as ChatResponse;
+  const choice = r.choices?.[0];
+  const rawStop = choice?.finish_reason ?? null;
+  return {
+    model: r.model, text: (choice?.message?.content ?? '').trim(), rawStop,
+    stop: rawStop === 'length' ? 'truncated' : rawStop === 'content_filter' ? 'refused' : 'stop',
+    usage: { input: r.usage?.prompt_tokens ?? 0, output: r.usage?.completion_tokens ?? 0 },
+  };
+}
+
+async function post(built: Built, deps: RunDeps): Promise<Reply> {
+  const p = PROVIDERS[built.provider];
+  const key = (deps.env as unknown as Record<string, string | undefined>)[p.keyEnv];
+  if (!key) throw new AiError('api_error', `${p.keyEnv} tanımlı değil`);
+  const url = built.provider === 'anthropic' ? `${p.baseUrl}/messages` : `${p.baseUrl}/chat/completions`;
+  const headers: Record<string, string> = built.provider === 'anthropic'
+    ? { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' }
+    : { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   const f = deps.fetch ?? fetch;
   const sleep = deps.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   for (let attempt = 0; ; attempt++) {
     let res: Response;
     try {
-      res = await f(`${PROVIDER.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(120_000),
-      });
+      res = await f(url, { method: 'POST', headers, body: JSON.stringify(built.body), signal: AbortSignal.timeout(120_000) });
     } catch (e) {
       if (attempt < 2) { await sleep(500 * 2 ** attempt); continue; }
       throw new AiError('api_error', `network: ${e instanceof Error ? e.message : String(e)}`);
     }
-    if (res.ok) return (await res.json()) as ChatResponse;
-    // 429: ücretsiz katmanın dakika sınırı. Kısa bekleyip dener; geçmezse kullanıcıya "yoğun" denir.
-    if ((res.status === 429 || res.status >= 500) && attempt < 2) { await sleep(1500 * 2 ** attempt); continue; }
-    throw new AiError(res.status === 429 ? 'busy' : 'api_error', `http_${res.status}`);
+    if (res.ok) return normalize(built.provider, await res.json());
+    // 429: hız sınırı; 529: Anthropic aşırı yük. Kısa bekleyip dener; geçmezse kullanıcıya "yoğun" denir.
+    const busy = res.status === 429 || res.status === 529;
+    if ((busy || res.status >= 500) && attempt < 2) { await sleep(1500 * 2 ** attempt); continue; }
+    throw new AiError(busy ? 'busy' : 'api_error', `http_${res.status}`);
   }
 }
 
 export async function runTask<S extends z.ZodType | undefined = undefined>(args: RunInput<S>, deps: RunDeps): Promise<RunOutput<S>> {
   const log = deps.log ?? ((r: UsageRecord) => writeUsage(deps.db!, r));
-  const body = buildBody(args, deps.env);
+  const built = buildBody(args, deps.env);
   const tries = args.schema ? 2 : 1;
   let last: AiError = new AiError('invalid_output');
   for (let i = 0; i < tries; i++) {
     const started = Date.now();
-    const base = { uid: args.uid, task: args.task, model: body.model, provider: PROVIDER.name, meta: args.meta ?? {} };
-    let res: ChatResponse;
+    const base = { uid: args.uid, task: args.task, model: built.model, provider: built.provider as string, meta: args.meta ?? {} };
+    let res: Reply;
     try {
-      res = await post(body, deps);
+      res = await post(built, deps);
     } catch (e) {
       const err = e instanceof AiError ? e : new AiError('api_error', String(e));
       await log({ ...base, usage: { input: 0, output: 0 }, costUsd: 0, ok: false, error: err.message, ms: Date.now() - started });
       throw err;
     }
-    const usage: TokenUsage = { input: res.usage?.prompt_tokens ?? 0, output: res.usage?.completion_tokens ?? 0 };
-    const choice = res.choices?.[0];
-    const record: UsageRecord = { ...base, usage, costUsd: estimateCostUsd(body.model, usage), ok: true,
-      stopReason: choice?.finish_reason ?? null, ms: Date.now() - started };
-    const text = (choice?.message?.content ?? '').trim();
+    const usage = res.usage;
+    const record: UsageRecord = { ...base, usage, costUsd: estimateCostUsd(built.model, usage), ok: true,
+      stopReason: res.rawStop, ms: Date.now() - started };
+    const text = res.text;
 
     let reason: AiError['reason'] | null = null;
     let value: unknown = text;
-    if (choice?.finish_reason === 'content_filter') reason = 'refused';
-    else if (choice?.finish_reason === 'length') reason = 'truncated';
+    if (res.stop === 'refused') reason = 'refused';
+    else if (res.stop === 'truncated') reason = 'truncated';
     else if (!text) reason = 'invalid_output';
     else if (args.schema) {
       try {

@@ -125,7 +125,7 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - [x] Yönetim sayfasında davet kodu üretimi (ilk halka için)
 - [x] Bağımsız inceleme bulguları düzeltildi: claim yarıda kalırsa join tamamlar; okul kuralı beta açıkken de geçerli; silinen hesabın izi (`deletedAccounts/{e-posta özeti}`: yasaklı mı, deneme kullanıldı mı) — silip yeniden gelen yasaklı giremez, deneme kotasını ikinci kez alamaz; askı/yasak kurallarda da anında geçerli; olay kaydı yalnızca üyelere; silmede başkalarının kayıtlarındaki uid izleri temizlenir
 - [x] Birim testleri (10) ve emulator uçtan uca testleri (15 senaryo); tarayıcıda davet → e-posta bağlantısı → katılma → bölüm onayı → profil denendi
-- [ ] Gizlilik metnine: silinen hesaptan yalnızca e-posta özeti ve "yasaklı/deneme kullanıldı" bilgisinin kötüye kullanımı önlemek için saklandığı yazılmalı
+- [x] (2026-12-05, /gizlilik) Gizlilik metnine: silinen hesaptan yalnızca e-posta özeti ve "yasaklı/deneme kullanıldı" bilgisinin kötüye kullanımı önlemek için saklandığı yazılmalı
 - [ ] Kullanıcıda: Firebase Console → Authentication → E-posta/Şifre içinde **E-posta bağlantısı (şifresiz giriş)** açılmalı; ilk admin hesabı için `admin` claim'i (`worker/scripts/set-admin.mjs`)
 - [ ] Yayında: kurallar ve Hosting birlikte deploy edilmeli (yeni kurallar eski panoyu kapatır)
 
@@ -148,6 +148,7 @@ Durum kutuları: [ ] yapılmadı · [~] sürüyor · [x] bitti. Karmaşıklık: 
 - [ ] Günlük zamanlanmış Function (`onSchedule`), kaynak başına hız sınırı, robots.txt ve koşul kontrolü
 - [ ] Yalnızca staj: çok dilli anahtar kelime ön elemesi (intern, internship, co-op, placement, Praktikum, Werkstudent ayrımı, stage, stagiaire, praktik, praktyka, tirocinio, prácticas, estágio, stagiair, staj, stajyer, インターン, 实习, 인턴…) + Haiku doğrulaması
 - [ ] Haiku (Batch) ile standart şema: başlık, şirket, ülke, şehir, uzaktan/hibrit/ofis, süre, başlangıç, son başvuru, ilan dili, gerekli/tercih edilen beceriler, eğitim, dil şartı, istenen belgeler, vize notu, orijinal link
+  - `jobs` özet alanları liste ekranına bağlı (2026-12-05): `title, company, city, country, countryCode` (ISO, GeoNames), `workMode` (remote/hybrid/onsite), `postedAt`, `foundAt`, `deadline`, `start`, `language` (ISO 639-1), `durationMonths` + `durationMaxMonths` (aralıksa), `source`, `url`; `requirements` ve `preferred`: aranan nitelikler ve tercih sebepleri, ilan hangi dilde olursa olsun Türkçe (kullanıcı isteği)
 - [ ] Tekrar ayıklama (ATS iş kimliği → şirket+başlık), konum çözümü (GeoNames) — commit edilmemiş Faz A kodu buraya taşınır
 - [ ] Süresi geçen ilan arşivi: son başvuru geçti ya da kaynakta N gün görülmedi → `status: archived`
 - [ ] Her ilanda kaynak adı; "Başvur" orijinal ilana gider
@@ -241,3 +242,9 @@ JSON üzerinden taşınır.
 - 2026-11-14 · Bundesagentur, SmartRecruiters, SuccessFactors ve Stageplaza beta boyunca, satışa kadar kaynak olarak kalır (kullanıcı kararı); Faz 3 toplayıcılarına da dahil edilir.
 - 2026-11-14 · Ürün içi olaylar Firestore'da; çerez kullanan analitik yok.
 - Önceki çalışma: Faz A (GeoNames konum çözümü, tekrar ayıklama) Faz 3'e taşınır.
+- 2026-11-25 · AI sağlayıcısı Anthropic'e döndü (Haiku 5.5 + Sonnet 5.5; NVIDIA yedek). Kurucu için admin'e özel Başvuru asistanı: ilan → Erasmus+ uygunluk (kural tabanlı) + ATS + e-posta/ön yazı → onayla → Gmail taslağı (CV ekli). Otomatik gönderim yok; son "Gönder" kullanıcıda. Beta kullanıcılarına açılması sonraki karar.
+- 2026-12-05 · Asistan uygunluğu v2: ağırlıklı kurallar (engel → uygun değil; ≥10 puanlık uyarı ya da 80 altı → sor), yeni kontroller (diller kullanıcının seviyesine göre, öğrenim düzeyi, mezun şartı, bölüm, vize süresi, AB kurumu ev sahibi, son başvuru yakınlığı). CV uyumu şart şart (zorunlu ×2, kısmen ×0,5); puanı model değil kod verir. Genel uyum = uygunluk %40 + CV %60 (uygun değilse en fazla 30). Kişisel kriterler `users/{uid}.assistant.criteria`'da; değişince eski analizler AI'sız yeniden puanlanır.
+- 2026-12-05 · Humanizer (kullanıcı isteği): asistanın e-posta/ön yazı taslakları önce üslup kurallarıyla yazılır, sonra kod yapay zekâ izlerini sayar (`apply/humanize.ts`); iz varsa Sonnet olguları değiştirmeden yeniden yazar. İmza/tarih bozulursa ya da iz azalmazsa eski metin kalır. Dış humanizer servisi yok (CV yalnızca Anthropic'e gider). Taslak başına en fazla bir ek Sonnet çağrısı; "Daha doğal yaz" düğmesi düzenlenmiş taslağa yeniden uygular.
+- 2026-12-05 · Başvuru asistanı PDF okur: CV, transkript, öğrenci belgesi (Haiku, PDF doğrudan Anthropic'e). Storage olmadığından PDF `users/{uid}/private/<tür>` içinde base64 (≤700 KB). CV yüklenince ad, bölüm, derece, diller, alanlar ve (boşsa) imza doldurulur; transkript/belge bölüm ve dereceyi düzeltir. Transkript (GPA, dersler) ve belge (kayıtlı öğrenci) analiz ve ön yazı bağlamına eklenir. Taslağa ekleme belge başına seçilir (CV açık, diğerleri kapalı).
+- 2026-12-05 · Gizlilik politikası (KVKK aydınlatma) ve kullanım koşulları yazıldı (`pages/Legal.tsx`, metin `locales/*.json` → `legal`). Veri sorumlusu kurucu (gerçek kişi); iletişim şimdilik yalnızca Geri bildirim düğmesi. Yayından önce bir hukukçuya okutulmalı.
+- 2026-12-05 · Yasal metinlerde yapay zekâ sağlayıcısı yalnızca Anthropic (kullanıcı kararı). Yedek NVIDIA kodda duruyor; yayında `AI_PROVIDER=nvidia` açılacaksa önce gizlilik metni ve açık rıza (CONSENT_VERSION) güncellenmeli.

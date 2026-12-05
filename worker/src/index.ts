@@ -16,12 +16,14 @@ import { track } from './handlers/events.js';
 import { deleteAccount } from './handlers/account.js';
 import { setUserStatus } from './handlers/admin.js';
 import { aiSelfTest } from './handlers/ai.js';
+import { assistantAnalyze, assistantApprove, assistantDraft, assistantList, assistantProfileGet, assistantProfileSave, assistantSetStatus, assistantHumanize, assistantDocUpload } from './handlers/assistant.js';
 
 type Handler = (ctx: Ctx, data: Record<string, unknown>) => Promise<unknown>;
 
 export const HANDLERS: Record<string, Handler> = {
   join, checkInvite, createInvites, disableInvite, schoolDepartments, updateStudentInfo, approveCodeCorrection,
   sendFeedback, track, deleteAccount, setUserStatus, aiSelfTest,
+  assistantProfileGet, assistantProfileSave, assistantAnalyze, assistantDraft, assistantApprove, assistantSetStatus, assistantList, assistantHumanize, assistantDocUpload,
   ping: async (ctx) => {
     if (!ctx.claims) throw new ApiError('unauthenticated', 'not_signed_in');
     return { ok: true, uid: ctx.claims.uid };

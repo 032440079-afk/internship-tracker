@@ -14,6 +14,8 @@ export default function VerifyLink() {
   const [needEmail, setNeedEmail] = useState(false);
   const [email, setEmail] = useState('');
   const [bad, setBad] = useState(false);
+  // Hata kodu ekranda küçük yazılır: kullanıcı geri bildirimde iletebilsin (ör. auth/invalid-action-code).
+  const [code, setCode] = useState('');
 
   async function finish(addr: string) {
     try {
@@ -22,21 +24,23 @@ export default function VerifyLink() {
       forget(keys.email);
       const member = (await getDoc(doc(db, 'users', cred.user.uid))).exists();
       nav(member ? '/' : '/katil', { replace: true });
-    } catch {
+    } catch (e) {
+      console.error('signInWithEmailLink', e);
+      setCode((e as { code?: string }).code ?? String(e));
       setBad(true);
     }
   }
 
   useEffect(() => {
     firebase().then(({ auth }) => {
-      if (!isSignInWithEmailLink(auth, location.href)) { setBad(true); return; }
+      if (!isSignInWithEmailLink(auth, location.href)) { setCode('not-a-sign-in-link'); setBad(true); return; }
       const stored = recall(keys.email);
       if (stored) void finish(stored); else setNeedEmail(true);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (bad) return <section className="narrow"><p className="note error">{t('auth.badLink')}</p><Link to="/giris" className="btn">{t('auth.again')}</Link></section>;
+  if (bad) return <section className="narrow"><p className="note error">{t('auth.badLink')}{code && <><br /><span className="small muted">{code}</span></>}</p><Link to="/giris" className="btn">{t('auth.again')}</Link></section>;
   if (!needEmail) return <p className="muted">{t('auth.verifying')}</p>;
   return (
     <section className="narrow">

@@ -19,6 +19,15 @@
         "scripts/dev-emulators.sh"
       ],
       "port": 4000
+    },
+    {
+      "name": "intern-secrets",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "worker/scripts/secrets-form.mjs"
+      ],
+      "port": 53682,
+      "url": "http://127.0.0.1:53682"
     }
   ]
 }
