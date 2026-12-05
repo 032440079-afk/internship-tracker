@@ -10,11 +10,16 @@
  * Cloudflare'e yazar (eskiden google-oauth.mjs token'ı terminale basıyordu, elle kopyalanıyordu).
  * Bu yüzden port 53682: Google'ın geri dönüş adresi bu sunucunun /callback'i.
  *
+ * Yerel: Cloudflare sırları geri okunamaz, yerel API (dev-server.mjs) onlara ulaşamaz. "Yerel" ya da "İkisi de"
+ * seçilirse değer worker/.dev.vars'a da yazılır (git'e girmez, yalnızca sahibi okur: 0600); dosyadaki diğer
+ * satırlar korunur.
+ *
  *   node worker/scripts/secrets-form.mjs
  */
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -33,6 +38,26 @@ const FIELDS = [
   { name: 'GOOGLE_OAUTH_REFRESH_TOKEN', label: 'Google yenileme token\'ı', hint: 'Elle girme: aşağıdaki "Google izni al" doldurur' },
 ];
 const ALLOWED = new Set(FIELDS.map((f) => f.name));
+
+const DEV_VARS = path.join(WORKER_DIR, '.dev.vars');
+
+/** .dev.vars'taki anahtar adları (değerler okunmaz, yalnızca var mı) */
+function localNames() {
+  if (!existsSync(DEV_VARS)) return new Set();
+  return new Set(readFileSync(DEV_VARS, 'utf8').split('\n').map((l) => l.split('=')[0].trim()).filter(Boolean));
+}
+
+/** .dev.vars'a yazar: aynı ad varsa satırı değiştirir, yoksa ekler */
+function putLocal(name, value) {
+  if (/[\r\n]/.test(value)) return 'değer birden çok satır olamaz';
+  const lines = existsSync(DEV_VARS) ? readFileSync(DEV_VARS, 'utf8').split('\n').filter((l) => l.trim()) : [];
+  const i = lines.findIndex((l) => l.split('=')[0].trim() === name);
+  if (i >= 0) lines[i] = `${name}=${value}`; else lines.push(`${name}=${value}`);
+  writeFileSync(DEV_VARS, lines.join('\n') + '\n', { mode: 0o600 });
+  chmodSync(DEV_VARS, 0o600);
+  console.log(`✓ ${name} (yerel)`);
+  return null;
+}
 
 // OAuth akışı için istemci bilgisi yalnızca bellekte tutulur
 let google = null;
@@ -66,10 +91,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 async function page() {
   const have = await existing();
+  const local = localNames();
   const rows = FIELDS.map((f) => {
-    const st = have === null ? '<span class="s">?</span>'
-      : have.has(f.name) ? '<span class="s ok">kayıtlı — doldurursan güncellenir</span>'
-      : '<span class="s no">yok</span>';
+    const st = (have === null ? '<span class="s">Cloudflare: ?</span>'
+      : have.has(f.name) ? '<span class="s ok">Cloudflare: kayıtlı</span>'
+      : '<span class="s no">Cloudflare: yok</span>')
+      + (local.has(f.name) ? '<span class="s ok">yerel: kayıtlı</span>' : '<span class="s no">yerel: yok</span>');
     return `<label><b>${f.label}</b> <code>${f.name}</code> ${st}
       <input type="password" name="${f.name}" autocomplete="off" spellcheck="false" placeholder="${esc(f.hint)}"></label>`;
   }).join('');
@@ -81,14 +108,20 @@ async function page() {
  code{font-size:12px;color:#666} .s{font-size:12px;margin-left:6px} .ok{color:#18794e} .no{color:#b54708}
  button{padding:10px 16px;font-size:15px;border-radius:6px;border:0;background:#222;color:#fff;cursor:pointer;margin-right:8px}
  button.alt{background:#fff;color:#222;border:1px solid #222} .msg{padding:10px;border-radius:6px;background:#eef;white-space:pre-wrap}
- small{color:#666}
+ small{color:#666} fieldset{border:1px solid #ddd;border-radius:6px;margin:16px 0;padding:8px 12px}
+ label.r{margin:6px 0} label.r input{display:inline;width:auto;margin:0 6px 0 0}
 </style>
 <h1>Cloudflare sırları</h1>
-<p><small>Worker: <code>intern-api</code>. Boş alanlara dokunulmaz. Değerler yalnızca bu bilgisayardan wrangler'a gider.</small></p>
+<p><small>Worker: <code>intern-api</code>. Boş alanlara dokunulmaz, doluysa eklenir ya da güncellenir. Değerler yalnızca bu bilgisayarda kalır: wrangler'a ya da yerel dosyaya gider, ekrana yazılmaz.</small></p>
 ${lastMessage ? `<p class="msg">${esc(lastMessage)}</p>` : ''}
 <form method="post" action="/save">
  <input type="hidden" name="csrf" value="${CSRF}">
  ${rows}
+ <fieldset><legend>Nereye yazılsın</legend>
+  <label class="r"><input type="radio" name="target" value="cloudflare" checked> Cloudflare (canlı Worker)</label>
+  <label class="r"><input type="radio" name="target" value="local"> Yerel (<code>worker/.dev.vars</code>, yerelde AI denemek için)</label>
+  <label class="r"><input type="radio" name="target" value="both"> İkisi de</label>
+ </fieldset>
  <button type="submit">Kaydet</button>
  <button type="submit" class="alt" formaction="/google">Google izni al (yenileme token'ı)</button>
 </form>
@@ -124,11 +157,18 @@ const server = http.createServer(async (req, res) => {
     if (f.get('csrf') !== CSRF) { res.writeHead(403); res.end('Geçersiz istek'); return; }
     const done = [];
     const errors = [];
+    const target = ['local', 'both'].includes(f.get('target')) ? f.get('target') : 'cloudflare';
     for (const [k, v] of f) {
       const val = v.trim();
       if (!ALLOWED.has(k) || !val) continue;
-      const err = await putSecret(k, val);
-      if (err) errors.push(`${k}: ${err}`); else done.push(k);
+      if (target !== 'local') {
+        const err = await putSecret(k, val);
+        if (err) errors.push(`${k} (Cloudflare): ${err}`); else done.push(`${k} (Cloudflare)`);
+      }
+      if (target !== 'cloudflare') {
+        const err = putLocal(k, val);
+        if (err) errors.push(`${k} (yerel): ${err}`); else done.push(`${k} (yerel)`);
+      }
     }
     if (u.pathname === '/google') {
       const id = f.get('GOOGLE_OAUTH_CLIENT_ID')?.trim();

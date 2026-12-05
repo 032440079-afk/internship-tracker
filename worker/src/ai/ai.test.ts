@@ -32,6 +32,13 @@ describe('istek yapısı', () => {
     expect(content.at(-1)).toMatchObject({ type: 'text', text: 'Oku' });
     expect(() => buildBody({ uid: 'u', task: 'parseCv', system: 'S', input: 'Oku', documents: [doc] }, env)).toThrow(AiError);
   });
+  test('Anthropic isteği temperature göndermez (5.5 modelleri 400 verir); düşünme için tavan ve effort var', () => {
+    const b = buildBody({ uid: 'u', task: 'outreachEmail', system: 'S', input: 'İlan' }, aEnv);
+    expect(b.body).not.toHaveProperty('temperature');
+    expect(b.body.max_tokens).toBeGreaterThanOrEqual(16_000);
+    expect(b.body.output_config).toEqual({ effort: 'low' });
+    expect(buildBody({ uid: 'u', task: 'atsAnalysis', system: 'S', input: 'İlan' }, aEnv).body.output_config).toEqual({ effort: 'medium' });
+  });
   test('şema sistem talimatına eklenir; CV girdiden önce gelir', () => {
     const b = buildBody({ uid: 'u', task: 'atsAnalysis', system: 'SABİT', context: 'CV METNİ', input: 'İLAN', schema: Schema }, env);
     const msgs = b.body.messages as { content: string }[];

@@ -79,8 +79,11 @@ export function buildBody(args: RunInput<z.ZodType | undefined>, env: Env): Buil
       provider, model: cfg.model,
       body: {
         model: cfg.model,
-        max_tokens: cfg.maxTokens,
-        temperature: cfg.temperature,
+        // Eskiden temperature gönderiliyordu; Haiku/Sonnet 5.5 bunu 400 ile reddediyor, ayarı yalnızca NVIDIA'da kaldı.
+        // Bu modellerde düşünme hep açık ve max_tokens'tan pay alır: tavan yükseltildi (ödenen yalnızca kullanılan),
+        // derinlik effort ile ayarlanır (düşünme gerektirmeyen ayrıştırma görevleri low).
+        max_tokens: Math.max(cfg.maxTokens, 16_000),
+        output_config: { effort: cfg.thinking ? 'medium' : 'low' },
         system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
         messages: [{ role: 'user', content }],
       },
@@ -174,7 +177,10 @@ async function post(built: Built, deps: RunDeps): Promise<Reply> {
     // 429: hız sınırı; 529: Anthropic aşırı yük. Kısa bekleyip dener; geçmezse kullanıcıya "yoğun" denir.
     const busy = res.status === 429 || res.status === 529;
     if ((busy || res.status >= 500) && attempt < 2) { await sleep(1500 * 2 ** attempt); continue; }
-    throw new AiError(busy ? 'busy' : 'api_error', `http_${res.status}`);
+    // Eskiden yalnızca durum kodu kaydedilirdi; 400'ün nedeni (ör. desteklenmeyen parametre) görünmüyordu.
+    // Sağlayıcının hata mesajı aiUsage'e kısa hâliyle yazılır (istek içeriği değil, yalnızca API'nin açıklaması).
+    const reason = await res.json().then((b: { error?: { message?: string } }) => b?.error?.message ?? '').catch(() => '');
+    throw new AiError(busy ? 'busy' : 'api_error', `http_${res.status}${reason ? `: ${String(reason).slice(0, 200)}` : ''}`);
   }
 }
 
