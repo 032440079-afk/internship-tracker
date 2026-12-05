@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { NavLink, Link, Outlet, useLocation } from 'react-router';
+import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { setLang } from '../i18n';
 import { useAuth } from '../auth';
@@ -16,6 +16,7 @@ const NAV = [
 export default function Layout() {
   const { t, i18n } = useTranslation();
   const { user, profile, isAdmin, signOut } = useAuth();
+  const nav = useNavigate();
   const loc = useLocation();
   const other = i18n.language === 'tr' ? 'en' : 'tr';
 
@@ -37,9 +38,12 @@ export default function Layout() {
             {t('lang.switch')}
           </button>
           {user ? (
-            <button type="button" className="ghost" onClick={() => void signOut()}>{t('nav.signOut')}</button>
+            <button type="button" className="ghost" onClick={async () => { await signOut(); nav('/', { replace: true }); }}>{t('nav.signOut')}</button>
           ) : (
-            <NavLink to="/giris" className="btn">{t('nav.signIn')}</NavLink>
+            <>
+              <NavLink to="/kayit" className="ghost">{t('nav.signUp')}</NavLink>
+              <NavLink to="/giris" className="btn">{t('nav.signIn')}</NavLink>
+            </>
           )}
         </div>
       </header>

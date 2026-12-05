@@ -8,7 +8,8 @@
     "admin": "Yönetim",
     "signIn": "Giriş",
     "signOut": "Çıkış",
-    "assistant": "Asistan"
+    "assistant": "Asistan",
+    "signUp": "Üye ol"
   },
   "lang": {
     "switch": "English",
@@ -53,8 +54,8 @@
   },
   "goHome": "Ana sayfaya dön",
   "auth": {
-    "title": "Okul e-postanla giriş",
-    "lead": "Şifre yok. Okul adresine bir giriş bağlantısı göndereceğiz; bağlantıya tıklayınca giriş yaparsın.",
+    "title": "Giriş yap",
+    "lead": "Okul adresine bir giriş bağlantısı göndereceğiz; bağlantıya tıklayınca şifresiz giriş yaparsın.",
     "email": "Okul e-postan",
     "emailHint": "ör. 032440079@ogr.uludag.edu.tr",
     "send": "Giriş bağlantısı gönder",
@@ -65,7 +66,33 @@
     "confirmEmail": "Güvenlik için e-posta adresini yeniden yaz",
     "continue": "Devam",
     "badLink": "Bu giriş bağlantısı geçersiz ya da süresi dolmuş. Yeni bağlantı iste.",
-    "again": "Yeni bağlantı iste"
+    "again": "Yeni bağlantı iste",
+    "leadPassword": "Okul e-postan ve şifrenle giriş yap.",
+    "mode": {
+      "password": "Şifreyle",
+      "link": "E-posta bağlantısıyla"
+    },
+    "signIn": "Giriş yap",
+    "noAccount": "Hesabın yok mu? Üye ol",
+    "forgot": "Şifremi unuttum",
+    "password": {
+      "label": "Şifre",
+      "current": "Şu anki şifre",
+      "new": "Yeni şifre",
+      "confirm": "Yeni şifre (tekrar)",
+      "rule": "En az 8 karakter; en az bir harf ve bir rakam.",
+      "short": "Şifre en az 8 karakter olmalı.",
+      "weak": "Şifrede en az bir harf ve bir rakam olmalı.",
+      "mismatch": "Şifreler aynı değil."
+    },
+    "errors": {
+      "badLogin": "E-posta ya da şifre hatalı.",
+      "tooMany": "Çok fazla deneme yapıldı; birkaç dakika sonra tekrar dene.",
+      "disabled": "Bu hesap kapatılmış.",
+      "inUse": "Bu e-postayla zaten bir hesap var.",
+      "recent": "Güvenlik için çıkış yapıp yeniden giriş yaptıktan sonra tekrar dene.",
+      "network": "Bağlantı kurulamadı; internetini kontrol et."
+    }
   },
   "join": {
     "title": "Intern'e katıl",
@@ -73,12 +100,19 @@
     "code": "Davet kodu",
     "codeValid": "Davet kodun geçerli.",
     "codeInvalid": "Bu davet kodu geçersiz ya da hakkı dolmuş.",
-    "signInFirst": "Önce okul e-postanla giriş yap",
+    "signInFirst": "Hesabın varsa giriş yap",
     "consentLabel": "Açık rıza",
     "consent": "CV'min ve profil bilgilerimin ilan eşleştirme ve ön yazı üretimi için işlenmesini ve bu amaçla yapay zekâ servisine (Anthropic, Claude) gönderilmesini, yüklediğim belgelerin hesabımda saklanmasını kabul ediyorum.",
     "readPrivacy": "Gizlilik politikasını oku",
     "submit": "Katıl",
-    "joining": "Katılınıyor…"
+    "joining": "Katılınıyor…",
+    "verifyTitle": "E-postanı doğrula",
+    "verifyLead": "{{email}} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkla, sonra aşağıdaki düğmeye bas.",
+    "verified": "Doğruladım",
+    "notYet": "Henüz doğrulanmamış görünüyor. Bağlantıya tıkladıysan birkaç saniye sonra tekrar dene.",
+    "resend": "Bağlantıyı yeniden gönder",
+    "resent": "Doğrulama bağlantısı yeniden gönderildi.",
+    "signUpFirst": "Üye ol"
   },
   "welcome": {
     "title": "Hoş geldin!",
@@ -563,5 +597,33 @@
         }
       ]
     }
+  },
+  "signUp": {
+    "title": "Üye ol",
+    "lead": "Okul e-postan ve bir şifreyle hesap aç. Sonra e-postanı doğrulayıp davet kodunla katılırsın.",
+    "submit": "Hesap oluştur",
+    "creating": "Hesap oluşturuluyor…",
+    "haveAccount": "Zaten hesabın var mı? Giriş yap"
+  },
+  "reset": {
+    "title": "Şifreni sıfırla",
+    "lead": "E-posta adresini yaz; şifreni yenilemen için bir bağlantı gönderelim. Şifren hiç yoksa bu yolla belirleyebilirsin.",
+    "submit": "Sıfırlama bağlantısı gönder",
+    "sent": "{{email}} adresine kayıtlı bir hesap varsa sıfırlama bağlantısı gönderdik. Gelen kutunu (ve gereksiz klasörünü) kontrol et.",
+    "back": "Girişe dön"
+  },
+  "account": {
+    "title": "Hesap",
+    "verified": "E-posta doğrulandı",
+    "unverified": "E-posta doğrulanmadı",
+    "change": "Şifreni değiştir",
+    "changeBtn": "Şifreyi değiştir",
+    "changed": "Şifren değiştirildi.",
+    "setTitle": "Şifre belirle",
+    "setHint": "Şu an e-posta bağlantısıyla giriyorsun. Şifre belirlersen şifreyle de girebilirsin.",
+    "setBtn": "Şifre belirle",
+    "set": "Şifren belirlendi; artık şifreyle de girebilirsin.",
+    "sendReset": "Sıfırlama bağlantısı gönder",
+    "signOut": "Çıkış yap"
   }
 }

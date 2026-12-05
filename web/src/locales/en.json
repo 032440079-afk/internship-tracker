@@ -8,7 +8,8 @@
     "admin": "Admin",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "assistant": "Assistant"
+    "assistant": "Assistant",
+    "signUp": "Sign up"
   },
   "lang": {
     "switch": "Türkçe",
@@ -53,8 +54,8 @@
   },
   "goHome": "Back to home",
   "auth": {
-    "title": "Sign in with your school email",
-    "lead": "No password. We'll send a sign-in link to your school address; click it to sign in.",
+    "title": "Sign in",
+    "lead": "We'll send a sign-in link to your school address; click it to sign in without a password.",
     "email": "Your school email",
     "emailHint": "e.g. 032440079@ogr.uludag.edu.tr",
     "send": "Send sign-in link",
@@ -65,7 +66,33 @@
     "confirmEmail": "For security, type your email address again",
     "continue": "Continue",
     "badLink": "This sign-in link is invalid or expired. Request a new one.",
-    "again": "Request a new link"
+    "again": "Request a new link",
+    "leadPassword": "Sign in with your school email and password.",
+    "mode": {
+      "password": "With password",
+      "link": "With email link"
+    },
+    "signIn": "Sign in",
+    "noAccount": "Don't have an account? Sign up",
+    "forgot": "Forgot password",
+    "password": {
+      "label": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "New password (again)",
+      "rule": "At least 8 characters, with at least one letter and one digit.",
+      "short": "The password must be at least 8 characters.",
+      "weak": "The password needs at least one letter and one digit.",
+      "mismatch": "The passwords don't match."
+    },
+    "errors": {
+      "badLogin": "Wrong email or password.",
+      "tooMany": "Too many attempts; try again in a few minutes.",
+      "disabled": "This account has been disabled.",
+      "inUse": "An account with this email already exists.",
+      "recent": "For security, sign out and sign in again, then retry.",
+      "network": "Could not connect; check your internet."
+    }
   },
   "join": {
     "title": "Join Intern",
@@ -73,12 +100,19 @@
     "code": "Invite code",
     "codeValid": "Your invite code is valid.",
     "codeInvalid": "This invite code is invalid or used up.",
-    "signInFirst": "First sign in with your school email",
+    "signInFirst": "Have an account? Sign in",
     "consentLabel": "Explicit consent",
     "consent": "I agree that my CV and profile information will be processed for job matching and cover letter generation and sent to an AI service (Anthropic, Claude) for this purpose, and that the documents I upload will be stored in my account.",
     "readPrivacy": "Read the privacy policy",
     "submit": "Join",
-    "joining": "Joining…"
+    "joining": "Joining…",
+    "verifyTitle": "Verify your email",
+    "verifyLead": "We've sent a verification link to {{email}}. Click it, then press the button below.",
+    "verified": "I've verified",
+    "notYet": "It doesn't look verified yet. If you clicked the link, try again in a few seconds.",
+    "resend": "Resend the link",
+    "resent": "Verification link sent again.",
+    "signUpFirst": "Sign up"
   },
   "welcome": {
     "title": "Welcome!",
@@ -563,5 +597,33 @@
         }
       ]
     }
+  },
+  "signUp": {
+    "title": "Sign up",
+    "lead": "Create an account with your school email and a password. Then verify your email and join with your invite code.",
+    "submit": "Create account",
+    "creating": "Creating account…",
+    "haveAccount": "Already have an account? Sign in"
+  },
+  "reset": {
+    "title": "Reset your password",
+    "lead": "Enter your email address and we'll send a link to reset your password. If you never had one, you can set one this way.",
+    "submit": "Send reset link",
+    "sent": "If an account exists for {{email}}, we've sent a reset link. Check your inbox (and spam folder).",
+    "back": "Back to sign in"
+  },
+  "account": {
+    "title": "Account",
+    "verified": "Email verified",
+    "unverified": "Email not verified",
+    "change": "Change your password",
+    "changeBtn": "Change password",
+    "changed": "Your password has been changed.",
+    "setTitle": "Set a password",
+    "setHint": "You currently sign in with an email link. Set a password to also sign in with it.",
+    "setBtn": "Set password",
+    "set": "Your password is set; you can now sign in with it too.",
+    "sendReset": "Send reset link",
+    "signOut": "Sign out"
   }
 }

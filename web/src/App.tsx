@@ -8,6 +8,8 @@ import Placeholder from './pages/Placeholder';
 import Jobs from './pages/Jobs';
 import NotFound from './pages/NotFound';
 import SignIn from './pages/SignIn';
+import SignUp from './pages/SignUp';
+import ResetPassword from './pages/ResetPassword';
 import VerifyLink from './pages/VerifyLink';
 import Join from './pages/Join';
 import Welcome from './pages/Welcome';
@@ -25,6 +27,8 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="/giris" element={<SignIn />} />
         <Route path="/giris/dogrula" element={<VerifyLink />} />
+        <Route path="/kayit" element={<SignUp />} />
+        <Route path="/sifre-sifirla" element={<ResetPassword />} />
         <Route path="/katil" element={<Join />} />
         <Route path="/hosgeldin" element={member(<Welcome />)} />
         <Route path="/profil" element={member(<Profile />)} />

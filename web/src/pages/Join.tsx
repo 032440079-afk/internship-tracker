@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { call, errorKey } from '../api';
+import { sendEmailVerification } from 'firebase/auth';
 import { refreshToken, useAuth } from '../auth';
 import { forget, keys, recall, remember } from '../storage';
 
@@ -19,6 +20,8 @@ export default function Join() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [joined, setJoined] = useState(false);
+  const [verifyNote, setVerifyNote] = useState('');
+  const [, setTick] = useState(0);
 
   useEffect(() => {
     const fromLink = params.get('kod');
@@ -68,7 +71,24 @@ export default function Join() {
         </label>
         {valid === true && <p className="note ok">{t('join.codeValid')}</p>}
         {valid === false && <p className="note error">{t('join.codeInvalid')}</p>}
-        {user ? (
+        {user && !user.emailVerified ? (
+          <div className="card stack">
+            <strong>{t('join.verifyTitle')}</strong>
+            <p className="muted">{t('join.verifyLead', { email: user.email })}</p>
+            {verifyNote && <p className="note" role="status">{verifyNote}</p>}
+            <div className="row between">
+              <button type="button" className="btn" onClick={async () => {
+                // Bağlantıya başka sekmede tıklandıysa: kullanıcıyı ve token'ı yenile (email_verified claim'i gelsin)
+                await user.reload(); await refreshToken(); setTick((n) => n + 1);
+                if (!user.emailVerified) setVerifyNote(t('join.notYet'));
+              }}>{t('join.verified')}</button>
+              <button type="button" className="ghost small" onClick={async () => {
+                try { await sendEmailVerification(user, { url: `${location.origin}/katil` }); setVerifyNote(t('join.resent')); }
+                catch { setVerifyNote(t('auth.errors.tooMany')); }
+              }}>{t('join.resend')}</button>
+            </div>
+          </div>
+        ) : user ? (
           <>
             <fieldset className="consent">
               <legend>{t('join.consentLabel')}</legend>
@@ -82,7 +102,10 @@ export default function Join() {
             <button className="btn" disabled={busy || !consent}>{busy ? t('join.joining') : t('join.submit')}</button>
           </>
         ) : (
-          <Link to="/giris" className="btn" onClick={() => remember(keys.invite, code.trim())}>{t('join.signInFirst')}</Link>
+          <div className="row between">
+            <Link to="/kayit" className="btn" onClick={() => remember(keys.invite, code.trim())}>{t('join.signUpFirst')}</Link>
+            <Link to="/giris" className="ghost" onClick={() => remember(keys.invite, code.trim())}>{t('join.signInFirst')}</Link>
+          </div>
         )}
       </form>
     </section>

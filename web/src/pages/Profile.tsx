@@ -6,6 +6,7 @@ import { firebase } from '../firebase';
 import { call, errorKey } from '../api';
 import { useAuth } from '../auth';
 import StudentCard from '../components/StudentCard';
+import AccountSettings from '../components/AccountSettings';
 
 export default function Profile() {
   const { t } = useTranslation();
@@ -78,6 +79,8 @@ export default function Profile() {
           </div>
         </div>
       </div>
+
+      <AccountSettings />
 
       <div className="card danger">
         <h2>{t('profile.danger')}</h2>
