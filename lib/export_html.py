@@ -1,17 +1,18 @@
 """
-Firestore'daki ilanlari okuyup tek dosyalik bir web paneli (docs/index.html) uretir; Firebase Hosting'de yayinlanir.
+Firestore'daki ilanlari okuyup tek dosyalik bir web paneli (legacy/site/index.html) uretir; Firebase Hosting'de yayinlanir.
 
 Sayfa herkese acik oldugu icin icine sadece herkese acik ilan bilgileri gomulur (baslik, sirket, konum, link, tarih).
 Basvuru durumlari ve uygunluk skorlari sayfaya gomulmez: Google ile giris yapan izinli kullanicinin tarayicisi
 bunlari dogrudan Firestore'dan okur (firestore.rules buna sadece ALLOWED_EMAILS'taki hesaplar icin izin verir).
 Her kullanicinin durumlari ayridir: trackers/{email}/applications/{ilan_id}.
 """
+import hashlib
 import json
 import os
 from datetime import datetime, timedelta, timezone
 from lib import store
 from lib.filters import is_europe_location, is_non_internship_role, has_excluded_keyword, fix_mojibake
-OUTPUT_PATH = "docs/index.html"
+OUTPUT_PATH = "legacy/site/index.html"
 # Kaynakta bu kadar gundur gorulmeyen ilan "kapanmis olabilir" sayilir: Yeni sekmesinde gosterilmez (basvurulanlar kalir).
 # Sadece tum ilan listesini gezen kaynaklarda uygulanir; Arbeitsagentur / Arbeitnow gibi en yeni N sayfayi okuyan
 # kaynaklarda eski ama acik ilanlar listeye girmeyebilir.
@@ -55,10 +56,28 @@ def _fetch_all_offers() -> list[dict]:
     return offers
 
 
+def asset_version(name: str) -> str:
+    """legacy/site/ altindaki dosyanin icerik ozeti (ilk 10 hane).
+
+    Firebase Hosting dosyalari 1 saat onbellekte tutuyor (max-age=3600). Eskiden ayni adla yayinlanan bir
+    JS degisince tarayici bir saat boyunca yeni index.html ile eski JS'yi birlikte calistirabilirdi; artik
+    adres "?v=<ozet>" ile degistigi icin icerik degisince tarayici yeni dosyayi ister.
+    """
+    path = os.path.join(os.path.dirname(OUTPUT_PATH), name)
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()[:10]
+    except OSError:
+        return "0"
+
+
 def render(offers: list[dict], generated_at: str) -> str:
     # "</" kacisi: ilan basliginda "</script>" olsa bile sayfa bozulmasin / kod calismasin
     data_json = json.dumps(offers, ensure_ascii=False).replace("</", "<\\/")
     return (HTML_TEMPLATE.replace("__DATA_JSON__", data_json)
+            .replace("__V_AUTH__", asset_version("auth-ui.js"))
+            .replace("__V_CV__", asset_version("cv-check.js"))
+            .replace("__V_CONFIG__", asset_version("config.js"))
             .replace("__GENERATED_AT__", generated_at)
             .replace("__TOTAL__", str(sum(1 for o in offers if not o.get("stale")))))
 
@@ -90,6 +109,12 @@ h1{font-size:20px;margin:0}
 .btn:hover{border-color:#3a4152}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#0b1020;font-weight:600}
 .btn.small{padding:5px 9px;font-size:12px}
+#cvcheck{margin-left:auto}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:0 0 10px}
+.links a{color:var(--muted);text-decoration:none}.links a:hover{color:var(--text)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:16px 0 26px;color:var(--muted);font-size:13px}
+footer a{color:var(--muted);margin-right:12px;text-decoration:none;display:inline-block;margin-bottom:6px}
+.banner a{color:var(--accent)}
 .user{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
 .banner{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--muted)}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -129,9 +154,11 @@ border-radius:10px;padding:10px 14px;font-size:14px;display:none;gap:12px;align-
 <body><div class="wrap">
 <header>
   <h1>🎯 Staj Panosu</h1>
+  <button class="btn" id="cvcheck" hidden>📄 CV kontrolü</button>
   <div class="user" id="user"><button class="btn primary" id="login" hidden>Google ile giriş</button></div>
 </header>
-<div class="meta">Son güncelleme: __GENERATED_AT__ · __TOTAL__ ilan</div>
+<nav class="links"><a href="/cv">Ücretsiz CV kontrolü</a><a href="/fiyatlar">Fiyatlar</a><a href="/hesap">Hesabım</a></nav>
+<div class="meta">Son güncelleme: __GENERATED_AT__ · __TOTAL__ ilan · İlanlar şirketlerin ve iş sitelerinin herkese açık sayfalarından derlenir; başvuru ilgili sitede yapılır.</div>
 <div class="banner" id="banner" hidden></div>
 <div class="stats" id="stats" hidden></div>
 <div class="tabs" id="tabs" hidden></div>
@@ -147,12 +174,14 @@ border-radius:10px;padding:10px 14px;font-size:14px;display:none;gap:12px;align-
 <div class="count" id="count"></div>
 <div id="list"></div>
 <button class="btn more" id="more" hidden>Daha fazla göster</button>
+<footer><a href="/kosullar">Kullanım koşulları</a><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK aydınlatma</a><a href="/mesafeli-satis">Mesafeli satış</a><a href="/iade">İade ve cayma</a><a href="/iletisim">İletişim</a></footer>
 </div>
 <div class="toast" id="toast"><span id="toastText"></span><button id="undo">Geri al</button></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/auth-ui.js?v=__V_AUTH__"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
 <script>
 const DATA = __DATA_JSON__;
 const BY_ID = Object.fromEntries(DATA.map(o => [o.id, o]));
@@ -324,20 +353,35 @@ async function onUser(u){
   const key = 'lastVisit:' + (u ? u.email : 'anon');
   lastVisit = store.get(key) || ''; store.set(key, new Date().toISOString());
   if (!u) {
-    $('user').innerHTML = '<button class="btn primary" id="login">Google ile giriş</button>';
-    $('login').onclick = login;
-    banner('Başvurularını işaretlemek ve takip etmek için <b>Google ile giriş</b> yap. Giriş yapmadan sadece ilan listesi görünür.');
+    $('user').innerHTML = '<button class="btn primary" id="login">Giriş yap / Kaydol</button>';
+    $('login').onclick = () => openAuth('signin');
+    banner('İlanlar herkese açık. Başvurularını işaretleyip takip etmek için <b>giriş yap</b> (<a href="/fiyatlar">Pro</a>). CV\'ni <a href="/cv">ücretsiz kontrol et</a>.');
     $('sortFit').hidden = true; render(); return;
   }
   $('user').innerHTML = esc(u.email) + ' <button class="btn small" id="logout">Çıkış</button>';
   $('logout').onclick = () => firebase.auth().signOut();
+  // E-posta/şifre ile kaydolan kullanıcı doğrulanana kadar Firestore'a erişemez (kurallar email_verified ister).
+  if (window.AuthUI && AuthUI.needsVerification(u)) { AuthUI.showVerifyBanner(u); $('sortFit').hidden = true; render(); return; }
+  if (window.AuthUI) AuthUI.close();
   const email = u.email.toLowerCase();
+  // Erişim iki yoldan: izinli liste (allowed/{email}, uygunluk puanı ve belgeler dahil) ya da geçerli Pro aboneliği
+  // (entitlements/{uid}, yalnızca başvuru takibi). Eskiden yalnızca izinli liste vardı.
+  let access = false;
   try {
     const me = await db.collection('allowed').doc(email).get();
     const d = me.exists ? me.data() : {};
     profile = typeof d.profile === 'number' ? d.profile : d.owner ? 0 : -1;
-  } catch (e) {
-    banner('Bu Google hesabının panoya erişim izni yok (' + esc(u.email) + '). İzinli hesapla giriş yap.');
+    access = true;
+  } catch (e) {}
+  if (!access) {
+    try {
+      const ent = await db.collection('entitlements').doc(u.uid).get();
+      const until = ent.exists && ent.data().validUntil;
+      access = !!(until && until.toDate && until.toDate() > new Date());
+    } catch (e) {}
+  }
+  if (!access) {
+    banner('Başvuru takibi <a href="/fiyatlar">Pro</a> üyelikte. Pro\'ya geçtiysen birkaç saniye sonra sayfayı yenile. CV kontrolü ücretsiz: <a href="/cv">CV kontrolü</a>.');
     user = null; render(); return;
   }
   banner('');
@@ -355,19 +399,25 @@ async function onUser(u){
   render();
 }
 
+function openAuth(mode){ if (window.AuthUI) AuthUI.open(mode); else login(); }
+
 function login(){
   const provider = new firebase.auth.GoogleAuthProvider();
   firebase.auth().signInWithPopup(provider).catch(e => {
     if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') firebase.auth().signInWithRedirect(provider);
-    else toast('Giriş yapılamadı: ' + (e.code || e.message));
+    else { const m = window.AuthUI ? AuthUI.messageFor(e.code) : 'Giriş yapılamadı: ' + (e.code || e.message); if (m) toast(m); }
   });
 }
 
 render();
 fetch('/__/firebase/init.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(cfg => {
   firebase.initializeApp(cfg); db = firebase.firestore();
-  firebase.auth().onAuthStateChanged(onUser);
+  const auth = firebase.auth(); auth.languageCode = 'tr';  // doğrulama ve sıfırlama e-postaları Türkçe gelsin
+  if (window.AuthUI) AuthUI.init({auth, google: login, banner, refresh: () => onUser(auth.currentUser)});
+  auth.onAuthStateChanged(onUser);
 }).catch(() => { banner('Giriş henüz ayarlanmadı; şimdilik sadece ilan listesi görünüyor.'); });
 </script>
+<script src="/config.js?v=__V_CONFIG__"></script>
+<script src="/cv-check.js?v=__V_CV__" defer></script>
 </body></html>
 """

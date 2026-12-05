@@ -16,7 +16,7 @@ from datetime import datetime
 import importlib
 import traceback
 
-from lib import store, notify, export_html, ai_filter, application, config, eligibility, tracking, documents
+from lib import store, notify, export_html, job_index, ai_filter, application, config, eligibility, tracking, documents
 from lib.filters import is_relevant, is_europe_location, fix_mojibake
 from lib.job_details import JobPageReader
 
@@ -25,7 +25,7 @@ SCRAPER_MODULES = [
     # "scrapers.erasmus_careers",  # Cloudflare IP bloğu — GitHub Actions datacenter IP'si engelliyor
     "scrapers.stageplaza",
     "scrapers.company_continental",
-      "scrapers.company_nim_fallback",
+    "scrapers.company_nim_fallback",
     "scrapers.company_successfactors",
     "scrapers.company_workday",
     "scrapers.company_smartrecruiters",
@@ -292,6 +292,11 @@ def run(dry_run: bool = False, only_source: str | None = None):
             export_html.generate()
         except Exception as e:
             print(f"[HATA] export_html basarisiz: {e}")
+        # Yeni uygulamanin ilan listesi (jobIndex): ayni is tek kayit, kimlik her gece ayni
+        try:
+            job_index.generate()
+        except Exception as e:
+            print(f"[HATA] job_index basarisiz: {type(e).__name__}: {e}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

@@ -99,6 +99,28 @@ Bir kerelik kurulum:
 6. Telegram'da her kişi kendi sohbetinden bota bir kez `/bagla adres@gmail.com` yazar; ilan bildirimlerindeki butonlar
    o kişinin listesine yazar. `/ozet` istatistikleri gösterir.
 
+### E-posta/şifre ile giriş, kayıt ve şifre sıfırlama
+
+Giriş penceresinde Google'ın yanında e-posta/şifre ile giriş, kayıt ve "Şifremi unuttum" da var.
+1. Firebase Console → **Authentication** → Sign-in method → **Email/Password** → Enable → Save
+   (yalnızca ilk anahtar; "Email link (passwordless)" kapalı kalsın).
+2. Authentication → Settings → **Authorized domains**: `internshipeu-d40b7.web.app` ve `internshipeu-d40b7.firebaseapp.com` olmalı.
+3. Authentication → Settings → **User actions** → **Email enumeration protection** açık olsun (2023 sonrası projelerde
+   varsayılan açık). Açıkken "bu e-posta kayıtlı mı" bilgisi sızmaz; panodaki mesajlar buna göre yazıldı.
+4. Authentication → **Templates**: doğrulama ve şifre sıfırlama e-postalarında dil Türkçe, gönderen adı "Staj Panosu".
+5. **Kayıt olmak erişim vermez.** Panoyu görmek için e-postanın `ALLOWED_EMAILS` secret'ında olması gerekir. Firestore'daki
+   `allowed` koleksiyonuna elle ekleme yapma: her saat (Telegram işi) ve her gece secret'tan yeniden yazılır, listede
+   olmayanlar silinir. Yeni kişiyi listenin **sonuna** ekle (sıra CV profilini belirler; 3. ve sonraki kişilere CV üretilmez,
+   pano ve CV kontrolü çalışır).
+6. Ücretsiz (Spark) planda Firebase günde en çok 1000 doğrulama ve **150 şifre sıfırlama** e-postası gönderir.
+
+### CV kontrolü
+
+Panodaki "📄 CV kontrolü" CV'yi tamamen tarayıcıda okur, puanlar, düzeltilmiş tek sütunlu PDF üretir ve onu yeniden test eder;
+dosya sunucuya gönderilmez. Kütüphaneler CDN'den bütünlük özetiyle (SRI) yüklenir; sürüm değişirse `docs/cv-check.js`
+içindeki `SRI` tablosu da güncellenmeli. İsteğe bağlı AI düzeltmesi kapalıdır; açmak için `worker/README.md`.
+Testler: `node --test tests/`.
+
 ## İkinci kişinin CV'si ve ön yazısı
 
 Her yeni ilan için iki kişiye de kendi ana CV'sinden uyarlanmış CV + ön yazı üretilir ve **sadece o kişinin** Telegram
@@ -133,3 +155,25 @@ Bir kerelik kurulum:
 4. Firebase Console → Firestore Database → **Rules** → repodaki `firestore.rules`'u yapıştır → **Publish**
    (belge linkleri için yeni kural var).
 Bucket ilk çalıştırmada otomatik oluşturulur. Secret'lar yoksa bu adım atlanır; CV'ler yine Telegram'a gider.
+
+## Satış: Pro abonelik (Paddle) ve sunucu aracısı
+
+Ayrıntılı plan ve senin yapacakların: `SATIS-PLANI.md`. Teknik kurulum sırası:
+
+1. **Cloudflare Worker** (`worker/cv-ai-worker.js`, adımlar `worker/README.md`). Webhook, AI ve abonelik portalı tek Worker'da.
+2. **Paddle** (önce Sandbox): Catalog → ürün "Staj Panosu Pro", iki fiyat (aylık ₺149, 3 aylık ₺349, TRY, vergi dahil). Paddle'da deneme (trial) **açma**: deneme, her hesaba bir kez verilen ücretsiz AI düzeltmesidir (Worker'da, `freeUses/{uid}`). Developer tools →
+   Notifications → yeni hedef: `https://<worker adresi>/paddle/webhook`, olaylar: `subscription.*`. Çıkan "secret key"
+   Worker'a `PADDLE_WEBHOOK_SECRET` Secret'ı olur. Authentication → client-side token ve API anahtarı oluştur.
+   Checkout ayarlarında varsayılan ödeme bağlantısı olarak `https://<site>/fiyatlar` ve onaylı alan adını gir.
+3. **`docs/config.js`**: `apiUrl`, `paddleClientToken`, `paddleEnv`, `prices` doldur (hepsi herkese açık değerler).
+4. **Firestore kuralları**: `firestore.rules` değişti (Pro aboneliği = `entitlements/{uid}`). Console → Firestore → Rules'a yapıştırıp Publish.
+5. **Hukuki metinler**: `docs/kosullar.html`, `gizlilik.html`, `kvkk.html`, `mesafeli-satis.html`, `iade.html`, `iletisim.html`
+   içindeki `[…]` alanlarını doldur, avukata okut.
+6. **Deneme**: Sandbox'ta Paddle test kartıyla (`4242 4242 4242 4242`) satın al → `/hesap` "Pro" göstermeli, panoda başvuru
+   işaretlenebilmeli; Paddle portalından iptal et → dönem sonu tarihi görünmeli.
+7. **İade:** Paddle panelinden tam iade yaparken aboneliği de hemen iptal et ("cancel immediately"); yalnızca iade, Pro erişimini kapatmaz.
+   İzinli listedeki kullanıcıların `trackers/{e-posta}/documents` kayıtlarını hesap silme sayfası silemez; böyle bir talepte Firebase Console'dan sil.
+8. Canlıya geçiş: Paddle canlı hesabında aynı ürün/fiyatlar, `paddleEnv: 'production'`, Worker'da `PADDLE_ENV=production` ve canlı anahtarlar.
+
+`firebase.json` artık temiz adresler (`/fiyatlar` → `fiyatlar.html`), her istekte önbellek doğrulaması (`no-cache`, ETag ile;
+dosya değişince bekleme olmadan yenisi gelir) ve temel güvenlik başlıkları kullanıyor.
