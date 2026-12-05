@@ -349,7 +349,9 @@
       "months_one": "{{count}} ay",
       "months_other": "{{count}} ay",
       "monthsRange": "{{min}}–{{max}} ay",
-      "openAd": "İlanı aç"
+      "openAd": "İlanı aç",
+      "cities": "Şehirler",
+      "links": "Bağlantılar"
     },
     "allLanguages": "Tüm diller",
     "anyDuration": "Her süre",
@@ -374,7 +376,9 @@
       "partial": "Kısmen var",
       "missing": "CV'nde yok",
       "legend": "✓ CV'nde var · ~ kısmen · ✗ yok (asistan analizinden)"
-    }
+    },
+    "stale": "Kapanmış olabilir",
+    "staleHint": "Kaynakta 10 günden uzun süredir görünmüyor; başvurmadan önce ilanın açık olduğunu kontrol et."
   },
   "legal": {
     "updated": "Son güncelleme: {{date}}",

@@ -66,8 +66,10 @@ test('kurallar: herkes yalnızca kendi verisini okur, ilanları yalnızca üyele
   assert.equal(await read(`invites/${aCode}`, c.token), 403);
   assert.equal(await read(`invites/${aCode}`, a.token), 200);
   assert.equal(await read('jobs/yok', c.token), 404);   // izin var, belge yok
+  assert.equal(await read('jobIndex/meta', c.token), 404);   // ilan dizini de üyeye açık
   const outsider = await user('disari@ogr.uludag.edu.tr');
   assert.equal(await read('jobs/yok', outsider.token), 403);
+  assert.equal(await read('jobIndex/meta', outsider.token), 403);
   assert.equal(await read('feedback/x', a.token), 403);
 });
 
@@ -115,6 +117,7 @@ test('aşırı kullanım: sınırın 3 katında 24 saat askı', async () => {
   assert.ok(abuse.suspendedUntil > Date.now());
   assert.equal((await call('schoolDepartments', s.token)).error, 'suspended');
   assert.equal(await read('jobs/yok', await token(s.email)), 403);   // askıdaki üye ilan okuyamaz
+  assert.equal(await read('jobIndex/c0', await token(s.email)), 403);
 });
 
 test('admin yasaklayınca üyelik ve davet kodları kapanır; geri alınabilir', async () => {

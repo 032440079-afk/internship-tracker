@@ -29,17 +29,26 @@ const QUALS = [
   [['Kalite yönetimi temel bilgisi', 'İtalyanca ya da İngilizce'], []],
 ];
 const COUNTRY_CODE = { Germany: 'DE', Netherlands: 'NL', France: 'FR', 'Türkiye': 'TR', Ireland: 'IE', Italy: 'IT' };
+// Yeni liste ilanları jobIndex'ten okur (gece lib/job_index.py yazar); örnekler de oraya, tek parça hâlinde
+const items = [];
 SAMPLE.forEach(([title, company, city, country, workMode, posted, found, source, language, durationMonths, durationMaxMonths], i) => {
-  seed.set(`jobs/ornek-${i + 1}`, {
-    title, company, city, country, countryCode: COUNTRY_CODE[country], workMode, source, language, durationMonths, durationMaxMonths,
+  items.push({
+    id: `ornek-${i + 1}`, title, company, city, country, countryCode: COUNTRY_CODE[country], workMode, source, language, durationMonths, durationMaxMonths,
     start: i % 2 === 0 ? new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10) : null,
     postedAt: posted === null ? null : day(posted).slice(0, 10), foundAt: day(found),
     deadline: i % 3 === 0 ? new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10) : null,
     url: `https://example.com/ornek-ilan-${i + 1}`,
     // Toplayıcı ilan dilinden bağımsız Türkçe yazar (Almanca, İtalyanca örnekler de Türkçe)
     requirements: QUALS[i % QUALS.length][0], preferred: QUALS[i % QUALS.length][1],
+    // Birleştirilmiş ilan örneği (aynı iş iki şehirde, iki kaynakta) ve kaynakta uzun süredir görünmeyen ilan
+    ...(i === 0 ? { cities: ['Hamburg', 'Bremen'], links: [
+      { url: 'https://example.com/ornek-ilan-1', source: 'Greenhouse', city: 'Hamburg' },
+      { url: 'https://example.com/ornek-ilan-1-bremen', source: 'Arbeitsagentur', city: 'Bremen' }] } : {}),
+    stale: i === 7,
   });
 });
+seed.set('jobIndex/c0', { items, generatedAt: new Date().toISOString() });
+seed.set('jobIndex/meta', { chunks: 1, total: items.length, generatedAt: new Date().toISOString() });
 // Asistan rozetlerini görmek için iki örnek analiz (admin'in kendi kayıtları)
 if (u) {
   const app = (n, verdict, score, ats, status) => seed.set(`users/${u.uid}/applications/ornek-${n}`, {

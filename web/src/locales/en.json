@@ -349,7 +349,9 @@
       "months_one": "{{count}} month",
       "months_other": "{{count}} months",
       "monthsRange": "{{min}}–{{max}} months",
-      "openAd": "Open the ad"
+      "openAd": "Open the ad",
+      "cities": "Cities",
+      "links": "Links"
     },
     "allLanguages": "All languages",
     "anyDuration": "Any length",
@@ -374,7 +376,9 @@
       "partial": "Partly",
       "missing": "Not in your CV",
       "legend": "✓ in your CV · ~ partly · ✗ missing (from the assistant analysis)"
-    }
+    },
+    "stale": "May be closed",
+    "staleHint": "Not seen at the source for over 10 days; check the listing is still open before applying."
   },
   "legal": {
     "updated": "Last updated: {{date}}",

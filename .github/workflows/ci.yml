@@ -42,3 +42,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node --test legacy/tests/*.test.js
+      # Eski hattan yeni ilan dizinine dönüştürme ve tekrar ayıklama (Firestore gerekmez)
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m unittest lib.job_index_test

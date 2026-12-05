@@ -43,6 +43,11 @@ service cloud.firestore {
       allow read: if isMember() && notBlocked();
     }
 
+    // İlan dizini (lib/job_index.py, gece yazılır): liste birkaç belgeyle açılsın diye ilanlar parça parça
+    match /jobIndex/{part} {
+      allow read: if isMember() && notBlocked();
+    }
+
     // Herkese açık ayarlar (ör. beta açık mı).
     match /config/public {
       allow read: if true;

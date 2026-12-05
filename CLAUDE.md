@@ -36,7 +36,7 @@ Intern (istemci yalnızca okur, her şeyi Worker yazar):
   credits{jobs, coverLetters, ats}, referral{inviterUid, code, successful}, myInviteCode, abuse{strikes, suspendedUntil, banned}, consents[]
 - `invites/{code}`: ownerUid|null(admin), usesLeft, used, allowNonSchool, disabled, expiresAt · `referrals/{davetEdilenUid}`
 - `schools/{id}.overrides`, `codeCorrections/{okul_kod}`, `rateLimits/{özne_anahtar}`, `events`, `feedback`, `config/access`
-- Claim'ler: `member` (join'de), `admin` (set-admin betiği). `users/{uid}/private/{cv|transcript|studentCert}` (asistana yüklenen PDF, base64, ≤700 KB; özeti `assistant.docs`), `aiUsage` (her AI çağrısı), `users/{uid}/usageWeeks/{ISO hafta}`, `deletedAccounts/{e-posta özeti}`. Sonraki: `jobs`, `companies`, `sources`.
+- Claim'ler: `member` (join'de), `admin` (set-admin betiği). `users/{uid}/private/{cv|transcript|studentCert}` (asistana yüklenen PDF, base64, ≤700 KB; özeti `assistant.docs`), `aiUsage` (her AI çağrısı), `users/{uid}/usageWeeks/{ISO hafta}`, `deletedAccounts/{e-posta özeti}`. `jobIndex/meta` + `jobIndex/c<n>` (ilan listesi; gece `lib/job_index.py` eski `offers`'tan yazar, aynı iş tek kayıt). Sonraki: `companies`, `sources`.
 
 ## Komutlar
 ```bash
@@ -46,6 +46,7 @@ npm --prefix web run dev             # http://localhost:5173, emulator'a ve yere
 npm --prefix web test && npm --prefix web run build
 npm --prefix worker run build && npm --prefix worker test
 firebase emulators:exec --project demo-intern --only auth,firestore "node --test --test-timeout=60000 worker/test/*.emulator.mjs"
+python3 -m unittest lib.job_index_test     # ilan dizini ve tekrar ayıklama
 node --test legacy/tests/*.test.js    # eski site testleri (Node 22 klasör adı almaz)
 ```
 CI (`.github/workflows/ci.yml`) yalnızca test ve derleme yapar. **Deploy (`firebase deploy`, `wrangler deploy`), push ve canlı

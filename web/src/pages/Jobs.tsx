@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { firebase } from '../firebase';
 import { useAuth } from '../auth';
 
@@ -54,6 +54,27 @@ export interface JobSummary {
   preferred?: string[] | null;
   source?: string | null;
   url?: string | null;
+  // Aynı iş birden çok şehirde ya da kaynakta yayımlandıysa tek kayıt olur; diğerleri burada (toplayıcı birleştirir)
+  cities?: string[];
+  links?: { url: string; source?: string; city?: string | null }[];
+  postedApprox?: boolean;
+  stale?: boolean; // kaynakta uzun süredir görünmüyor: kapanmış olabilir
+}
+
+/*
+ * İlan dizinini birleştirir. Toplayıcı aynı işi zaten tek kayda indirir (lib/job_index.py); burada ikinci güvence:
+ * aynı kimlik ya da aynı bağlantı (izleme parametreleri atılmış) ikinci kez listelenmez. En yeni bulunan başta.
+ */
+export function mergeJobs(chunks: JobSummary[][]): JobSummary[] {
+  const ids = new Set<string>(), urls = new Set<string>(), out: JobSummary[] = [];
+  for (const j of chunks.flat()) {
+    const keys = [j.url, ...(j.links ?? []).map((l) => l.url)].filter((u): u is string => !!u).map(normUrl);
+    if (ids.has(j.id) || keys.some((k) => urls.has(k))) continue;
+    ids.add(j.id);
+    keys.forEach((k) => urls.add(k));
+    out.push(j);
+  }
+  return out.sort((a, b) => (b.foundAt ?? '').localeCompare(a.foundAt ?? ''));
 }
 
 // Süre filtresi kovaları (ay). İlan aralık veriyorsa (3–6 ay) aralığı kovayla kesişen her kovada görünür.
@@ -69,7 +90,6 @@ export function durationMatches(j: { durationMonths?: number | null; durationMax
 }
 
 const PAGE = 60;
-const MAX = 1000;
 
 function daysAgo(iso: string): number {
   const d = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
@@ -97,8 +117,14 @@ export default function Jobs() {
   useEffect(() => {
     let alive = true;
     firebase()
-      .then(({ db }) => getDocs(query(collection(db, 'jobs'), orderBy('foundAt', 'desc'), limit(MAX))))
-      .then((snap) => { if (alive) setJobs(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<JobSummary, 'id'>) }))); })
+      // Eskiden her ilan ayrı belgeydi (liste başına binlerce okuma); artık gece yazılan dizin: meta + birkaç parça
+      .then(async ({ db }) => {
+        const meta = await getDoc(doc(db, 'jobIndex', 'meta'));
+        const n = meta.exists() ? Number(meta.get('chunks') ?? 0) : 0;
+        const parts = await Promise.all(Array.from({ length: n }, (_, i) => getDoc(doc(db, 'jobIndex', `c${i}`))));
+        return mergeJobs(parts.map((p) => (p.exists() ? (p.get('items') as JobSummary[]) : [])));
+      })
+      .then((list) => { if (alive) setJobs(list); })
       .catch(() => { if (alive) setError(true); });
     return () => { alive = false; };
   }, []);
@@ -247,8 +273,10 @@ export default function Jobs() {
 
       {filtered.slice(0, shown).map((j) => {
         const cname = countryKey(j) ? countryName(countryKey(j)) : '';
-        const place = [j.city, cname].filter(Boolean).join(', ') || t('jobs.noLocation');
-        const a = j.url ? analyses.get(normUrl(j.url)) : undefined;
+        const more = (j.cities?.length ?? 0) > 1 ? ` +${j.cities!.length - 1}` : '';
+        const place = [j.city ? j.city + more : null, cname].filter(Boolean).join(', ') || t('jobs.noLocation');
+        const a = [j.url, ...(j.links ?? []).map((l) => l.url)].filter((u): u is string => !!u)
+          .map((u) => analyses.get(normUrl(u))).find(Boolean);
         const isOpen = open === j.id;
         const toggle = () => setOpen(isOpen ? null : j.id);
         return (
@@ -275,8 +303,9 @@ export default function Jobs() {
                 : t('jobs.postedUnknown', { when: `${rel(j.foundAt)} (${fmt(j.foundAt)})` })}
               {j.deadline ? ` · ⏳ ${t('jobs.deadline', { date: fmt(j.deadline) })}` : ''}
             </div>
-            {(j.workMode || j.source) && (
+            {(j.workMode || j.source || j.stale) && (
               <div className="chips">
+                {j.stale && <span className="chip warn" title={t('jobs.staleHint')}>{t('jobs.stale')}</span>}
                 {j.workMode && <span className="chip">{t(`jobs.mode.${j.workMode}`)}</span>}
                 {j.source && <span className="chip">{j.source}</span>}
               </div>
@@ -290,7 +319,12 @@ export default function Jobs() {
                 {j.workMode && <><dt>{t('jobs.detail.mode')}</dt><dd>{t(`jobs.mode.${j.workMode}`)}</dd></>}
                 {j.start && <><dt>{t('jobs.detail.start')}</dt><dd>{/^\d{4}-\d{2}-\d{2}$/.test(j.start) ? fmt(j.start) : j.start}</dd></>}
                 {j.deadline && <><dt>{t('jobs.detail.deadline')}</dt><dd>{fmt(j.deadline)}</dd></>}
-                {j.url && <><dt /><dd><a href={j.url} target="_blank" rel="noopener noreferrer">{t('jobs.detail.openAd')} ↗</a></dd></>}
+                {(j.cities?.length ?? 0) > 1 && <><dt>{t('jobs.detail.cities')}</dt><dd>{j.cities!.join(', ')}</dd></>}
+                {(j.links?.length ?? 0) > 1
+                  ? <><dt>{t('jobs.detail.links')}</dt><dd>{j.links!.map((l, i) => (
+                    <div key={i}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.source || t('jobs.detail.openAd')}{l.city ? ` · ${l.city}` : ''} ↗</a></div>
+                  ))}</dd></>
+                  : j.url && <><dt /><dd><a href={j.url} target="_blank" rel="noopener noreferrer">{t('jobs.detail.openAd')} ↗</a></dd></>}
               </dl>
             )}
             {isOpen && <Qualifications job={j} analysis={a} />}
