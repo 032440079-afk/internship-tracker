@@ -55,7 +55,7 @@ interface Profile {
   cvText: string; facts: string; signature: string; name: string; department: string; cvDriveConfigured: boolean; criteria: Criteria;
   docs: Docs;
 }
-const DOC_MAX = 700 * 1024;
+const DOC_MAX = 4 * 1024 * 1024; // sunucudaki CV_MAX_BYTES ile aynı
 const fileToBase64 = (f: File) => new Promise<string>((res, rej) => {
   const r = new FileReader();
   r.onload = () => res(String(r.result).split(',')[1] ?? '');

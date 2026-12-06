@@ -80,11 +80,32 @@ async function profileOf(ctx: Ctx, uid: string) {
 
 /*
  * Yüklenen PDF'ler (CV, transkript, öğrenci belgesi). Firebase Storage yok (Spark): PDF kullanıcının kendi alt
- * belgesinde base64 tutulur; Firestore belge sınırı 1 MiB olduğundan ham PDF en fazla ~700 KB. Kurallar gereği
- * yalnızca sahibi okur, istemci yazamaz; hesap silinince recursiveDelete ile gider.
+ * belgelerinde base64 tutulur. Kurallar gereği yalnızca sahibi okur, istemci yazamaz; hesap silinince
+ * recursiveDelete ile gider. Eskiden tek belgeye sığsın diye sınır ~700 KB'ydi ve taranmış (e-Devlet) belgeler
+ * yüklenemiyordu; artık base64 metin 900 KB'lık parçalara bölünür ({kind}, {kind}_p1, …), sınır 4 MB.
  */
 const DOC_PATH = (uid: string, kind: DocKind) => `users/${uid}/private/${kind}`;
-export const CV_MAX_BYTES = 700 * 1024;
+const PART_PATH = (uid: string, kind: DocKind, i: number) => (i === 0 ? DOC_PATH(uid, kind) : `${DOC_PATH(uid, kind)}_p${i}`);
+export const CV_MAX_BYTES = 4 * 1024 * 1024;
+const PART_CHARS = 900_000;
+const MAX_PARTS = Math.ceil((CV_MAX_BYTES * 4) / 3 / PART_CHARS);
+
+/** base64 metni Firestore belge sınırına sığan parçalara böler */
+export function splitParts(b64: string, size = PART_CHARS): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < b64.length; i += size) out.push(b64.slice(i, i + size));
+  return out.length ? out : [''];
+}
+
+/** Saklanan PDF'i parçalarından birleştirir; yoksa null */
+async function readPdf(ctx: Ctx, uid: string, kind: DocKind): Promise<{ filename: string; pdf: string } | null> {
+  const head = await ctx.db.get(DOC_PATH(uid, kind));
+  if (!head.exists) return null;
+  const parts = [String(head.get('pdf') ?? '')];
+  const n = Number(head.get('parts') ?? 1);
+  for (let i = 1; i < n; i++) parts.push(String((await ctx.db.get(PART_PATH(uid, kind, i))).get('pdf') ?? ''));
+  return { filename: String(head.get('filename') || ''), pdf: parts.join('') };
+}
 
 /** base64 PDF'i doğrular: geçerli base64, boyut sınırı, "%PDF" imzası. Ham bayt boyutunu döndürür. */
 export function checkPdf(b64: string): number {
@@ -125,10 +146,15 @@ export async function assistantDocUpload(ctx: Ctx, data: Record<string, unknown>
   const meta = { filename, size, uploadedAt: new Date().toISOString(), summary, attach: prev?.attach ?? kind === 'cv' };
   const patch: Record<string, unknown> = { [`assistant.docs.${kind}`]: meta };
   if (kind === 'cv' && typeof text === 'string') patch['assistant.cvText'] = text.slice(0, 20_000);
-  await ctx.db.batch()
-    .set(DOC_PATH(uid, kind), { owner: uid, filename, size, pdf: b64, uploadedAt: serverTime() })
-    .update(`users/${uid}`, patch)
-    .commit();
+  const parts = splitParts(b64);
+  const batch = ctx.db.batch()
+    .set(DOC_PATH(uid, kind), { owner: uid, filename, size, parts: parts.length, pdf: parts[0], uploadedAt: serverTime() });
+  for (let i = 1; i < MAX_PARTS; i++) {
+    // Önceki (daha büyük) yüklemeden kalan parçalar silinir
+    if (i < parts.length) batch.set(PART_PATH(uid, kind, i), { owner: uid, pdf: parts[i] });
+    else batch.delete(PART_PATH(uid, kind, i));
+  }
+  await batch.update(`users/${uid}`, patch).commit();
   return { kind, doc: meta, ...(kind === 'cv' ? { cvText: String(text ?? '').slice(0, 20_000) } : {}) };
 }
 
@@ -137,9 +163,8 @@ async function attachmentsFor(ctx: Ctx, uid: string, docs: Awaited<ReturnType<ty
   const out: Attachment[] = [];
   for (const k of DOC_KINDS) {
     if (k === 'cv' ? !withCv : !docs[k]?.attach) continue;
-    const snap = docs[k] ? await ctx.db.get(DOC_PATH(uid, k)) : null;
-    const pdf = snap?.exists ? (snap.get('pdf') as string | undefined) : undefined;
-    if (pdf) out.push({ filename: String(snap!.get('filename') || READERS[k].fallbackName), mimeType: 'application/pdf', data: Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0)) });
+    const stored = docs[k] ? await readPdf(ctx, uid, k) : null;
+    if (stored?.pdf) out.push({ filename: stored.filename || READERS[k].fallbackName, mimeType: 'application/pdf', data: Uint8Array.from(atob(stored.pdf), (c) => c.charCodeAt(0)) });
     else if (k === 'cv' && ctx.env.CV_DRIVE_FILE_ID) out.push(await driveFile(ctx.env, ctx.env.CV_DRIVE_FILE_ID));
   }
   return out;

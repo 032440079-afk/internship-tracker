@@ -201,7 +201,7 @@
     "ai_truncated": "The reply was cut off; try again.",
     "ai_refused": "The AI didn't answer this request.",
     "cv_not_pdf": "The file is not a valid PDF.",
-    "cv_too_large": "The PDF is larger than 700 KB.",
+    "cv_too_large": "The PDF is larger than 4 MB.",
     "bad_doc_kind": "Unknown document type."
   },
   "feedbackSent": "Thanks, got it!",
@@ -295,12 +295,12 @@
     },
     "cv": {
       "title": "Documents (PDF)",
-      "hint": "Upload the PDFs; Claude reads them, fills the sections below and uses them in analyses and letters. Max 700 KB each. Change anything you like, then press Save.",
+      "hint": "Upload the PDFs; Claude reads them, fills the sections below and uses them in analyses and letters. Max 4 MB each. Change anything you like, then press Save.",
       "upload": "Upload PDF",
       "replace": "Upload a new one",
       "reading": "Reading CV…",
       "notPdf": "Only PDF files are accepted.",
-      "tooLarge": "The PDF is larger than 700 KB; compress it and try again.",
+      "tooLarge": "The PDF is larger than 4 MB; compress it and try again.",
       "education": "Education",
       "experience": "Experience",
       "skills": "Skills",

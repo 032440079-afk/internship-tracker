@@ -36,7 +36,7 @@ Intern (istemci yalnızca okur, her şeyi Worker yazar):
   credits{jobs, coverLetters, ats}, referral{inviterUid, code, successful}, myInviteCode, abuse{strikes, suspendedUntil, banned}, consents[]
 - `invites/{code}`: ownerUid|null(admin), usesLeft, used, allowNonSchool, disabled, expiresAt · `referrals/{davetEdilenUid}`
 - `schools/{id}.overrides`, `codeCorrections/{okul_kod}`, `rateLimits/{özne_anahtar}`, `events`, `feedback`, `config/access`
-- Claim'ler: `member` (join'de), `admin` (set-admin betiği). `users/{uid}/private/{cv|transcript|studentCert}` (asistana yüklenen PDF, base64, ≤700 KB; özeti `assistant.docs`), `aiUsage` (her AI çağrısı), `users/{uid}/usageWeeks/{ISO hafta}`, `deletedAccounts/{e-posta özeti}`. `jobIndex/meta` + `jobIndex/c<n>` (ilan listesi; gece `lib/job_index.py` eski `offers`'tan yazar, aynı iş tek kayıt). Sonraki: `companies`, `sources`.
+- Claim'ler: `member` (join'de), `admin` (set-admin betiği). `users/{uid}/private/{cv|transcript|studentCert}` (asistana yüklenen PDF, base64, ≤4 MB; 900 KB üstü `{tür}_p1…` parçalarına bölünür; özeti `assistant.docs`), `aiUsage` (her AI çağrısı), `users/{uid}/usageWeeks/{ISO hafta}`, `deletedAccounts/{e-posta özeti}`. `jobIndex/meta` + `jobIndex/c<n>` (ilan listesi; gece `lib/job_index.py` eski `offers`'tan yazar, aynı iş tek kayıt). Sonraki: `companies`, `sources`.
 
 ## Komutlar
 ```bash

@@ -201,7 +201,7 @@
     "ai_truncated": "Yanıt yarım kaldı; yeniden dene.",
     "ai_refused": "Yapay zekâ bu isteği yanıtlamadı.",
     "cv_not_pdf": "Dosya geçerli bir PDF değil.",
-    "cv_too_large": "PDF 700 KB'den büyük.",
+    "cv_too_large": "PDF 4 MB'den büyük.",
     "bad_doc_kind": "Bilinmeyen belge türü."
   },
   "feedbackSent": "Teşekkürler, aldık!",
@@ -295,12 +295,12 @@
     },
     "cv": {
       "title": "Belgeler (PDF)",
-      "hint": "PDF'leri yükle; Claude okur, aşağıdaki bölümleri doldurur, analiz ve ön yazıda kullanır. Her biri en fazla 700 KB. Değiştirmek istediğini düzeltip Kaydet'e bas.",
+      "hint": "PDF'leri yükle; Claude okur, aşağıdaki bölümleri doldurur, analiz ve ön yazıda kullanır. Her biri en fazla 4 MB. Değiştirmek istediğini düzeltip Kaydet'e bas.",
       "upload": "PDF yükle",
       "replace": "Yenisini yükle",
       "reading": "CV okunuyor…",
       "notPdf": "Yalnızca PDF yükleyebilirsin.",
-      "tooLarge": "PDF 700 KB'den büyük; sıkıştırıp tekrar dene.",
+      "tooLarge": "PDF 4 MB'den büyük; sıkıştırıp tekrar dene.",
       "education": "Eğitim",
       "experience": "Deneyim",
       "skills": "Beceriler",
