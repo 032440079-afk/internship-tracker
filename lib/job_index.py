@@ -157,7 +157,10 @@ def generate():
     try:
         print(f"[job_enrich] {job_enrich.attach(jobs)} ilanda ayrinti var")
     except Exception as e:
-        print(f"[job_enrich] ekleme HATA {type(e).__name__}: {e}")
+        # Eskiden ayrintilar okunamazsa (or. Firestore gunluk okuma kotasi doldu) dizin ayrintisiz yazilirdi ve sitedeki
+        # nitelikler bir gece kaybolurdu. Artik eski dizin oldugu gibi kalir.
+        print(f"[job_enrich] ekleme HATA {type(e).__name__}: {e}; dizin bu gece yazilmadi")
+        return
     write(jobs)
     groups_saved = sum(len(j.get("links", [])) - 1 for j in jobs if j.get("links"))
     print(f"[job_index] {len(jobs)} ilan dizine yazildi ({groups_saved} tekrar baglanti tek ilanda toplandi)")

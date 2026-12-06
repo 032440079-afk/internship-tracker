@@ -145,12 +145,14 @@ def workday_api(url: str) -> str | None:
 
 
 def _workday_text(api: str) -> tuple[int, str]:
-    req = urllib.request.Request(api, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            info = json.loads(r.read().decode("utf-8", "replace")).get("jobPostingInfo") or {}
-    except urllib.error.HTTPError as e:
-        return e.code, ""
+    # Toplayicinin (scrapers/company_workday.py) Actions'ta sorunsuz kullandigi istemci ve basliklar. Eskiden urllib
+    # kullaniliyordu; yerelde calisti ama Actions'ta her Workday ilani bos dondu.
+    import requests
+    from lib.config import REQUEST_HEADERS
+    r = requests.get(api, headers={**REQUEST_HEADERS, "Accept": "application/json"}, timeout=25)
+    if r.status_code != 200:
+        return r.status_code, ""
+    info = r.json().get("jobPostingInfo") or {}
     if info.get("canApply") is False and not info.get("jobDescription"):
         return 410, ""
     return 200, "\n".join(x for x in (info.get("title"), info.get("location"), _html_text(info.get("jobDescription"))) if x)
@@ -196,8 +198,9 @@ def enrich(jobs: list[dict], limit: int = DEFAULT_LIMIT) -> dict:
             try:
                 code, text = _workday_text(src) if src != j["url"] else reader.fetch(j["url"])
                 text = text.strip()
-            except Exception:
+            except Exception as e:
                 code, text = None, ""
+                print(f"    [AYRINTI-OKUMA] {type(e).__name__}: {str(e)[:80]}")
             if code in (401, 403):
                 # Site erisimi reddediyor: atlatilmaya calisilmaz, robots yasagi gibi kaydedilir
                 col.document(j["id"]).set({**base, "status": "blocked", "http": code})
