@@ -53,8 +53,13 @@ export interface JobSummary {
   language?: string | null; // ilan metninin dili, ISO 639-1 (de, en, fr…)
   durationMonths?: number | null; // önerilen/istenen staj süresi; aralık verilmişse alt sınır
   durationMaxMonths?: number | null; // aralığın üst sınırı (ör. 3–6 ay); tek değerse yok
-  // İlanın aradığı ve "tercih sebebi" saydığı nitelikler. İlan hangi dilde olursa olsun TÜRKÇE saklanır
-  // (toplayıcı çevirir); kullanıcı Almanca/Fransızca ilanı da anlasın.
+  // İlanın aradığı ve "tercih sebebi" saydığı nitelikler, ilan hangi dilde olursa olsun Türkçe ve İngilizce
+  // (gece hattı çevirir); site dili ne ise o gösterilir. Eskiden tek liste vardı ve Almanca ilanlarda çoğu
+  // çevrilmeden kalıyordu; requirements/preferred yalnızca yeniden işlenmemiş eski kayıtlarda kalır.
+  requirementsTr?: string[] | null;
+  requirementsEn?: string[] | null;
+  preferredTr?: string[] | null;
+  preferredEn?: string[] | null;
   requirements?: string[] | null;
   preferred?: string[] | null;
   source?: string | null;
@@ -413,13 +418,18 @@ export default function Jobs() {
 
 /**
  * Aranan nitelikler ve tercih sebepleri. Asistanda analiz edilmiş ilanda CV'deki karşılığıyla (✓ var, ~ kısmen,
- * ✗ yok) gösterilir; analiz yoksa ilan özetindeki Türkçe listeler. İkisi de yoksa bölüm hiç çıkmaz.
+ * ✗ yok) gösterilir; analiz yoksa ilan özetindeki, site dilindeki listeler. İkisi de yoksa bölüm hiç çıkmaz.
  */
 function Qualifications({ job, analysis }: { job: JobSummary; analysis?: Analysis }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const en = i18n.language.startsWith('en');
+  const pick = (tr?: string[] | null, eng?: string[] | null, old?: string[] | null) =>
+    ((en ? eng : tr)?.length ? (en ? eng : tr) : old) ?? [];
   const fromAnalysis = analysis && analysis.requirements.length > 0;
-  const must = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'must') : (job.requirements ?? []).map((text) => ({ text }));
-  const nice = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'nice') : (job.preferred ?? []).map((text) => ({ text }));
+  const must = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'must')
+    : pick(job.requirementsTr, job.requirementsEn, job.requirements).map((text) => ({ text }));
+  const nice = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'nice')
+    : pick(job.preferredTr, job.preferredEn, job.preferred).map((text) => ({ text }));
   if (!must.length && !nice.length) return null;
   const list = (items: { text: string; status?: ReqStatus }[]) => (
     <ul className="quals">

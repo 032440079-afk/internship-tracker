@@ -10,8 +10,8 @@ const req = (body: unknown, key = KEY) => new Request('https://w/internal/parseL
 });
 const TEXT = 'Praktikum Logistik. Ihr Profil: Studium Wirtschaftsingenieurwesen, sehr gute Deutschkenntnisse. '.repeat(4);
 const reply = {
-  isJobAd: true, closed: false, language: 'de', requirements: ['Studium Wirtschaftsingenieurwesen', 'Sehr gute Deutschkenntnisse'],
-  preferred: ['SAP-Kenntnisse'], deadline: '2027-01-15', start: 'März 2027', durationMonths: 6, durationMaxMonths: null,
+  isJobAd: true, closed: false, language: 'de', requirementsTr: ['Endüstri mühendisliği öğrencisi', 'Çok iyi Almanca'],
+  requirementsEn: ['Industrial engineering student', 'Very good German'], preferredTr: ['SAP bilgisi'], preferredEn: ['SAP skills'], deadline: '2027-01-15', start: 'März 2027', durationMonths: 6, durationMaxMonths: null,
 };
 const anthropic = (async () => new Response(JSON.stringify({
   model: 'claude-haiku-5-5', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(reply) }],
@@ -36,7 +36,7 @@ test('kısa metin AI\'a gitmez', async () => {
 test('ilan metninden nitelik, tarih, süre ve dil çıkar; çağrı sistem işi olarak kaydedilir', async () => {
   const logs: UsageRecord[] = [];
   const out = await parseListing(req({ jobId: 'abc', text: TEXT }), env, { log: async (r) => { logs.push(r); }, fetch: anthropic });
-  expect(out).toMatchObject({ language: 'de', deadline: '2027-01-15', durationMonths: 6, preferred: ['SAP-Kenntnisse'] });
+  expect(out).toMatchObject({ language: 'de', deadline: '2027-01-15', durationMonths: 6, preferredTr: ['SAP bilgisi'], preferredEn: ['SAP skills'] });
   expect(logs).toHaveLength(1);
   expect(logs[0]).toMatchObject({ uid: null, task: 'parseListing', ok: true, meta: { feature: 'jobIndex', jobId: 'abc' } });
 });

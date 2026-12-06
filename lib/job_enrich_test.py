@@ -15,7 +15,7 @@ class PickTest(unittest.TestCase):
             {"id": "d", "url": "u4", "foundAt": "2026-12-03"},
             {"id": "e", "url": None, "foundAt": "2026-12-06"},
         ]
-        details = {"d": {"status": "ok"}}
+        details = {"d": {"status": "ok", "v": job_enrich.VERSION}}
         self.assertEqual([j["id"] for j in job_enrich.pick(jobs, details, 10, NOW)], ["b", "a"])
         self.assertEqual([j["id"] for j in job_enrich.pick(jobs, details, 1, NOW)], ["b"])
 
@@ -30,14 +30,21 @@ class PickTest(unittest.TestCase):
         self.assertEqual([j["id"] for j in job_enrich.pick(jobs, details, 10, NOW)], ["a"])
 
 
+    def test_eski_surum_kayit_yeniden_islenir(self):
+        jobs = [{"id": "a", "url": "u", "foundAt": "2026-12-01"}]
+        self.assertEqual(len(job_enrich.pick(jobs, {"a": {"status": "ok"}}, 10, NOW)), 1)
+
+
 class MergeTest(unittest.TestCase):
     def test_dolu_alan_ezilmez_kapanan_stale_olur(self):
         job = {"id": "a", "deadline": "2027-01-01", "requirements": []}
         d = {"status": "ok", "deadline": "2027-02-01", "requirements": ["Excel"], "preferred": [], "language": "de",
+             "requirementsEn": ["Excel skills"],
              "durationMonths": 6, "closed": True}
         out = job_enrich.merge(job, d)
         self.assertEqual(out["deadline"], "2027-01-01")
         self.assertEqual(out["requirements"], ["Excel"])
+        self.assertEqual(out["requirementsEn"], ["Excel skills"])
         self.assertEqual(out["language"], "de")
         self.assertNotIn("preferred", out)
         self.assertTrue(out["stale"])
