@@ -163,9 +163,33 @@ def save_documents(email: str, doc_id: str, links: dict):
     _db.collection("trackers").document(email).collection("documents").document(doc_id).set(links)
 
 
+# Kurucunun puanlarinin tek belgelik ozeti: matches/_index.items.{ilan_id}. Eskiden site (admin) her ilan sayfasi
+# acilisinda butun matches koleksiyonunu okurdu (~1300 okuma); Spark'in gunluk 50 bin okuma kotasi bir gunde doldu.
+# Artik tek okuma. Belge 1 MB sinirina ~3000 ilanda yaklasir.
+MATCH_INDEX = "_index"
+MATCH_FIELDS = ("score", "met", "total", "missing", "missingEn")
+
+
+def _match_summary(match: dict) -> dict:
+    return {k: match[k] for k in MATCH_FIELDS if k in match}
+
+
 def save_match(doc_id: str, match: dict, profile: int = 0):
     _init()
-    _db.collection("matches").document(doc_id).set(match if profile == 0 else {f"p{profile}": match}, merge=True)
+    col = _db.collection("matches")
+    col.document(doc_id).set(match if profile == 0 else {f"p{profile}": match}, merge=True)
+    if profile == 0:
+        col.document(MATCH_INDEX).set({"items": {doc_id: _match_summary(match)}}, merge=True)
+
+
+def rebuild_match_index() -> int:
+    """matches/_index'i butun kayitlardan bastan yazar (ilk kurulum ya da elle duzeltme sonrasi). Kayit sayisini dondurur."""
+    _init()
+    col = _db.collection("matches")
+    items = {d.id: _match_summary(d.to_dict()) for d in col.stream() if d.id != MATCH_INDEX}
+    items = {k: v for k, v in items.items() if "score" in v}
+    col.document(MATCH_INDEX).set({"items": items})
+    return len(items)
 
 
 def restore_offer(doc_id: str) -> dict | None:
@@ -187,3 +211,8 @@ def offers_cv_pending() -> list[tuple[str, dict]]:
 def clear_cv_pending(doc_id: str):
     _init()
     _db.collection("offers").document(doc_id).update({"cvPending": False})
+
+
+if __name__ == "__main__":
+    # Elle: python -m lib.store  -> matches/_index ozetini bastan yazar
+    print(f"matches/_index: {rebuild_match_index()} kayit")
