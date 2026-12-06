@@ -41,6 +41,8 @@ export interface TaskConfig { model: string; maxTokens: number; temperature: num
 export const TASKS = {
   parseJob: { model: HAIKU, maxTokens: 2000, temperature: 0, thinking: false },
   extractRequirements: { model: HAIKU, maxTokens: 2000, temperature: 0, thinking: false },
+  // Gece hattı: ilan listesindeki her ilanın sayfasından nitelikler, tarih, süre, dil (handlers/listings.ts)
+  parseListing: { model: HAIKU, maxTokens: 2000, temperature: 0, thinking: false },
   parseCv: { model: HAIKU, maxTokens: 4000, temperature: 0, thinking: false },
   matchProfile: { model: HAIKU, maxTokens: 4000, temperature: 0, thinking: true },
   atsAnalysis: { model: HAIKU, maxTokens: 4000, temperature: 0.2, thinking: true },

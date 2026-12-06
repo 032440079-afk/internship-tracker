@@ -448,7 +448,10 @@
       "legend": "✓ in your CV · ~ partly · ✗ missing (from the assistant analysis)"
     },
     "stale": "May be closed",
-    "staleHint": "Not seen at the source for over 10 days; check the listing is still open before applying."
+    "staleHint": "Not seen at the source for over 10 days; check the listing is still open before applying.",
+    "sortFit": "Best fit (CV)",
+    "cvFitHint": "Nightly check against your CV: {{met}}/{{total}} core requirements met",
+    "missingReq": "Missing: {{text}}"
   },
   "legal": {
     "updated": "Last updated: {{date}}",

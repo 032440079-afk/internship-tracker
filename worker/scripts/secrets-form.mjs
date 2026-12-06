@@ -36,6 +36,9 @@ const FIELDS = [
   { name: 'GOOGLE_OAUTH_CLIENT_ID', label: 'Google OAuth istemci kimliği', hint: '….apps.googleusercontent.com' },
   { name: 'GOOGLE_OAUTH_CLIENT_SECRET', label: 'Google OAuth istemci sırrı', hint: 'GOCSPX-…' },
   { name: 'GOOGLE_OAUTH_REFRESH_TOKEN', label: 'Google yenileme token\'ı', hint: 'Elle girme: aşağıdaki "Google izni al" doldurur' },
+  // Üyelerin kendi Gmail bağlantısı: Web uygulaması istemcisi (Masaüstü istemcisinden ayrı)
+  { name: 'GOOGLE_WEB_CLIENT_ID', label: 'Google Web istemci kimliği (üyelerin Gmail\'i)', hint: '….apps.googleusercontent.com' },
+  { name: 'GOOGLE_WEB_CLIENT_SECRET', label: 'Google Web istemci sırrı (üyelerin Gmail\'i)', hint: 'GOCSPX-…' },
 ];
 const ALLOWED = new Set(FIELDS.map((f) => f.name));
 
