@@ -8,6 +8,9 @@ ilan detayindaki "Aranan nitelikler / Tercih sebebi" ve dil / sure filtreleri bo
      (POST /internal/parseListing; AI yalnizca Worker'dan cagrilir ve aiUsage'e duser), sonuc jobDetails/{ilan}'a yazilir.
   2. attach(): job_index.generate() dizini yazmadan once jobDetails'i ozetlere ekler.
 Basarisiz ilanlar (robots yasagi, bos sayfa, ilan degil) de kaydedilir; her gece tekrar denenmez (RETRY_DAYS).
+Kaldirilmis (HTTP 404/410) ya da "ilan suresi doldu / pozisyon dolduruldu" diyen sayfalar "closed" kaydedilir ve dizinde
+stale isaretlenir. Workday sayfalari tarayicida bos geliyordu (metin JS ile yukleniyor); onlar Workday'in herkese acik
+ilan JSON'undan okunur (toplayicinin kullandigi cxs ucu, robots.txt'e uyularak).
 
 Gerekenler: JOB_PARSE_KEY (Worker'daki ile ayni), istege bagli INTERN_API_URL. Anahtar yoksa enrich() hicbir sey yapmaz.
 Elle: python -m lib.job_enrich --limit 20
@@ -15,7 +18,10 @@ Elle: python -m lib.job_enrich --limit 20
 from __future__ import annotations
 
 import argparse
+import html
+import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,7 +37,8 @@ MAX_TRIES = 2
 MAX_API_ERRORS = 5       # ust uste bu kadar Worker hatasi (ornegin yanlis anahtar): bu gecelik dur
 ROBOTS_AGENT = "InternBot"
 # Kayit bicimi: 1 = nitelikler tek liste (Turkce istenirdi ama Almanca ilanlarda cogu cevrilmeden kaliyordu),
-# 2 = nitelikler iki dilde (site dili ne ise o gosterilir). Eski surumdeki "ok" kayitlar yeniden islenir.
+# 2 = nitelikler iki dilde (site dili ne ise o gosterilir), Workday API'si ve kapanan ilan ayrimi.
+# Eski surumdeki kayitlar (basarisizlar dahil) bir kez yeniden islenir.
 VERSION = 2
 # Worker'in dondurdugu ve kaydedilen alanlar
 PARSED = ("requirementsTr", "requirementsEn", "preferredTr", "preferredEn", "deadline", "start", "durationMonths",
@@ -65,11 +72,13 @@ class Robots:
 
 
 def _due(doc: dict | None, now: datetime) -> bool:
-    """Bu ilan simdi islenmeli mi: hic islenmemis ya da basarisiz olmus ve bekleme suresi dolmus."""
+    """Bu ilan simdi islenmeli mi: hic islenmemis, eski surumde islenmis ya da basarisiz olmus ve bekleme suresi dolmus."""
     if not doc:
         return True
-    if doc.get("status") == "ok":
-        return doc.get("v", 1) < VERSION
+    if doc.get("v", 1) < VERSION:
+        return True
+    if doc.get("status") in ("ok", "closed"):
+        return False
     tried = doc.get("checkedAt")
     if doc.get("tries", 1) >= MAX_TRIES or not isinstance(tried, datetime):
         return False
@@ -86,6 +95,9 @@ def pick(jobs: list[dict], details: dict[str, dict], limit: int, now: datetime |
 
 def merge(job: dict, d: dict) -> dict:
     """jobDetails kaydini ozete ekler; ozette zaten dolu olan alan ezilmez. Kapanmis ilan stale isaretlenir."""
+    if d and d.get("status") == "closed":
+        job["stale"] = True
+        return job
     if not d or d.get("status") != "ok":
         return job
     for k in FIELDS:
@@ -109,10 +121,39 @@ def attach(jobs: list[dict]) -> int:
     n = 0
     for j in jobs:
         d = details.get(j["id"])
-        if d and d.get("status") == "ok":
+        if d and d.get("status") in ("ok", "closed"):
             merge(j, d)
-            n += 1
+            n += d["status"] == "ok"
     return n
+
+
+_WORKDAY = re.compile(r"^https://([\w-]+)\.(wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[A-Z]{2}/)?([^/]+)/(job/.+)$")
+
+
+def _html_text(s: str) -> str:
+    s = re.sub(r"<(br|/p|/li|/h\d)[^>]*>", "\n", s or "")
+    return re.sub(r"[ \t]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
+def workday_api(url: str) -> str | None:
+    """Workday ilan sayfasinin JSON karsiligi (toplayicinin kullandigi cxs ucu); Workday degilse None."""
+    m = _WORKDAY.match(url.split("?")[0])
+    if not m:
+        return None
+    tenant, host, site, path = m.groups()
+    return f"https://{tenant}.{host}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/{path}"
+
+
+def _workday_text(api: str) -> tuple[int, str]:
+    req = urllib.request.Request(api, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            info = json.loads(r.read().decode("utf-8", "replace")).get("jobPostingInfo") or {}
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    if info.get("canApply") is False and not info.get("jobDescription"):
+        return 410, ""
+    return 200, "\n".join(x for x in (info.get("title"), info.get("location"), _html_text(info.get("jobDescription"))) if x)
 
 
 def _parse(text: str, job_id: str, key: str) -> dict:
@@ -128,7 +169,7 @@ def _parse(text: str, job_id: str, key: str) -> dict:
 def enrich(jobs: list[dict], limit: int = DEFAULT_LIMIT) -> dict:
     """Ayrintisi eksik ilanlari isler; sayac dondurur. Icerik loglanmaz (Actions loglari herkese acik)."""
     key = os.environ.get("JOB_PARSE_KEY", "")
-    stats = {"ok": 0, "robots": 0, "no_text": 0, "not_ad": 0, "error": 0}
+    stats = {"ok": 0, "closed": 0, "robots": 0, "blocked": 0, "no_text": 0, "not_ad": 0, "error": 0}
     if not key:
         print("[job_enrich] JOB_PARSE_KEY yok; ilan ayrintilari atlandi")
         return stats
@@ -146,14 +187,26 @@ def enrich(jobs: list[dict], limit: int = DEFAULT_LIMIT) -> dict:
         for j in todo:
             prev = details.get(j["id"]) or {}
             base = {"url": j["url"], "checkedAt": datetime.now(timezone.utc), "tries": prev.get("tries", 0) + 1}
-            if not robots.allowed(j["url"]):
+            base["v"] = VERSION
+            src = workday_api(j["url"]) or j["url"]
+            if not robots.allowed(src):
                 col.document(j["id"]).set({**base, "status": "robots"})
                 stats["robots"] += 1
                 continue
             try:
-                text = reader.read(j["url"]).strip()
+                code, text = _workday_text(src) if src != j["url"] else reader.fetch(j["url"])
+                text = text.strip()
             except Exception:
-                text = ""
+                code, text = None, ""
+            if code in (401, 403):
+                # Site erisimi reddediyor: atlatilmaya calisilmaz, robots yasagi gibi kaydedilir
+                col.document(j["id"]).set({**base, "status": "blocked", "http": code})
+                stats["blocked"] += 1
+                continue
+            if code in (404, 410):
+                col.document(j["id"]).set({**base, "status": "closed", "http": code})
+                stats["closed"] += 1
+                continue
             if len(text) < 200:
                 col.document(j["id"]).set({**base, "status": "no_text"})
                 stats["no_text"] += 1
@@ -170,11 +223,16 @@ def enrich(jobs: list[dict], limit: int = DEFAULT_LIMIT) -> dict:
                     print("[job_enrich] ust uste hata; bu gece duruldu")
                     break
                 continue
+            if res.get("closed"):
+                # Suresi dolmus / doldurulmus ilan sayfasi (model bunlari "ilan degil" de sayabilir)
+                col.document(j["id"]).set({**base, "status": "closed"})
+                stats["closed"] += 1
+                continue
             if not res.get("isJobAd"):
                 col.document(j["id"]).set({**base, "status": "not_ad"})
                 stats["not_ad"] += 1
                 continue
-            col.document(j["id"]).set({**base, "status": "ok", "v": VERSION, "closed": bool(res.get("closed")),
+            col.document(j["id"]).set({**base, "status": "ok", "closed": False,
                                        **{k: res.get(k) for k in PARSED}})
             stats["ok"] += 1
     print(f"[job_enrich] {len(todo)} ilan islendi: {stats}")
@@ -184,6 +242,6 @@ def enrich(jobs: list[dict], limit: int = DEFAULT_LIMIT) -> dict:
 if __name__ == "__main__":
     from lib import job_index
     ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=20)
+    ap.add_argument("--limit", type=int, default=DEFAULT_LIMIT)
     args = ap.parse_args()
     enrich(job_index.build(job_index._load_offers()), args.limit)
