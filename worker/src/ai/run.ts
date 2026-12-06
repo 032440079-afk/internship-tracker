@@ -6,7 +6,8 @@
  *    bozuk çıktıda bir kez daha dener (bu sağlayıcıda şema garantisi yok),
  *  - kullanıcı, işlem türü, model, girdi/çıktı token'ları ve tahmini maliyeti aiUsage'e yazar
  *    (başarısız çağrılar da kaydedilir).
- * Gizlilik: buraya yalnızca CV ve ön yazı/motivasyon metni gönderilir; transkript, sertifika, referans asla.
+ * Gizlilik: buraya yalnızca CV, kişinin kendi yüklediği transkript ve öğrenci belgesi, ön yazı/motivasyon metni
+ * gönderilir (2026-12-06'ya dek transkript ve belge yalnızca admin'deydi); referans ve Google (Gmail) verisi asla.
  */
 import { z } from 'zod';
 import type { Env } from '../env.js';
@@ -32,7 +33,7 @@ export interface RunInput<S extends z.ZodType | undefined> {
   /** Kullanıcıya özel bağlam (ör. CV metni); girdiden önce gönderilir */
   context?: string;
   input: string;
-  /** Belgeler (şimdilik yalnızca kullanıcının kendi CV'si, PDF): Anthropic'te document bloğu olarak gider */
+  /** Belgeler (kullanıcının kendi CV'si, transkripti, öğrenci belgesi; PDF): Anthropic'te document bloğu olarak gider */
   documents?: { mediaType: 'application/pdf'; data: string /* base64 */ }[];
   schema?: S;
   /** Kayıtta işlemi tanımlamak için kısa etiketler (ör. jobId); kişisel veri konmaz */

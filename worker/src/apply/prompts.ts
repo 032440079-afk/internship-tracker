@@ -137,20 +137,23 @@ export interface DraftContext {
   criteria: Criteria;
   facts: string;
   signature: string;
+  /** Okulun başvuru son tarihi (YYYY-AA-GG); boşsa e-postada geçmez */
+  deadline?: string;
 }
 
+// Eskiden kurucuya özel yazılmıştı ("He…", sabit 5 Ocak 2027 son tarihi); artık cinsiyetsiz ve kişinin profilinden
 export function draftSystem(c: DraftContext): string {
   return `You write internship application emails for a student. Write in English, natural and specific, no clichés,
 no exaggeration. NEVER invent experience, numbers, skills, courses or certificates: use only what is in the CV and in
-"About me". If something useful is missing, leave it out.
+"About me". If something useful is missing, leave it out. Do not assume the student's gender: write in the first
+person ("I") and never use he/she for the student.
 
 Fixed facts to include:
-- He would join as an Erasmus+ trainee from ${fmt(c.criteria.availableFrom)} to ${fmt(c.criteria.availableTo)}.
+- I would join as an Erasmus+ trainee from ${fmt(c.criteria.availableFrom)} to ${fmt(c.criteria.availableTo)}.
 - Under Erasmus+ the host needs no work-permit application or visa sponsorship; the host only signs a short
-  acceptance letter and the Erasmus+ Learning Agreement, which he prepares.
-- His university's application deadline is 5 January 2027, so a reply before Christmas helps.
-${c.hostType === 'lab'
-    ? '- This is a research lab: no salary is expected (he is funded by his Erasmus+ grant). Ask whether the group could host him and mention one specific link to their work only if it is given in the ad text. coverLetter must be "".'
+  acceptance letter and the Erasmus+ Learning Agreement, which I prepare.
+${c.deadline ? `- My university's application deadline is ${fmt(c.deadline)}, so an early reply helps.\n` : ''}${c.hostType === 'lab'
+    ? '- This is a research lab: no salary is expected (I am funded by my Erasmus+ grant). Ask whether the group could host me and mention one specific link to their work only if it is given in the ad text. coverLetter must be "".'
     : '- This is a company: an internship stipend is welcome but not a condition. Mention the specific role. Write a one-page coverLetter as well (no address block, start with "Dear ...").'}
 
 Email: subject line under 90 characters that names Erasmus+ traineeship and the dates; body under 220 words;

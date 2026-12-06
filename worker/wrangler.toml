@@ -6,6 +6,9 @@ compatibility_date = "2026-11-01"
 [vars]
 FIREBASE_PROJECT_ID = "internshipeu-d40b7"
 ALLOWED_ORIGINS = "https://internshipeu-d40b7.web.app,https://internshipeu-d40b7.firebaseapp.com"
+SITE_URL = "https://internshipeu-d40b7.web.app"
+# Üyelerin Gmail bağlantısı: Cloud Console'daki Web uygulaması istemcisinin yönlendirme URI'si bununla aynı olmalı.
+GOOGLE_REDIRECT_URI = "https://intern-api.internship-app.workers.dev/google/callback"
 
 # Gizli değerler buraya YAZILMAZ; Cloudflare Secrets'a girilir:
 #   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   (servis hesabı JSON'u, tek satır)
@@ -15,6 +18,9 @@ ALLOWED_ORIGINS = "https://internshipeu-d40b7.web.app,https://internshipeu-d40b7
 #   npx wrangler secret put GOOGLE_OAUTH_CLIENT_ID
 #   npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET
 #   npx wrangler secret put GOOGLE_OAUTH_REFRESH_TOKEN
+#   Üyelerin kendi Gmail'i (Web uygulaması istemcisi; ikisi yokken "Google'a bağlan" kapalı görünür):
+#   npx wrangler secret put GOOGLE_WEB_CLIENT_ID
+#   npx wrangler secret put GOOGLE_WEB_CLIENT_SECRET
 #   CV_DRIVE_FILE_ID: Drive'daki CV PDF'inin kimliği (gizli değil, [vars]'a eklenebilir)
 
 [observability]

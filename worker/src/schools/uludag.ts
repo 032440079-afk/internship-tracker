@@ -9,6 +9,7 @@ import type { School } from './types.js';
 export const ULUDAG: School = {
   "id": "uludag",
   "name": "Bursa Uludağ Üniversitesi",
+  "nameEn": "Bursa Uludağ University",
   "domain": "ogr.uludag.edu.tr",
   "source": "Uludağ Üniversitesi ÖİDB 'Öğrenci Kimlik Kartı Listesi - 6' (herkese açık PDF, 2008–2017 girişli 317 kayıt). Yalnızca numara yapısı ve birim/bölüm adları çıkarıldı; kişisel veri saklanmadı. 2017 sonrası açılan bölümlerin kodları bu listede yok: kullanıcı düzeltmeleriyle tamamlanır.",
   "units": {

@@ -19,7 +19,7 @@ Firebase projesi `internshipeu-d40b7` · Repo: github.com/032440079-afk/internsh
 |---|---|
 | `web/src/` | `App.tsx` (yollar), `components/` (Layout, FeedbackButton), `pages/`, `locales/{tr,en}.json`, `firebase.ts`, `i18n.ts` |
 | `worker/src/` | `index.ts` (yönlendirici: `POST /call/<ad>`, CORS), `env.ts`, `google/` (firestore: REST istemcisi + transaction; auth: claim/silme; idtoken: ID token doğrulama; token: servis hesabı), `config.ts` (bölge, beta kuralları, hız sınırları), `handlers/` (join, invites, profile, feedback, events, account, admin), `lib/` (context: istek bağlamı; guard: giriş/üyelik/hız sınırı/askı; student: numara çözümü; http: ApiError), `schools/` (okul kod tabloları) |
-| `worker/src/apply/` + `handlers/assistant.ts` + `web/src/pages/Assistant.tsx` | Başvuru asistanı (yalnızca admin): Erasmus+ uygunluk kuralları `criteria.ts`, talimatlar `prompts.ts`, humanizer (yapay zekâ izi bulma + doğal yeniden yazım) `humanize.ts`, Gmail taslağı/Drive CV `google.ts` (kurulum `worker/scripts/google-oauth.mjs`), sayfa okuma `page.ts` |
+| `worker/src/apply/` + `handlers/assistant.ts` + `web/src/pages/{Documents,Applications}.tsx` + `pages/assistant/common.tsx` | Başvuru asistanı (bütün üyeler; Belgelerim ve Başvurularım): Erasmus+ uygunluk kuralları `criteria.ts`, talimatlar `prompts.ts`, humanizer (yapay zekâ izi bulma + doğal yeniden yazım) `humanize.ts`, Gmail taslağı `google.ts` (kişiye özel Google OAuth, `GET /google/callback`; kurucunun env yedeği `worker/scripts/google-oauth.mjs`), sayfa okuma `page.ts` |
 | `worker/src/ai/` | AI'ın tek kapısı: `models.ts` (sağlayıcı, görev→model, fiyat), `run.ts` (runTask: JSON ayıklama + zod, yeniden deneme, kayıt), `quota.ts` (kredi, haftalık tavan), `usage.ts` (aiUsage) |
 | `worker/test/` | `harness.mjs` + `*.emulator.mjs`: Worker'ı doğrudan çağıran uçtan uca testler (Auth + Firestore emulator) |
 | `worker/scripts/` | `dev-server.mjs` (yerel API :8787), `seed-emulator.mjs`, `set-admin.mjs` · `worker/wrangler.toml` yayın ayarı |
@@ -36,7 +36,7 @@ Intern (istemci yalnızca okur, her şeyi Worker yazar):
   credits{jobs, coverLetters, ats}, referral{inviterUid, code, successful}, myInviteCode, abuse{strikes, suspendedUntil, banned}, consents[]
 - `invites/{code}`: ownerUid|null(admin), usesLeft, used, allowNonSchool, disabled, expiresAt · `referrals/{davetEdilenUid}`
 - `schools/{id}.overrides`, `codeCorrections/{okul_kod}`, `rateLimits/{özne_anahtar}`, `events`, `feedback`, `config/access`
-- Claim'ler: `member` (join'de), `admin` (set-admin betiği). `users/{uid}/private/{cv|transcript|studentCert}` (asistana yüklenen PDF, base64, ≤4 MB; 900 KB üstü `{tür}_p1…` parçalarına bölünür; özeti `assistant.docs`), `aiUsage` (her AI çağrısı), `users/{uid}/usageWeeks/{ISO hafta}`, `deletedAccounts/{e-posta özeti}`. `jobIndex/meta` + `jobIndex/c<n>` (ilan listesi; gece `lib/job_index.py` eski `offers`'tan yazar, aynı iş tek kayıt). Sonraki: `companies`, `sources`.
+- Claim'ler: `member` (join'de), `admin` (set-admin betiği). `users/{uid}/private/{cv|transcript|studentCert}` (asistana yüklenen PDF, base64, ≤4 MB; 900 KB üstü `{tür}_p1…` parçalarına bölünür; özeti `assistant.docs`), `aiUsage` (her AI çağrısı), `googleTokens/{uid}` (Gmail yenileme token'ı, yalnızca sunucu), `googleStates/{state}` (10 dk'lık OAuth state), `users/{uid}/usageWeeks/{ISO hafta}`, `deletedAccounts/{e-posta özeti}`. `jobIndex/meta` + `jobIndex/c<n>` (ilan listesi; gece `lib/job_index.py` eski `offers`'tan yazar, aynı iş tek kayıt). Sonraki: `companies`, `sources`.
 
 ## Komutlar
 ```bash
@@ -57,7 +57,8 @@ veriye yazma yalnızca kullanıcının açık onayıyla.**
 - Gizli anahtar asla koda, git'e, sohbete girmez. Sunucu sırları Cloudflare Secrets'ta (`npx wrangler secret put …`).
 - Yerelde her şey emulator'da (`demo-intern`); gerçek projeye yalnızca deploy ile gidilir.
 - Arayüz metinleri yalnızca `locales/*.json`'da; iki dilde aynı anahtarlar (testi var).
-- AI çağrısı yalnızca Worker'dan; her çağrı `aiUsage`'e loglanır; AI'a yalnızca CV ve ön yazı/motivasyon metni gider. İstisna (kullanıcı kararı 2026-12-05): admin başvuru asistanına kişinin kendi yüklediği transkript ve öğrenci belgesi PDF'i de gider; kimlik no, doğum tarihi, adres çıkarılmaz.
+- AI çağrısı yalnızca Worker'dan; her çağrı `aiUsage`'e loglanır; AI'a yalnızca CV, kişinin kendi yüklediği transkript ve öğrenci belgesi PDF'i ve ön yazı/motivasyon metni gider (kullanıcı kararı 2026-12-06; kimlik no, doğum tarihi, adres özete alınmaz). Bu liste değişirse gizlilik metni ve `CONSENT_VERSION` birlikte değişir.
+- Google'dan (Gmail) yalnızca `gmail.compose` izni; token `googleTokens/{uid}`'de, istemciye kapalı. Google verisi AI'a gitmez (Limited Use).
 - Kredi/kota ve ilan detayı sunucuda; istemciye güvenilmez.
 - Kazımayı yasaklayan kaynaklar kullanılmaz; robots.txt'e uyulur (bkz. PLAN.md Kaynak raporu).
 - Disk dolu olabilir (Mac ~7 GB boş): büyük indirmelerden önce `df -h /`.

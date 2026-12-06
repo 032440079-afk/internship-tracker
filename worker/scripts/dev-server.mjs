@@ -19,6 +19,11 @@ const ENV = {
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
   NVIDIA_API_KEY: process.env.NVIDIA_API_KEY,
   AI_PROVIDER: process.env.AI_PROVIDER,
+  // Gmail bağlantısını yerelde denemek için (.dev.vars): Web istemcisinin yönlendirme URI'lerine bu adres de eklenmeli
+  GOOGLE_WEB_CLIENT_ID: process.env.GOOGLE_WEB_CLIENT_ID,
+  GOOGLE_WEB_CLIENT_SECRET: process.env.GOOGLE_WEB_CLIENT_SECRET,
+  GOOGLE_REDIRECT_URI: 'http://127.0.0.1:8787/google/callback',
+  SITE_URL: 'http://localhost:5173',
 };
 console.log(`AI anahtarı: ${ENV.ANTHROPIC_API_KEY ? 'Anthropic' : ENV.NVIDIA_API_KEY ? 'NVIDIA' : 'yok'}`);
 

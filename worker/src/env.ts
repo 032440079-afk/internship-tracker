@@ -5,6 +5,7 @@
  *   npx wrangler secret put NVIDIA_API_KEY            (yedek sağlayıcı, isteğe bağlı)
  *   npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET (Başvuru asistanı: Gmail taslağı + Drive'daki CV)
  *   npx wrangler secret put GOOGLE_OAUTH_REFRESH_TOKEN
+ *   npx wrangler secret put GOOGLE_WEB_CLIENT_SECRET   (üyelerin kendi Gmail'ini bağlaması; Web uygulaması istemcisi)
  * Gizli olmayanlar wrangler.toml [vars] altında. Emulator değişkenleri yalnızca yerelde ve testte doludur.
  */
 export interface Env {
@@ -15,10 +16,17 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   /** "nvidia" verilirse bütün AI görevleri NVIDIA'ya gider (geri dönüş anahtarı) */
   AI_PROVIDER?: string;
-  /** Başvuru asistanı (yalnızca admin): Google OAuth istemcisi ve kurucunun kalıcı yenileme token'ı */
+  /** Kurucunun (admin) yedek Google bağlantısı: Masaüstü OAuth istemcisi ve kalıcı yenileme token'ı */
   GOOGLE_OAUTH_CLIENT_ID?: string;
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
   GOOGLE_OAUTH_REFRESH_TOKEN?: string;
+  /** Üyelerin kendi Google hesabını bağladığı Web uygulaması OAuth istemcisi (yalnızca gmail.compose) */
+  GOOGLE_WEB_CLIENT_ID?: string;
+  GOOGLE_WEB_CLIENT_SECRET?: string;
+  /** Google'ın kodu geri getirdiği adres: https://<worker>/google/callback (Cloud Console'daki ile birebir aynı) */
+  GOOGLE_REDIRECT_URI?: string;
+  /** Google bağlantısından sonra dönülecek site; yoksa ALLOWED_ORIGINS'in ilki */
+  SITE_URL?: string;
   /** Gmail taslağına eklenecek CV'nin Google Drive dosya kimliği (PDF) */
   CV_DRIVE_FILE_ID?: string;
   /** build.nvidia.com API anahtarı (nvapi-…) */
