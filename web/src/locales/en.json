@@ -1,0 +1,629 @@
+{
+  "brand": "Intern",
+  "nav": {
+    "jobs": "Jobs",
+    "board": "Applications",
+    "documents": "Documents",
+    "profile": "Profile",
+    "admin": "Admin",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "assistant": "Assistant",
+    "signUp": "Sign up"
+  },
+  "lang": {
+    "switch": "Türkçe",
+    "label": "Language"
+  },
+  "beta": "Private beta",
+  "home": {
+    "title": "Internships from all over the world, matched to your CV",
+    "lead": "We collect internship postings from Türkiye, Europe, the Americas and Asia in one place. A fit score for your CV, missing keywords and a cover letter for each posting.",
+    "access": "For now, only Uludağ University students can join, with an invitation from a member.",
+    "cta": "Join with your invite",
+    "points": [
+      "Global internship postings, updated daily",
+      "Estimated fit score for your CV",
+      "Cover letters built only from your real experience",
+      "Your documents and applications in one place"
+    ]
+  },
+  "soon": "This section opens during the beta.",
+  "pages": {
+    "jobs": "Jobs",
+    "board": "Applications",
+    "documents": "Documents",
+    "profile": "Profile",
+    "admin": "Admin",
+    "signIn": "Sign in",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "notFound": "Page not found",
+    "assistant": "Application assistant"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "feedback": {
+    "button": "Feedback",
+    "title": "What do you think?",
+    "placeholder": "A bug, an idea or a request…",
+    "send": "Send",
+    "close": "Close"
+  },
+  "goHome": "Back to home",
+  "auth": {
+    "title": "Sign in",
+    "lead": "We'll send a sign-in link to your school address; click it to sign in without a password.",
+    "email": "Your school email",
+    "emailHint": "e.g. 032440079@ogr.uludag.edu.tr",
+    "send": "Send sign-in link",
+    "sending": "Sending…",
+    "sent": "We sent a link to {{email}}. Check your inbox (and spam folder) and open the link on this device.",
+    "notSchool": "This isn't an Uludağ student address. Joining from outside the school needs a special invite code from an admin; you can still continue.",
+    "verifying": "Verifying sign-in…",
+    "confirmEmail": "For security, type your email address again",
+    "continue": "Continue",
+    "badLink": "This sign-in link is invalid or expired. Request a new one.",
+    "again": "Request a new link",
+    "leadPassword": "Sign in with your school email and password.",
+    "mode": {
+      "password": "With password",
+      "link": "With email link"
+    },
+    "signIn": "Sign in",
+    "noAccount": "Don't have an account? Sign up",
+    "forgot": "Forgot password",
+    "password": {
+      "label": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "New password (again)",
+      "rule": "At least 8 characters, with at least one letter and one digit.",
+      "short": "The password must be at least 8 characters.",
+      "weak": "The password needs at least one letter and one digit.",
+      "mismatch": "The passwords don't match."
+    },
+    "errors": {
+      "badLogin": "Wrong email or password.",
+      "tooMany": "Too many attempts; try again in a few minutes.",
+      "disabled": "This account has been disabled.",
+      "inUse": "An account with this email already exists.",
+      "recent": "For security, sign out and sign in again, then retry.",
+      "network": "Could not connect; check your internet."
+    }
+  },
+  "join": {
+    "title": "Join Intern",
+    "lead": "Intern is invite-only for now. You can get an invite code from a member.",
+    "code": "Invite code",
+    "codeValid": "Your invite code is valid.",
+    "codeInvalid": "This invite code is invalid or used up.",
+    "signInFirst": "Have an account? Sign in",
+    "consentLabel": "Explicit consent",
+    "consent": "I agree that my CV and profile information will be processed for job matching and cover letter generation and sent to an AI service (Anthropic, Claude) for this purpose, and that the documents I upload will be stored in my account.",
+    "readPrivacy": "Read the privacy policy",
+    "submit": "Join",
+    "joining": "Joining…",
+    "verifyTitle": "Verify your email",
+    "verifyLead": "We've sent a verification link to {{email}}. Click it, then press the button below.",
+    "verified": "I've verified",
+    "notYet": "It doesn't look verified yet. If you clicked the link, try again in a few seconds.",
+    "resend": "Resend the link",
+    "resent": "Verification link sent again.",
+    "signUpFirst": "Sign up"
+  },
+  "welcome": {
+    "title": "Welcome!",
+    "lead": "Here's what we read from your student number. Is it right?",
+    "unit": "Faculty",
+    "department": "Department",
+    "classYear": "Year",
+    "entry": "Entry year",
+    "unknownDept": "We couldn't tell your department from your number. Can you pick it from the list?",
+    "yes": "Yes, that's right",
+    "fix": "Fix it",
+    "classN": "Year {{n}}",
+    "classUnknown": "unknown",
+    "pick": "Pick your department",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "fixNote": "Your correction also helps the system recognise student numbers better."
+  },
+  "profile": {
+    "student": "Your student info",
+    "credits": "Your allowance",
+    "creditJobs": "Jobs",
+    "creditCover": "Cover letters",
+    "creditAts": "Detailed ATS analyses",
+    "creditsNote": "Invite a friend: when they finish signing up and upload their CV, you get +3 jobs; every 3 invites also give +1 cover letter.",
+    "invite": "Your invite link",
+    "inviteLeft": "{{n}} invites left",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "danger": "Delete your account",
+    "deleteLead": "Your account and all your data (CV, profile, documents, cover letters, logs) will be permanently deleted. This can't be undone.",
+    "deleteType": "Type DELETE to confirm",
+    "deleteWord": "DELETE",
+    "delete": "Permanently delete my account",
+    "deleting": "Deleting…"
+  },
+  "blocked": {
+    "suspended": "Your account is suspended for overuse until {{until}}.",
+    "banned": "Your account was closed for overuse. If you think this is a mistake, send feedback."
+  },
+  "admin": {
+    "noAccess": "This page is for admins only.",
+    "invites": "Create invite codes",
+    "count": "How many codes",
+    "uses": "Uses per code",
+    "nonSchool": "Also allow non-school addresses",
+    "note": "Note (e.g. who got it)",
+    "create": "Create",
+    "created": "Created codes"
+  },
+  "loading": "Loading…",
+  "errors": {
+    "generic": "Something went wrong. Try again in a moment.",
+    "not_signed_in": "Please sign in first.",
+    "email_not_verified": "Your email address isn't verified.",
+    "not_member": "Join with an invite code first.",
+    "banned": "Your account is closed.",
+    "suspended": "Your account is temporarily suspended.",
+    "admin_only": "This action is for admins only.",
+    "rate_limited": "You're going too fast; wait a little and try again.",
+    "consent_required": "Tick the consent box to continue.",
+    "invite_required": "An invite code is required to join.",
+    "invite_invalid": "This invite code wasn't found.",
+    "invite_used_up": "This invite code is used up or expired.",
+    "school_email_required": "This invite code only works with a school email.",
+    "department_invalid": "Invalid department.",
+    "class_invalid": "Invalid year.",
+    "feedback_length": "Feedback must be between 3 and 4000 characters.",
+    "invalid_email": "Enter a valid email address.",
+    "ai_busy": "The AI service is busy right now; try again in a minute.",
+    "need_url_or_text": "A listing link or at least a few paragraphs of listing text is needed.",
+    "cv_missing": "First save your CV text under 'My details and CV'.",
+    "page_unreadable": "This page couldn't be read; copy and paste the listing text.",
+    "bad_url": "Enter a valid link.",
+    "gmail_not_configured": "Gmail isn't connected (worker/scripts/google-oauth.mjs).",
+    "gmail_auth_failed": "Gmail permission is invalid; run the google-oauth script again.",
+    "gmail_draft_failed": "The Gmail draft couldn't be created.",
+    "cv_not_found": "The CV on Drive wasn't found (CV_DRIVE_FILE_ID).",
+    "bad_email": "The recipient email address is invalid.",
+    "empty_draft": "Subject and email can't be empty.",
+    "application_not_found": "Record not found.",
+    "bad_status": "Invalid status.",
+    "ai_api_error": "Couldn't reach the AI.",
+    "ai_invalid_output": "The AI reply couldn't be read; try again.",
+    "ai_truncated": "The reply was cut off; try again.",
+    "ai_refused": "The AI didn't answer this request.",
+    "cv_not_pdf": "The file is not a valid PDF.",
+    "cv_too_large": "The PDF is larger than 4 MB.",
+    "bad_doc_kind": "Unknown document type."
+  },
+  "feedbackSent": "Thanks, got it!",
+  "feedbackSignIn": "Sign in to send feedback.",
+  "assistant": {
+    "lead": "Paste a listing: Erasmus+ eligibility and CV fit are scored, an email and cover letter are drafted. When you approve, a Gmail draft with your CV opens; sending is up to you.",
+    "profile": "My details and CV",
+    "cvReady": "CV ready",
+    "cvMissing": "CV text missing",
+    "name": "Full name",
+    "department": "Department",
+    "cvText": "CV text (filled from the PDF, editable)",
+    "facts": "Extra facts for cover letters",
+    "factsHint": "E.g. I founded Docka Marine; in the US I ... Only true facts: the AI never goes beyond them.",
+    "signature": "Signature",
+    "driveOk": "Your CV will be attached to drafts (the uploaded PDF, else the Drive file).",
+    "driveMissing": "No CV uploaded and no CV_DRIVE_FILE_ID: drafts are created without a CV.",
+    "save": "Save",
+    "new": "New listing",
+    "hostType": "Type",
+    "company": "Company",
+    "lab": "Lab / university",
+    "url": "Listing link",
+    "text": "Listing text (if the link can't be read)",
+    "textHint": "For sign-in pages like LinkedIn, paste the text here.",
+    "contact": "Email to send to (if known)",
+    "analyze": "Analyse",
+    "working": "Working…",
+    "list": "Applications ({{count}})",
+    "filter": "Filter",
+    "verdict": {
+      "all": "All",
+      "fit": "Fit",
+      "ask": "Ask",
+      "no": "Not eligible"
+    },
+    "ats": "CV fit",
+    "open": "Open listing",
+    "gaps": "Gaps",
+    "keywords": "Missing keywords",
+    "notesHint": "Note for this listing (optional), e.g. 'highlight my maritime experience'",
+    "draft": "Write email and cover letter",
+    "redraft": "Rewrite",
+    "to": "To",
+    "subject": "Subject",
+    "body": "Email",
+    "coverLetter": "Cover letter",
+    "attachCv": "Attach CV",
+    "approve": "Approve → Gmail draft",
+    "openDraft": "Open the draft in Gmail and send",
+    "status": "Status",
+    "statuses": {
+      "analyzed": "Analysed",
+      "drafted": "Draft ready",
+      "approved": "Draft in Gmail",
+      "sent": "Sent",
+      "replied": "Replied",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "skipped": "Skipped"
+    },
+    "criteria": "My eligibility criteria",
+    "criteriaHint": "Eligibility is computed from these. Saving also rescores past analyses (no AI call).",
+    "availableFrom": "Available from",
+    "availableTo": "Available until",
+    "languages": "My languages (code:level)",
+    "degree": "Study level",
+    "degrees": {
+      "bachelor": "Bachelor",
+      "master": "Master",
+      "phd": "PhD"
+    },
+    "citizenship": "Citizenship (country code)",
+    "fields": "My field and related fields (comma-separated)",
+    "saved_one": "Saved; {{count}} analysis rescored.",
+    "saved_other": "Saved; {{count}} analyses rescored.",
+    "overallHint": "Overall fit: Erasmus eligibility 40% + CV match 60%",
+    "requirements": "Ad requirements: {{met}}/{{total}} in your CV",
+    "kind": {
+      "must": "required",
+      "nice": "a plus"
+    },
+    "humanize": "Make it sound natural",
+    "humanizeHint": "Finds AI-sounding phrases in your edited draft and rewrites them without changing the facts",
+    "humanizer": {
+      "clean": "Humanizer: no AI tells, the text reads naturally.",
+      "fixed": "Humanizer: found {{found}} AI-sounding phrases, fixed {{fixed}}.",
+      "unsafe": "Humanizer: found {{found}} AI-sounding phrases; the rewrite broke the signature, dates or length, so the text was kept. Edit by hand or try “Make it sound natural” again.",
+      "no_gain": "Humanizer: found {{found}} AI-sounding phrases; the rewrite was not better, so the text was kept. You can fix the ones below by hand.",
+      "ai_error": "Humanizer: found {{found}} AI-sounding phrases but the AI is not reachable right now; the text was kept. Try “Make it sound natural” later or edit by hand."
+    },
+    "cv": {
+      "title": "Documents (PDF)",
+      "hint": "Upload the PDFs; Claude reads them, fills the sections below and uses them in analyses and letters. Max 4 MB each. Change anything you like, then press Save.",
+      "upload": "Upload PDF",
+      "replace": "Upload a new one",
+      "reading": "Reading CV…",
+      "notPdf": "Only PDF files are accepted.",
+      "tooLarge": "The PDF is larger than 4 MB; compress it and try again.",
+      "education": "Education",
+      "experience": "Experience",
+      "skills": "Skills",
+      "tools": "Tools",
+      "projects": "Projects",
+      "languages": "Languages",
+      "useLangs": "Add to criteria",
+      "filled": "CV read; these sections were filled: {{fields}}. Check them, change anything you like, then press Save.",
+      "read": "Document read; nothing new to fill.",
+      "kinds": {
+        "cv": "CV",
+        "transcript": "Transcript",
+        "studentCert": "Student certificate"
+      },
+      "why": {
+        "cv": "Text and summary are extracted; name, department, languages, fields and signature are filled.",
+        "transcript": "GPA and courses are read and used as concrete evidence in letters.",
+        "studentCert": "Confirms you are an enrolled student; most Erasmus+ hosts ask for it."
+      },
+      "attach": "Attach to drafts",
+      "program": "Programme",
+      "year": "Year {{n}}",
+      "gpa": "GPA",
+      "credits": "credits",
+      "highlights": "Strongest courses",
+      "courses_one": "{{count}} course",
+      "courses_other": "{{count}} courses",
+      "showCourses": "Show courses",
+      "status": "Status",
+      "enrolled": "Enrolled student",
+      "notEnrolled": "Not an enrolled student",
+      "studentNo": "Student no.",
+      "issued": "Issued"
+    }
+  },
+  "jobs": {
+    "updated": "Last updated: {{date}}",
+    "total_one": "{{count}} job",
+    "total_other": "{{count}} jobs",
+    "about": "Listings are collected from public company and job-board pages; you apply on the original site.",
+    "search": "Search title, company or location…",
+    "allCompanies": "All companies",
+    "sortLabel": "Sort",
+    "sortPosted": "Newest posted",
+    "sortFound": "Newest found",
+    "loading": "Loading jobs…",
+    "none": "No jobs yet. They will appear here once collection starts.",
+    "noMatch": "No jobs match your search.",
+    "loadError": "Could not load jobs. Try refreshing the page.",
+    "noLocation": "no location",
+    "today": "today",
+    "yesterday": "yesterday",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "posted": "Posted: {{when}}",
+    "postedUnknown": "Post date unknown · found: {{when}}",
+    "deadline": "Deadline: {{date}}",
+    "more": "Show more",
+    "mode": {
+      "remote": "Remote",
+      "hybrid": "Hybrid",
+      "onsite": "On-site"
+    },
+    "applyWithClaude": "Apply with Claude",
+    "openInAssistant": "Open in assistant",
+    "applyHint": "Sends the job to the application assistant: Erasmus+ eligibility, CV match, email and cover letter",
+    "fit": "match",
+    "eligibilityHint": "Erasmus+ eligibility (rule-based)",
+    "atsHint": "How well your CV matches the requirements",
+    "allCountries": "All countries",
+    "detail": {
+      "country": "Country",
+      "city": "City",
+      "language": "Ad language",
+      "duration": "Suggested length",
+      "mode": "Work mode",
+      "start": "Start",
+      "deadline": "Deadline",
+      "unknown": "Not stated",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "monthsRange": "{{min}}–{{max}} months",
+      "openAd": "Open the ad",
+      "cities": "Cities",
+      "links": "Links"
+    },
+    "allLanguages": "All languages",
+    "anyDuration": "Any length",
+    "durations": {
+      "short": "Up to 3 months",
+      "mid": "4–5 months",
+      "long": "6 months or more",
+      "unknown": "Length not stated"
+    },
+    "filters": "Filters",
+    "clearFilters": "Clear filters",
+    "filter": {
+      "country": "Country",
+      "language": "Ad language",
+      "duration": "Length",
+      "company": "Company"
+    },
+    "qual": {
+      "required": "Requirements",
+      "preferred": "Nice to have",
+      "met": "In your CV",
+      "partial": "Partly",
+      "missing": "Not in your CV",
+      "legend": "✓ in your CV · ~ partly · ✗ missing (from the assistant analysis)"
+    },
+    "stale": "May be closed",
+    "staleHint": "Not seen at the source for over 10 days; check the listing is still open before applying."
+  },
+  "legal": {
+    "updated": "Last updated: {{date}}",
+    "privacy": {
+      "updated": "5 December 2026",
+      "intro": "This is the privacy notice required by Article 10 of the Turkish Personal Data Protection Law No. 6698 (KVKK). It explains which of your data Intern processes and why, who receives it, how long it is kept and what your rights are. Intern is currently a free, invite-only closed beta for Bursa Uludağ University students.",
+      "sections": [
+        {
+          "h": "Data controller",
+          "p": [
+            "The data controller is Muhammet Kaan Doğru, who builds and runs Intern as an individual. Intern is not a company or a university service and has no official link to Bursa Uludağ University.",
+            "You can reach us through the \"Feedback\" button in the app. Your message goes directly to the data controller."
+          ]
+        },
+        {
+          "h": "What we process",
+          "p": [
+            "• Account: your school email address, sign-in and join times, and the version and date of the consent text you accepted.",
+            "• School details: your student number is part of your email address, so it is processed; your unit, department code, entry year and year of study are derived from it. You can correct them if they are wrong.",
+            "• Profile and CV: the CV text you write or upload, and preferences such as target countries, fields and dates.",
+            "• What we generate for you: fit scores, ATS analyses, cover letter and email drafts.",
+            "• Usage and credits: remaining credits, weekly usage counts, your invite code, who invited you and whom you invited.",
+            "• Feedback: the message you write and the page you sent it from.",
+            "• Usage events: page views, filter use, copying a cover letter, clicking an apply link. These help us improve the product; they store no content.",
+            "• Security records: rate-limit counters, suspensions and bans. Your IP address is not stored in plain form in these counters, only as an irreversible hash.",
+            "• AI usage log: for each AI call, its type, model, token count, cost, duration and whether it succeeded. It does not contain your CV or any text.",
+            "We do not ask for ID numbers, dates of birth, addresses, health data or other special categories of data. We recommend leaving them out of your CV."
+          ]
+        },
+        {
+          "h": "Why we process it, and the legal basis",
+          "p": [
+            "• To provide the service (KVKK Art. 5/2-c, performance of a contract): opening your account, showing matching internships, managing credits.",
+            "• AI analysis of your CV and cover letter generation, including transfer of that data to providers abroad (Art. 5/1 and Art. 9, explicit consent): based on the consent you gave when joining.",
+            "• Security and abuse prevention (Art. 5/2-f, legitimate interest): rate limits, suspensions and bans, and preventing deleted accounts from getting a new trial.",
+            "• Improving the product (Art. 5/2-f, legitimate interest): usage events and feedback.",
+            "We do not sell your data, use it for advertising or share profiles of you with anyone."
+          ]
+        },
+        {
+          "h": "Use of AI",
+          "p": [
+            "Your CV and your cover letter or motivation texts are sent to Claude models of Anthropic PBC (USA) for analysis and writing.",
+            "Only your CV and these texts are sent to AI. Your email address, student number and usage records are not.",
+            "Under Anthropic's commercial API terms, data sent through the API is not used to train its models; providers may keep it for the period in their terms for safety purposes.",
+            "AI output can be wrong. Fit scores and cover letters are suggestions; they make no hiring decision and nothing is sent on your behalf."
+          ]
+        },
+        {
+          "h": "Who receives your data",
+          "p": [
+            "Your data goes only to the providers below that run the service, and only as far as needed. Their servers may be outside Turkey; the transfer relies on your explicit consent under KVKK Art. 9.",
+            "• Google LLC (Firebase Authentication, Firestore, Hosting): accounts, sign-in and storage of all records.",
+            "• Cloudflare, Inc. (Workers): server code and secrets; requests pass through this infrastructure.",
+            "• Anthropic PBC: only for the AI processing described above.",
+            "If the law requires it, we may share data with competent public authorities. We share it with no one else."
+          ]
+        },
+        {
+          "h": "How long we keep it",
+          "p": [
+            "Your data is kept while your account is open. You can permanently delete your account at any time from your profile page.",
+            "Deletion removes your account, profile, CV, analyses, cover letters, AI usage log, events, feedback, invite codes and counters. Traces of you kept in other people's records are cleaned up too.",
+            "Only this remains: an irreversible hash of your email address with a \"banned\" and a \"trial used\" flag. This stops people from deleting and re-registering to get around a ban or the trial quota; it does not contain your name, CV or email address.",
+            "Providers' own backups and logs are deleted at the end of the periods in their terms."
+          ]
+        },
+        {
+          "h": "Security",
+          "p": [
+            "Connections are encrypted (HTTPS). Only you can read your data; the browser cannot write to the database directly, and every action goes through server-side authorisation. Secret keys live in the provider's secret store, not in the code. No system is completely secure; if a breach happens we will inform you and the Board as KVKK requires."
+          ]
+        },
+        {
+          "h": "Cookies and browser storage",
+          "p": [
+            "We use no advertising or third-party analytics cookies. Firebase uses your browser's local storage to keep you signed in, and your language preference is stored there too. Both are needed for the service to work."
+          ]
+        },
+        {
+          "h": "Your rights (KVKK Art. 11)",
+          "p": [
+            "You have the right to learn whether your data is processed and to request information about it, to learn its purpose and whether it is used accordingly, to know who it is transferred to, to have it corrected if incomplete or wrong, to have it deleted or destroyed, to have those actions notified to recipients, to object to an outcome against you based solely on automated analysis, and to claim compensation for damage caused by unlawful processing.",
+            "You can withdraw your consent at any time. Since AI processing is the core of the service, withdrawing consent means deleting your account.",
+            "Send requests through the \"Feedback\" button. We answer free of charge within 30 days at the latest. If you are not satisfied, you can complain to the Turkish Personal Data Protection Board."
+          ]
+        },
+        {
+          "h": "Who may use Intern",
+          "p": [
+            "Intern is meant for university students. If you are under 18, get your parent's or guardian's consent before using it."
+          ]
+        },
+        {
+          "h": "Changes",
+          "p": [
+            "If we change this notice we update the date at the top. If the data sent to AI or third parties changes, we ask for your consent again before you continue."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "updated": "5 December 2026",
+      "intro": "These terms apply to your use of Intern. By creating an account you accept them. Intern is currently a free, invite-only closed beta, so features and limits may change often.",
+      "sections": [
+        {
+          "h": "The service",
+          "p": [
+            "Intern collects internship listings from various sources, calculates a fit score against your CV, and helps you prepare cover letters and application emails. Intern is not a recruitment agency or an employer; applications are made on the employer's own site or from your own email.",
+            "The service is built and run by Muhammet Kaan Doğru as an individual; it is not an official service of Bursa Uludağ University."
+          ]
+        },
+        {
+          "h": "Your account",
+          "p": [
+            "• You need a valid school email address and an invite code to join.",
+            "• Your account is yours alone; you may not share it or open one for someone else.",
+            "• You are responsible for the accuracy of the information you give.",
+            "• You can delete your account at any time from your profile page."
+          ]
+        },
+        {
+          "h": "Credits and limits",
+          "p": [
+            "During the beta you get free trial credits (job details, cover letters, ATS analyses) and extra credits earned through invites, within weekly caps. Credits have no cash value and cannot be sold or transferred. We may change credit amounts and limits during the beta."
+          ]
+        },
+        {
+          "h": "Unacceptable use",
+          "p": [
+            "• Collecting, bulk downloading or scraping listings or results with automated tools.",
+            "• Trying to exceed rate limits or get around security measures.",
+            "• Uploading someone else's CV or personal data without permission; giving false or misleading information.",
+            "• Republishing listing data elsewhere or using it commercially.",
+            "• Using the service for any unlawful purpose or one that infringes others' rights.",
+            "The system detects excessive use automatically: the first time, the account is suspended for 24 hours; if it happens again, it is closed permanently and your invites are closed too. If you think this was unfair, write to us through the \"Feedback\" button."
+          ]
+        },
+        {
+          "h": "Listings",
+          "p": [
+            "Listings come from third-party sources. We cannot guarantee that they are accurate, current or still open. Check the listing on the employer's own page before applying. We promise no acceptance or hiring for any listing."
+          ]
+        },
+        {
+          "h": "AI output",
+          "p": [
+            "Fit scores, ATS analyses and cover letters are produced with AI and can be wrong. The AI is told not to add anything that is not in your CV, but we cannot guarantee it. Reading, correcting and checking a text before you use or send it is your responsibility. Intern never sends an application or email on your behalf."
+          ]
+        },
+        {
+          "h": "Your content",
+          "p": [
+            "The CV you upload and the texts you write remain yours. You give us permission to use them only as needed to provide the service (storing, analysing, sending to AI, showing them to you). The permission ends when you delete your account. You may use the cover letters generated for you as you like."
+          ]
+        },
+        {
+          "h": "Beta and liability",
+          "p": [
+            "The service is provided \"as is\". We do not guarantee that it will run without interruption or errors; we may change features, pause or end the beta. Keep your own copy of important documents.",
+            "Because the service is free, to the extent the law allows we are not liable for indirect losses caused by a missed or rejected application, wrong information in a listing or an error in AI output. Liability for intent and gross negligence, and your statutory rights as a consumer, are not affected."
+          ]
+        },
+        {
+          "h": "Closing your account",
+          "p": [
+            "You can delete your account at any time. If you breach these terms we may suspend or close your account. If the beta ends we will announce it in advance and give you reasonable time before deleting your data."
+          ]
+        },
+        {
+          "h": "Privacy",
+          "p": [
+            "How your personal data is processed is explained in the Privacy Policy, which forms part of these terms."
+          ]
+        },
+        {
+          "h": "Governing law and changes",
+          "p": [
+            "These terms are governed by the laws of the Republic of Türkiye. If we change them we update the date at the top and announce important changes in the app. Continuing to use Intern after a change means you accept the new terms.",
+            "For questions, use the \"Feedback\" button in the app."
+          ]
+        }
+      ]
+    }
+  },
+  "signUp": {
+    "title": "Sign up",
+    "lead": "Create an account with your school email and a password. Then verify your email and join with your invite code.",
+    "submit": "Create account",
+    "creating": "Creating account…",
+    "haveAccount": "Already have an account? Sign in"
+  },
+  "reset": {
+    "title": "Reset your password",
+    "lead": "Enter your email address and we'll send a link to reset your password. If you never had one, you can set one this way.",
+    "submit": "Send reset link",
+    "sent": "If an account exists for {{email}}, we've sent a reset link. Check your inbox (and spam folder).",
+    "back": "Back to sign in"
+  },
+  "account": {
+    "title": "Account",
+    "verified": "Email verified",
+    "unverified": "Email not verified",
+    "change": "Change your password",
+    "changeBtn": "Change password",
+    "changed": "Your password has been changed.",
+    "setTitle": "Set a password",
+    "setHint": "You currently sign in with an email link. Set a password to also sign in with it.",
+    "setBtn": "Set password",
+    "set": "Your password is set; you can now sign in with it too.",
+    "sendReset": "Send reset link",
+    "signOut": "Sign out"
+  }
+}

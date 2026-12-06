@@ -1,34 +1,58 @@
 rules_version = '2';
-// Web paneli icin erisim kurallari. Sunucu tarafi (GitHub Actions, firebase-admin) bu kurallardan etkilenmez.
-// - Sadece allowed/{email} listesindeki (ALLOWED_EMAILS secret'i) Google hesaplari bir sey okuyabilir.
-// - Herkes sadece kendi basvuru durumlarini (trackers/{kendi e-postasi}) okuyup yazabilir.
-// - Ilan kayitlari, Telegram baglantilari vb. disaridan okunamaz.
+// Intern erişim kuralları.
+// Eskiden bu dosya eski panonun izinli listesini (allowed, trackers/{email}) yönetiyordu; o pano artık yayınlanmıyor.
+// Eski Python hattı (run.py, track.py) firebase-admin ile yazar, bu kurallardan etkilenmez.
+//
+// İlke: istemci hiçbir şeyi doğrudan yazmaz. Üyelik, kredi, profil, geri bildirim ve olaylar Cloud Functions
+// üzerinden gider; orada kimlik token'dan, sınırlar Firestore'dan okunur. İstemci yalnızca kendi verisini okur.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedInEmail() {
-      return request.auth != null && request.auth.token.email_verified == true
-        ? request.auth.token.email.lower() : '';
+    function signedIn() {
+      return request.auth != null;
     }
-    function isAllowed() {
-      return signedInEmail() != ''
-        && exists(/databases/$(database)/documents/allowed/$(signedInEmail()));
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    // `member` claim'i join'de verilir, yasakta geri alınır (token'lar da iptal edilir).
+    function isMember() {
+      return signedIn() && request.auth.token.email_verified == true && request.auth.token.member == true;
+    }
+    // Askı ve yasak anında geçerli olsun diye kullanıcı belgesine de bakılır: claim'in geri alınması mevcut
+    // token'ı bir saate kadar geçersiz kılmaz (Firestore kuralları token iptalini göremez).
+    function notBlocked() {
+      let abuse = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.abuse;
+      return abuse.banned != true && (abuse.suspendedUntil == null || abuse.suspendedUntil < request.time.toMillis());
     }
 
-    match /allowed/{email} {
-      allow read: if isAllowed() && email == signedInEmail();
+    // Kendi kullanıcı belgesi ve alt koleksiyonları (başvurular, belgeler, CV sürümleri): yalnızca okuma.
+    // Askıya alınan/yasaklanan kullanıcı da kendi belgesini okuyabilir: nedenini görür, verisini silebilir.
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      match /{sub=**} {
+        allow read: if isSelf(uid);
+      }
     }
-    match /matches/{offerId} {
-      allow read: if isAllowed();
+
+    // Kendi davet kodları (paylaşmak ve kalan hakkı görmek için).
+    match /invites/{code} {
+      allow read: if isMember() && resource.data.ownerUid == request.auth.uid;
     }
-    // CV / on yazi indirme linkleri (Supabase, sureli): sadece GitHub Actions yazar, sadece sahibi okur
-    match /trackers/{email}/documents/{offerId} {
-      allow read: if isAllowed() && email == signedInEmail();
+
+    // İlan özetleri (Faz 3): üyeler okur, yalnızca sunucu yazar. Detay ve başvuru linki kredi düşülerek Function'dan gelir.
+    match /jobs/{jobId} {
+      allow read: if isMember() && notBlocked();
     }
-    match /trackers/{email}/applications/{offerId} {
-      allow read, delete: if isAllowed() && email == signedInEmail();
-      allow create, update: if isAllowed() && email == signedInEmail()
-        && request.resource.data.status in ['applied', 'interview', 'rejected', 'offer', 'skip'];
+
+    // İlan dizini (lib/job_index.py, gece yazılır): liste birkaç belgeyle açılsın diye ilanlar parça parça
+    match /jobIndex/{part} {
+      allow read: if isMember() && notBlocked();
     }
+
+    // Herkese açık ayarlar (ör. beta açık mı).
+    match /config/public {
+      allow read: if true;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

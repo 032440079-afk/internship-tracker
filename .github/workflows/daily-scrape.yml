@@ -1,6 +1,7 @@
 name: Daily Internship Scrape
+# Repo'ya artik yazmiyor (pano commit'i kalkti)
 permissions:
-  contents: write
+  contents: read
 on:
   schedule:
     # GitHub zamanlanmis isleri bu repoda her gun 4-7 saat gecikmeli baslatiyor (06:00 -> 11:48-13:40 UTC,
@@ -64,29 +65,5 @@ jobs:
           PYTHONUNBUFFERED: "1"   # log satirlari aninda yazilsin (zaman damgalari dogru olsun)
         run: python run.py
 
-      - name: Dashboard commit et
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          # Calisma surerken main'e yeni commit gelmis olabilir: sadece dashboard'u en guncel main'in ustune koy
-          git fetch -q origin main
-          git reset -q origin/main
-          git add docs/index.html
-          git diff --staged --quiet || (git commit -m "Update dashboard" && git push origin HEAD:main)
-
-      # Hata verirse calisma kirmizi gorunsun (dashboard zaten bir onceki adimda commit edildi)
-      - name: Firebase Hosting'e deploy et
-        if: success()
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-          export GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json
-          PROJECT_ID=$(python3 -c "import json;print(json.load(open('/tmp/firebase-sa.json'))['project_id'])")
-          # firebase-tools 15.34.1+ deploy'dan once Service Usage API'ye soruyor: servis hesabinda
-          # "Service Usage Consumer" rolu olmali, yoksa HTTP 403 (bkz. SETUP.md)
-          npm install -g firebase-tools
-          firebase deploy --only hosting --project "$PROJECT_ID" --non-interactive
-          # Not: firestore.rules buradan yuklenmiyor (servis hesabinin yetkisi yok); Firebase Console'dan
-          # bir kez elle yayinlanir, bkz. SETUP.md
+      # Eskiden pano (docs/index.html) her gece commit edilip Firebase Hosting'e deploy ediliyordu. Hosting artik
+      # Intern uygulamasini (web/) yayinliyor; bu is yalnizca ilanlari toplar, Telegram'a ve Firestore'a yazar.

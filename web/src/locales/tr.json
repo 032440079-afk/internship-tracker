@@ -1,0 +1,629 @@
+{
+  "brand": "Intern",
+  "nav": {
+    "jobs": "İlanlar",
+    "board": "Başvurularım",
+    "documents": "Belgelerim",
+    "profile": "Profil",
+    "admin": "Yönetim",
+    "signIn": "Giriş",
+    "signOut": "Çıkış",
+    "assistant": "Asistan",
+    "signUp": "Üye ol"
+  },
+  "lang": {
+    "switch": "English",
+    "label": "Dil"
+  },
+  "beta": "Kapalı beta",
+  "home": {
+    "title": "Dünyanın her yerinden staj ilanları, CV'ne göre",
+    "lead": "Türkiye, Avrupa, Amerika ve Asya'daki staj ilanlarını tek yerde topluyoruz. CV'ne göre uyum skoru, eksik anahtar kelimeler ve ilana özel ön yazı.",
+    "access": "Şimdilik yalnızca Uludağ Üniversitesi öğrencileri, bir üyenin davetiyle katılabilir.",
+    "cta": "Davetinle katıl",
+    "points": [
+      "Her gün güncellenen global staj ilanları",
+      "CV'ne göre tahmini uyum skoru",
+      "Gerçek bilgilerinle ön yazı",
+      "Belgelerin ve başvuruların tek yerde"
+    ]
+  },
+  "soon": "Bu bölüm beta sırasında açılacak.",
+  "pages": {
+    "jobs": "İlanlar",
+    "board": "Başvurularım",
+    "documents": "Belgelerim",
+    "profile": "Profil",
+    "admin": "Yönetim",
+    "signIn": "Giriş",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları",
+    "notFound": "Sayfa bulunamadı",
+    "assistant": "Başvuru asistanı"
+  },
+  "footer": {
+    "privacy": "Gizlilik",
+    "terms": "Koşullar"
+  },
+  "feedback": {
+    "button": "Geri bildirim",
+    "title": "Ne düşünüyorsun?",
+    "placeholder": "Hata, öneri ya da istek…",
+    "send": "Gönder",
+    "close": "Kapat"
+  },
+  "goHome": "Ana sayfaya dön",
+  "auth": {
+    "title": "Giriş yap",
+    "lead": "Okul adresine bir giriş bağlantısı göndereceğiz; bağlantıya tıklayınca şifresiz giriş yaparsın.",
+    "email": "Okul e-postan",
+    "emailHint": "ör. 032440079@ogr.uludag.edu.tr",
+    "send": "Giriş bağlantısı gönder",
+    "sending": "Gönderiliyor…",
+    "sent": "Bağlantı {{email}} adresine gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et; bağlantıyı bu cihazda aç.",
+    "notSchool": "Bu bir Uludağ öğrenci adresi değil. Okul dışından katılmak için yöneticiden özel davet kodu gerekir; yine de devam edebilirsin.",
+    "verifying": "Giriş doğrulanıyor…",
+    "confirmEmail": "Güvenlik için e-posta adresini yeniden yaz",
+    "continue": "Devam",
+    "badLink": "Bu giriş bağlantısı geçersiz ya da süresi dolmuş. Yeni bağlantı iste.",
+    "again": "Yeni bağlantı iste",
+    "leadPassword": "Okul e-postan ve şifrenle giriş yap.",
+    "mode": {
+      "password": "Şifreyle",
+      "link": "E-posta bağlantısıyla"
+    },
+    "signIn": "Giriş yap",
+    "noAccount": "Hesabın yok mu? Üye ol",
+    "forgot": "Şifremi unuttum",
+    "password": {
+      "label": "Şifre",
+      "current": "Şu anki şifre",
+      "new": "Yeni şifre",
+      "confirm": "Yeni şifre (tekrar)",
+      "rule": "En az 8 karakter; en az bir harf ve bir rakam.",
+      "short": "Şifre en az 8 karakter olmalı.",
+      "weak": "Şifrede en az bir harf ve bir rakam olmalı.",
+      "mismatch": "Şifreler aynı değil."
+    },
+    "errors": {
+      "badLogin": "E-posta ya da şifre hatalı.",
+      "tooMany": "Çok fazla deneme yapıldı; birkaç dakika sonra tekrar dene.",
+      "disabled": "Bu hesap kapatılmış.",
+      "inUse": "Bu e-postayla zaten bir hesap var.",
+      "recent": "Güvenlik için çıkış yapıp yeniden giriş yaptıktan sonra tekrar dene.",
+      "network": "Bağlantı kurulamadı; internetini kontrol et."
+    }
+  },
+  "join": {
+    "title": "Intern'e katıl",
+    "lead": "Intern şimdilik davetle açılıyor. Davet kodunu bir üyeden alabilirsin.",
+    "code": "Davet kodu",
+    "codeValid": "Davet kodun geçerli.",
+    "codeInvalid": "Bu davet kodu geçersiz ya da hakkı dolmuş.",
+    "signInFirst": "Hesabın varsa giriş yap",
+    "consentLabel": "Açık rıza",
+    "consent": "CV'min ve profil bilgilerimin ilan eşleştirme ve ön yazı üretimi için işlenmesini ve bu amaçla yapay zekâ servisine (Anthropic, Claude) gönderilmesini, yüklediğim belgelerin hesabımda saklanmasını kabul ediyorum.",
+    "readPrivacy": "Gizlilik politikasını oku",
+    "submit": "Katıl",
+    "joining": "Katılınıyor…",
+    "verifyTitle": "E-postanı doğrula",
+    "verifyLead": "{{email}} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkla, sonra aşağıdaki düğmeye bas.",
+    "verified": "Doğruladım",
+    "notYet": "Henüz doğrulanmamış görünüyor. Bağlantıya tıkladıysan birkaç saniye sonra tekrar dene.",
+    "resend": "Bağlantıyı yeniden gönder",
+    "resent": "Doğrulama bağlantısı yeniden gönderildi.",
+    "signUpFirst": "Üye ol"
+  },
+  "welcome": {
+    "title": "Hoş geldin!",
+    "lead": "Öğrenci numarandan şunları anladık. Doğru mu?",
+    "unit": "Birim",
+    "department": "Bölüm",
+    "classYear": "Sınıf",
+    "entry": "Giriş yılı",
+    "unknownDept": "Bölümünü numarandan çıkaramadık. Listeden seçer misin?",
+    "yes": "Evet, doğru",
+    "fix": "Düzelt",
+    "classN": "{{n}}. sınıf",
+    "classUnknown": "bilinmiyor",
+    "pick": "Bölümünü seç",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "cancel": "Vazgeç",
+    "fixNote": "Düzeltmen sistemin numaraları daha iyi tanımasına da yardım eder."
+  },
+  "profile": {
+    "student": "Öğrenci bilgilerin",
+    "credits": "Kullanım hakların",
+    "creditJobs": "İlan",
+    "creditCover": "Ön yazı",
+    "creditAts": "Detaylı ATS analizi",
+    "creditsNote": "Arkadaşını davet edersen, o kaydını tamamlayıp CV'sini yükleyince +3 ilan hakkı kazanırsın; her 3 davette +1 ön yazı.",
+    "invite": "Davet bağlantın",
+    "inviteLeft": "{{n}} davet hakkın kaldı",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Kopyalandı",
+    "danger": "Hesabını sil",
+    "deleteLead": "Hesabın ve bütün verilerin (CV, profil, belgeler, ön yazılar, kayıtlar) kalıcı olarak silinir. Bu geri alınamaz.",
+    "deleteType": "Onaylamak için SİL yaz",
+    "deleteWord": "SİL",
+    "delete": "Hesabımı kalıcı olarak sil",
+    "deleting": "Siliniyor…"
+  },
+  "blocked": {
+    "suspended": "Hesabın aşırı kullanım nedeniyle {{until}} tarihine kadar askıya alındı.",
+    "banned": "Hesabın aşırı kullanım nedeniyle kapatıldı. Bir yanlışlık olduğunu düşünüyorsan geri bildirim gönder."
+  },
+  "admin": {
+    "noAccess": "Bu sayfa yalnızca yöneticiler için.",
+    "invites": "Davet kodu üret",
+    "count": "Kaç kod",
+    "uses": "Her kod kaç kişi",
+    "nonSchool": "Okul dışı adreslere de izin ver",
+    "note": "Not (ör. kime verildi)",
+    "create": "Üret",
+    "created": "Üretilen kodlar"
+  },
+  "loading": "Yükleniyor…",
+  "errors": {
+    "generic": "Bir şeyler ters gitti. Biraz sonra yeniden dene.",
+    "not_signed_in": "Önce giriş yapmalısın.",
+    "email_not_verified": "E-posta adresin doğrulanmamış.",
+    "not_member": "Önce davet koduyla katılmalısın.",
+    "banned": "Hesabın kapatıldı.",
+    "suspended": "Hesabın geçici olarak askıda.",
+    "admin_only": "Bu işlem yalnızca yöneticiler için.",
+    "rate_limited": "Çok hızlı gidiyorsun; biraz bekleyip yeniden dene.",
+    "consent_required": "Devam etmek için açık rıza kutusunu işaretlemelisin.",
+    "invite_required": "Katılmak için davet kodu gerekli.",
+    "invite_invalid": "Bu davet kodu bulunamadı.",
+    "invite_used_up": "Bu davet kodunun hakkı dolmuş ya da süresi geçmiş.",
+    "school_email_required": "Bu davet kodu yalnızca okul e-postasıyla kullanılabilir.",
+    "department_invalid": "Geçersiz bölüm seçimi.",
+    "class_invalid": "Geçersiz sınıf.",
+    "feedback_length": "Geri bildirim 3 ile 4000 karakter arasında olmalı.",
+    "invalid_email": "Geçerli bir e-posta adresi yaz.",
+    "ai_busy": "Yapay zekâ servisi şu an yoğun; bir dakika sonra yeniden dene.",
+    "need_url_or_text": "İlan linki ya da en az birkaç paragraf ilan metni gerekli.",
+    "cv_missing": "Önce 'Bilgilerim ve CV' bölümüne CV metnini kaydet.",
+    "page_unreadable": "Bu sayfa okunamadı; ilan metnini kopyalayıp yapıştır.",
+    "bad_url": "Geçerli bir link yaz.",
+    "gmail_not_configured": "Gmail bağlantısı kurulmamış (worker/scripts/google-oauth.mjs).",
+    "gmail_auth_failed": "Gmail izni geçersiz; google-oauth betiğini yeniden çalıştır.",
+    "gmail_draft_failed": "Gmail taslağı oluşturulamadı.",
+    "cv_not_found": "Drive'daki CV bulunamadı (CV_DRIVE_FILE_ID).",
+    "bad_email": "Alıcı e-posta adresi geçersiz.",
+    "empty_draft": "Konu ve e-posta boş olamaz.",
+    "application_not_found": "Kayıt bulunamadı.",
+    "bad_status": "Geçersiz durum.",
+    "ai_api_error": "Yapay zekâya ulaşılamadı.",
+    "ai_invalid_output": "Yapay zekâ yanıtı okunamadı; yeniden dene.",
+    "ai_truncated": "Yanıt yarım kaldı; yeniden dene.",
+    "ai_refused": "Yapay zekâ bu isteği yanıtlamadı.",
+    "cv_not_pdf": "Dosya geçerli bir PDF değil.",
+    "cv_too_large": "PDF 4 MB'den büyük.",
+    "bad_doc_kind": "Bilinmeyen belge türü."
+  },
+  "feedbackSent": "Teşekkürler, aldık!",
+  "feedbackSignIn": "Geri bildirim göndermek için giriş yap.",
+  "assistant": {
+    "lead": "İlanı yapıştır: Erasmus+ uygunluğu ve CV uyumu hesaplanır, e-posta ve ön yazı hazırlanır. Onayladığında Gmail'inde CV ekli bir taslak açılır; göndermek senin elinde.",
+    "profile": "Bilgilerim ve CV",
+    "cvReady": "CV hazır",
+    "cvMissing": "CV metni eksik",
+    "name": "Ad soyad",
+    "department": "Bölüm",
+    "cvText": "CV metni (PDF'ten otomatik dolar, düzenleyebilirsin)",
+    "facts": "Ön yazıda kullanılacak ek bilgiler",
+    "factsHint": "Ör. Docka Marine'in kurucusuyum; Amerika'da ... yaptım. Yalnızca doğru bilgiler: yapay zekâ bunların dışına çıkmaz.",
+    "signature": "İmza",
+    "driveOk": "CV taslaklara eklenecek (yüklenen PDF, yoksa Drive'daki).",
+    "driveMissing": "CV yüklenmedi ve CV_DRIVE_FILE_ID yok: taslaklar CV'siz oluşur.",
+    "save": "Kaydet",
+    "new": "Yeni ilan",
+    "hostType": "Tür",
+    "company": "Şirket",
+    "lab": "Laboratuvar / üniversite",
+    "url": "İlan linki",
+    "text": "İlan metni (link okunmazsa)",
+    "textHint": "LinkedIn gibi giriş isteyen sayfalarda metni buraya yapıştır.",
+    "contact": "Gönderilecek e-posta (biliyorsan)",
+    "analyze": "Analiz et",
+    "working": "Çalışıyor…",
+    "list": "Başvurular ({{count}})",
+    "filter": "Filtre",
+    "verdict": {
+      "all": "Hepsi",
+      "fit": "Uygun",
+      "ask": "Sor",
+      "no": "Uygun değil"
+    },
+    "ats": "CV uyumu",
+    "open": "İlanı aç",
+    "gaps": "Eksikler",
+    "keywords": "Eksik anahtar kelimeler",
+    "notesHint": "Bu ilana özel not (isteğe bağlı), ör. 'denizcilik deneyimimi öne çıkar'",
+    "draft": "E-posta ve ön yazı yaz",
+    "redraft": "Yeniden yaz",
+    "to": "Alıcı",
+    "subject": "Konu",
+    "body": "E-posta",
+    "coverLetter": "Ön yazı",
+    "attachCv": "CV'yi ekle",
+    "approve": "Onayla → Gmail taslağı",
+    "openDraft": "Taslağı Gmail'de aç ve gönder",
+    "status": "Durum",
+    "statuses": {
+      "analyzed": "Analiz edildi",
+      "drafted": "Taslak hazır",
+      "approved": "Gmail'de taslak",
+      "sent": "Gönderildi",
+      "replied": "Cevap geldi",
+      "accepted": "Kabul",
+      "rejected": "Red",
+      "skipped": "Vazgeçildi"
+    },
+    "criteria": "Uygunluk kriterlerim",
+    "criteriaHint": "Uygunluk bunlara göre hesaplanır. Kaydedince eski analizler de yeniden puanlanır (AI çağrılmaz).",
+    "availableFrom": "Müsait başlangıç",
+    "availableTo": "Müsait bitiş",
+    "languages": "Dillerim (kod:seviye)",
+    "degree": "Öğrenim düzeyi",
+    "degrees": {
+      "bachelor": "Lisans",
+      "master": "Yüksek lisans",
+      "phd": "Doktora"
+    },
+    "citizenship": "Vatandaşlık (ülke kodu)",
+    "fields": "Bölümüm ve yakın alanlar (virgülle)",
+    "saved_one": "Kaydedildi; {{count}} analiz yeniden puanlandı.",
+    "saved_other": "Kaydedildi; {{count}} analiz yeniden puanlandı.",
+    "overallHint": "Genel uyum: Erasmus uygunluğu %40 + CV uyumu %60",
+    "requirements": "İlan şartları: {{met}}/{{total}} CV'nde var",
+    "kind": {
+      "must": "zorunlu",
+      "nice": "artı"
+    },
+    "humanize": "Daha doğal yaz",
+    "humanizeHint": "Düzenlediğin taslaktaki yapay zekâ izlerini bulur ve olguları değiştirmeden doğal üsluba çevirir",
+    "humanizer": {
+      "clean": "Humanizer: yapay zekâ izi yok, metin doğal.",
+      "fixed": "Humanizer: {{found}} yapay ifade bulundu, {{fixed}} tanesi düzeltildi.",
+      "unsafe": "Humanizer: {{found}} yapay ifade bulundu; yeniden yazım imzayı, tarihleri ya da uzunluğu bozduğu için metin değiştirilmedi. Elle düzelt ya da “Daha doğal yaz”ı yeniden dene.",
+      "no_gain": "Humanizer: {{found}} yapay ifade bulundu; yeniden yazım daha iyi olmadığı için metin değiştirilmedi. Aşağıdakileri elle düzeltebilirsin.",
+      "ai_error": "Humanizer: {{found}} yapay ifade bulundu ama yapay zekâya şu an ulaşılamadı; metin değiştirilmedi. Biraz sonra “Daha doğal yaz”ı dene ya da elle düzelt."
+    },
+    "cv": {
+      "title": "Belgeler (PDF)",
+      "hint": "PDF'leri yükle; Claude okur, aşağıdaki bölümleri doldurur, analiz ve ön yazıda kullanır. Her biri en fazla 4 MB. Değiştirmek istediğini düzeltip Kaydet'e bas.",
+      "upload": "PDF yükle",
+      "replace": "Yenisini yükle",
+      "reading": "CV okunuyor…",
+      "notPdf": "Yalnızca PDF yükleyebilirsin.",
+      "tooLarge": "PDF 4 MB'den büyük; sıkıştırıp tekrar dene.",
+      "education": "Eğitim",
+      "experience": "Deneyim",
+      "skills": "Beceriler",
+      "tools": "Araçlar",
+      "projects": "Projeler",
+      "languages": "Diller",
+      "useLangs": "Kriterlere ekle",
+      "filled": "CV okundu ve şu bölümler dolduruldu: {{fields}}. Kontrol et, değiştirmek istediğini düzelt, sonra Kaydet'e bas.",
+      "read": "Belge okundu; doldurulacak yeni bilgi yoktu.",
+      "kinds": {
+        "cv": "CV",
+        "transcript": "Transkript",
+        "studentCert": "Öğrenci belgesi"
+      },
+      "why": {
+        "cv": "Metin ve özet çıkarılır; ad, bölüm, diller, alanlar ve imza doldurulur.",
+        "transcript": "Not ortalaması ve dersler okunur; ön yazıda somut kanıt olarak kullanılır.",
+        "studentCert": "Kayıtlı öğrenci olduğun okunur; Erasmus+ stajı için çoğu yer ister."
+      },
+      "attach": "Taslağa ekle",
+      "program": "Program",
+      "year": "{{n}}. sınıf",
+      "gpa": "Not ortalaması",
+      "credits": "kredi",
+      "highlights": "Güçlü dersler",
+      "courses_one": "{{count}} ders",
+      "courses_other": "{{count}} ders",
+      "showCourses": "Dersleri göster",
+      "status": "Durum",
+      "enrolled": "Kayıtlı öğrenci",
+      "notEnrolled": "Kayıtlı öğrenci değil",
+      "studentNo": "Öğrenci no",
+      "issued": "Düzenlenme"
+    }
+  },
+  "jobs": {
+    "updated": "Son güncelleme: {{date}}",
+    "total_one": "{{count}} ilan",
+    "total_other": "{{count}} ilan",
+    "about": "İlanlar şirketlerin ve iş sitelerinin herkese açık sayfalarından derlenir; başvuru ilgili sitede yapılır.",
+    "search": "Başlık, şirket veya konum ara…",
+    "allCompanies": "Tüm şirketler",
+    "sortLabel": "Sıralama",
+    "sortPosted": "En yeni yayın",
+    "sortFound": "En yeni bulunan",
+    "loading": "İlanlar yükleniyor…",
+    "none": "Henüz ilan yok. İlan toplama başlayınca burada görünecek.",
+    "noMatch": "Aramana uyan ilan yok.",
+    "loadError": "İlanlar yüklenemedi. Sayfayı yenilemeyi dene.",
+    "noLocation": "konum yok",
+    "today": "bugün",
+    "yesterday": "dün",
+    "daysAgo_one": "{{count}} gün önce",
+    "daysAgo_other": "{{count}} gün önce",
+    "posted": "Yayın: {{when}}",
+    "postedUnknown": "Yayın tarihi bilinmiyor · bulundu: {{when}}",
+    "deadline": "Son başvuru: {{date}}",
+    "more": "Daha fazla göster",
+    "mode": {
+      "remote": "Uzaktan",
+      "hybrid": "Hibrit",
+      "onsite": "Ofiste"
+    },
+    "applyWithClaude": "Claude ile başvur",
+    "openInAssistant": "Asistanda aç",
+    "applyHint": "İlanı Başvuru asistanına aktarır: Erasmus+ uygunluğu, CV uyumu, e-posta ve ön yazı",
+    "fit": "uygun",
+    "eligibilityHint": "Erasmus+ uygunluğu (kural tabanlı)",
+    "atsHint": "CV'nin ilan şartlarına uyumu",
+    "allCountries": "Tüm ülkeler",
+    "detail": {
+      "country": "Ülke",
+      "city": "Şehir",
+      "language": "İlan dili",
+      "duration": "Önerilen süre",
+      "mode": "Çalışma şekli",
+      "start": "Başlangıç",
+      "deadline": "Son başvuru",
+      "unknown": "Belirtilmemiş",
+      "months_one": "{{count}} ay",
+      "months_other": "{{count}} ay",
+      "monthsRange": "{{min}}–{{max}} ay",
+      "openAd": "İlanı aç",
+      "cities": "Şehirler",
+      "links": "Bağlantılar"
+    },
+    "allLanguages": "Tüm diller",
+    "anyDuration": "Her süre",
+    "durations": {
+      "short": "3 aya kadar",
+      "mid": "4–5 ay",
+      "long": "6 ay ve üzeri",
+      "unknown": "Süre belirtilmemiş"
+    },
+    "filters": "Filtreler",
+    "clearFilters": "Filtreleri temizle",
+    "filter": {
+      "country": "Ülke",
+      "language": "İlan dili",
+      "duration": "Süre",
+      "company": "Şirket"
+    },
+    "qual": {
+      "required": "Aranan nitelikler",
+      "preferred": "Tercih sebebi",
+      "met": "CV'nde var",
+      "partial": "Kısmen var",
+      "missing": "CV'nde yok",
+      "legend": "✓ CV'nde var · ~ kısmen · ✗ yok (asistan analizinden)"
+    },
+    "stale": "Kapanmış olabilir",
+    "staleHint": "Kaynakta 10 günden uzun süredir görünmüyor; başvurmadan önce ilanın açık olduğunu kontrol et."
+  },
+  "legal": {
+    "updated": "Son güncelleme: {{date}}",
+    "privacy": {
+      "updated": "5 Aralık 2026",
+      "intro": "Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) md. 10 uyarınca aydınlatma metnidir. Intern'i kullanırken hangi verilerinin neden işlendiğini, kimlere aktarıldığını, ne kadar saklandığını ve haklarını anlatır. Intern şu an Bursa Uludağ Üniversitesi öğrencilerine açık, davetle girilen, ücretsiz bir kapalı betadır.",
+      "sections": [
+        {
+          "h": "Veri sorumlusu",
+          "p": [
+            "Veri sorumlusu, Intern'i geliştiren ve işleten Muhammet Kaan Doğru'dur (gerçek kişi). Intern bir şirket ya da üniversite hizmeti değildir; Bursa Uludağ Üniversitesi ile resmî bir bağı yoktur.",
+            "Bize uygulamadaki \"Geri bildirim\" düğmesinden ulaşabilirsin. Mesajın doğrudan veri sorumlusuna gelir."
+          ]
+        },
+        {
+          "h": "Hangi verileri işliyoruz",
+          "p": [
+            "• Hesap: okul e-posta adresin, giriş ve katılma zamanı, kabul ettiğin açık rıza metninin sürümü ve tarihi.",
+            "• Okul bilgisi: öğrenci numaran e-posta adresinin parçası olduğundan işlenir; birim, bölüm kodu, giriş yılı ve sınıf bu numaradan çıkarılır. Yanlışsa düzeltebilirsin.",
+            "• Profil ve CV: yazdığın ya da yüklediğin CV metni, hedeflediğin ülke, alan ve tarihler gibi tercihler.",
+            "• Senin için üretilenler: uyum skorları, ATS analizleri, ön yazı ve e-posta taslakları.",
+            "• Kullanım ve kredi: kalan krediler, haftalık kullanım sayıları, davet kodun, seni kimin davet ettiği ve kimi davet ettiğin.",
+            "• Geri bildirim: yazdığın mesaj ve hangi sayfadan gönderdiğin.",
+            "• Kullanım olayları: sayfa görüntüleme, filtre kullanma, ön yazı kopyalama, ilana başvur bağlantısına tıklama gibi olaylar. Bunlar ürünü iyileştirmek içindir; içerik kaydetmez.",
+            "• Güvenlik kayıtları: hız sınırı sayaçları, askı ve yasak bilgisi. IP adresin bu sayaçlarda açık hâliyle değil, geri çevrilemeyen bir özet (hash) olarak tutulur.",
+            "• Yapay zekâ kullanım kaydı: her yapay zekâ çağrısının türü, modeli, token sayısı, maliyeti, süresi ve başarılı olup olmadığı. Bu kayıtta CV'nin ya da metnin içeriği yoktur.",
+            "Kimlik numarası, doğum tarihi, adres, sağlık ya da başka özel nitelikli kişisel veri istemiyoruz. CV'ne bunları yazmamanı öneririz."
+          ]
+        },
+        {
+          "h": "Neden işliyoruz ve hukuki sebep",
+          "p": [
+            "• Hizmeti sunmak (KVKK md. 5/2-c, sözleşmenin kurulması ve ifası): hesabını açmak, sana uygun ilanları göstermek, kredileri yönetmek.",
+            "• Yapay zekâ ile CV analizi ve ön yazı üretimi, ve bunun için verinin yurt dışındaki sağlayıcılara aktarılması (md. 5/1 ve md. 9, açık rıza): katılırken işaretlediğin açık rızaya dayanır.",
+            "• Güvenlik ve kötüye kullanımı önlemek (md. 5/2-f, meşru menfaat): hız sınırları, askı ve yasak, silinen hesabın yeniden deneme hakkı alamaması.",
+            "• Ürünü iyileştirmek (md. 5/2-f, meşru menfaat): kullanım olayları ve geri bildirimler.",
+            "Verilerini satmayız, reklam için kullanmayız, profil çıkarıp başkasıyla paylaşmayız."
+          ]
+        },
+        {
+          "h": "Yapay zekâ kullanımı",
+          "p": [
+            "CV'n ve ön yazı ya da motivasyon metinlerin, analiz ve yazım için Anthropic PBC'nin (ABD) Claude modellerine gönderilir.",
+            "Yapay zekâya yalnızca CV ve bu metinler gider. E-posta adresin, öğrenci numaran ve kullanım kayıtların gönderilmez.",
+            "Anthropic'in ticari API koşullarına göre API üzerinden gönderilen veriler modellerini eğitmek için kullanılmaz; sağlayıcılar veriyi kendi koşullarındaki süre boyunca güvenlik amacıyla saklayabilir.",
+            "Yapay zekâ çıktıları hatalı olabilir. Uyum skoru ve ön yazı birer öneridir; işe alım kararı vermez ve senin adına hiçbir şey göndermez."
+          ]
+        },
+        {
+          "h": "Kimlere aktarıyoruz",
+          "p": [
+            "Verilerin yalnızca hizmeti çalıştıran aşağıdaki sağlayıcılara, gerektiği kadar aktarılır. Hepsinin sunucuları yurt dışında olabilir; aktarım KVKK md. 9 kapsamında açık rızana dayanır.",
+            "• Google LLC (Firebase Authentication, Firestore, Hosting): hesap, giriş ve bütün kayıtların saklanması.",
+            "• Cloudflare, Inc. (Workers): sunucu kodu ve sırlar; istekler bu altyapı üzerinden geçer.",
+            "• Anthropic PBC: yalnızca yukarıda yazılan yapay zekâ işlemleri için.",
+            "Yasal bir zorunluluk olursa yetkili kamu kurumlarıyla da paylaşabiliriz. Bunun dışında kimseyle paylaşmayız."
+          ]
+        },
+        {
+          "h": "Ne kadar saklıyoruz",
+          "p": [
+            "Verilerin hesabın açık olduğu sürece saklanır. Hesabını profil sayfasından istediğin an kalıcı olarak silebilirsin.",
+            "Silme anında hesabın, profilin, CV'n, analizlerin, ön yazıların, yapay zekâ kullanım kayıtların, olayların, geri bildirimlerin, davet kodların ve sayaçların silinir. Başkalarının kayıtlarında senin adına tutulan izler de temizlenir.",
+            "Yalnızca şu kalır: e-posta adresinin geri çevrilemeyen bir özeti ile \"yasaklı mı\" ve \"deneme hakkını kullandı mı\" bilgisi. Bu, silip yeniden kaydolarak yasağı ya da deneme kotasını aşmayı önlemek içindir; adını, CV'ni ya da e-posta adresini içermez.",
+            "Sağlayıcıların kendi yedekleri ve kayıtları, kendi koşullarındaki süre sonunda silinir."
+          ]
+        },
+        {
+          "h": "Güvenlik",
+          "p": [
+            "Bağlantılar şifrelidir (HTTPS). Verilerini yalnızca sen okuyabilirsin; tarayıcı veritabanına doğrudan yazamaz, her işlemi sunucu yetki kontrolünden geçirir. Gizli anahtarlar kodda değil, sağlayıcının sır deposunda durur. Yine de hiçbir sistem tamamen güvenli değildir; bir ihlal olursa KVKK'nın öngördüğü şekilde seni ve Kurulu bilgilendiririz."
+          ]
+        },
+        {
+          "h": "Çerezler ve tarayıcı depolaması",
+          "p": [
+            "Reklam ya da üçüncü taraf analiz çerezi kullanmayız. Firebase, oturumunu açık tutmak için tarayıcının yerel depolamasını kullanır; dil tercihin de orada tutulur. Bunlar hizmetin çalışması için zorunludur."
+          ]
+        },
+        {
+          "h": "Hakların (KVKK md. 11)",
+          "p": [
+            "Verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı kişileri bilme, eksik ya da yanlışsa düzeltilmesini, silinmesini ya da yok edilmesini isteme, bu işlemlerin aktarılan kişilere bildirilmesini isteme, otomatik analizle aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme yüzünden zarara uğrarsan zararın giderilmesini isteme hakların var.",
+            "Açık rızanı istediğin an geri alabilirsin. Yapay zekâ işlemleri hizmetin özü olduğundan rızanı geri almak, hesabını silmek anlamına gelir.",
+            "Başvurunu \"Geri bildirim\" düğmesinden yapabilirsin. En geç 30 gün içinde ücretsiz yanıtlarız. Yanıttan memnun kalmazsan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin."
+          ]
+        },
+        {
+          "h": "Kimler kullanabilir",
+          "p": [
+            "Intern üniversite öğrencilerine yöneliktir. 18 yaşından küçüksen kullanmadan önce velinin onayını almalısın."
+          ]
+        },
+        {
+          "h": "Değişiklikler",
+          "p": [
+            "Bu metni değiştirirsek sayfanın başındaki tarihi güncelleriz. Yapay zekâya ya da üçüncü taraflara giden veriler değişirse, devam etmeden önce senden yeniden açık rıza isteriz."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "updated": "5 Aralık 2026",
+      "intro": "Bu koşullar Intern'i kullanman için geçerlidir. Hesap açarak bunları kabul etmiş olursun. Intern şu an davetle girilen, ücretsiz bir kapalı betadır; bu yüzden özellikler ve sınırlar sık değişebilir.",
+      "sections": [
+        {
+          "h": "Hizmet",
+          "p": [
+            "Intern, staj ilanlarını farklı kaynaklardan toplar, CV'ne göre uyum skoru hesaplar, ön yazı ve başvuru e-postası taslağı hazırlamana yardım eder. Intern bir işe alım ajansı ya da işveren değildir; başvurular işverenin kendi sitesinde ya da senin e-postandan yapılır.",
+            "Hizmet Muhammet Kaan Doğru tarafından bireysel olarak geliştirilir ve işletilir; Bursa Uludağ Üniversitesi'nin resmî hizmeti değildir."
+          ]
+        },
+        {
+          "h": "Hesap",
+          "p": [
+            "• Katılmak için geçerli bir okul e-postası ve davet kodu gerekir.",
+            "• Hesabın yalnızca senindir; başkasıyla paylaşamaz, başkası adına açamazsın.",
+            "• Verdiğin bilgilerin doğru olmasından sen sorumlusun.",
+            "• Hesabını profil sayfasından istediğin an silebilirsin."
+          ]
+        },
+        {
+          "h": "Krediler ve sınırlar",
+          "p": [
+            "Beta süresince sana ücretsiz deneme kredileri (ilan detayı, ön yazı, ATS analizi) ve davetle kazanılan ek krediler verilir; haftalık üst sınırlar vardır. Kredilerin para karşılığı yoktur, satılamaz ve devredilemez. Beta sırasında kredi sayılarını ve sınırları değiştirebiliriz."
+          ]
+        },
+        {
+          "h": "Kabul edilemez kullanım",
+          "p": [
+            "• İlanları ya da sonuçları otomatik araçlarla toplamak, toplu indirmek, kazımak.",
+            "• Hız sınırlarını aşmaya ya da güvenlik önlemlerini atlatmaya çalışmak.",
+            "• Başkasının CV'sini ya da kişisel verisini izinsiz yüklemek; sahte ya da yanıltıcı bilgi vermek.",
+            "• İlan verisini başka bir yerde yeniden yayımlamak ya da ticari amaçla kullanmak.",
+            "• Hizmeti hukuka aykırı, başkasının hakkını çiğneyen bir amaçla kullanmak.",
+            "Aşırı kullanımı sistem kendiliğinden fark eder: ilkinde hesap 24 saat askıya alınır, tekrarında kalıcı olarak kapatılır ve davet hakların da kapanır. Haksız olduğunu düşünüyorsan \"Geri bildirim\" düğmesinden yazabilirsin."
+          ]
+        },
+        {
+          "h": "İlanlar",
+          "p": [
+            "İlanlar üçüncü taraf kaynaklardan gelir. Doğru, güncel ve hâlâ açık olduklarını garanti edemeyiz. Başvurmadan önce ilanı işverenin kendi sayfasında kontrol et. Hiçbir ilan için kabul ya da işe alım sözü vermeyiz."
+          ]
+        },
+        {
+          "h": "Yapay zekâ çıktıları",
+          "p": [
+            "Uyum skoru, ATS analizi ve ön yazılar yapay zekâyla üretilir ve hatalı olabilir. Yapay zekâya CV'nde olmayan bilgi eklememesi söylenir, ama bunu garanti edemeyiz. Bir metni kullanmadan ya da göndermeden önce okumak, düzeltmek ve doğruluğundan emin olmak senin sorumluluğundur. Intern senin adına hiçbir başvuru ya da e-posta göndermez."
+          ]
+        },
+        {
+          "h": "İçeriğin",
+          "p": [
+            "Yüklediğin CV ve yazdığın metinler senindir. Bize yalnızca hizmeti sunmak için gereken ölçüde (saklamak, analiz etmek, yapay zekâya göndermek, sana göstermek) kullanma izni verirsin. Hesabını silince bu izin de biter. Sana üretilen ön yazıları dilediğin gibi kullanabilirsin."
+          ]
+        },
+        {
+          "h": "Beta ve sorumluluk",
+          "p": [
+            "Hizmet \"olduğu gibi\" sunulur. Kesintisiz ya da hatasız çalışacağını garanti etmeyiz; özellikleri değiştirebilir, betayı durdurabilir ya da sonlandırabiliriz. Önemli belgelerinin bir kopyasını kendinde tut.",
+            "Hizmet ücretsiz olduğundan, mevzuatın izin verdiği ölçüde; kaçırılan başvuru, reddedilen başvuru, ilandaki yanlış bilgi ya da yapay zekâ çıktısındaki hata yüzünden doğan dolaylı zararlardan sorumlu değiliz. Kast ve ağır ihmalden doğan sorumluluk ile tüketici olarak kanundan doğan hakların saklıdır."
+          ]
+        },
+        {
+          "h": "Hesabın kapatılması",
+          "p": [
+            "Hesabını istediğin an silebilirsin. Bu koşulları ihlal edersen hesabını askıya alabilir ya da kapatabiliriz. Beta sona ererse bunu önceden duyurur, verilerini silmeden önce makul bir süre tanırız."
+          ]
+        },
+        {
+          "h": "Gizlilik",
+          "p": [
+            "Kişisel verilerinin nasıl işlendiği Gizlilik Politikası'nda anlatılır; o metin bu koşulların parçasıdır."
+          ]
+        },
+        {
+          "h": "Uygulanacak hukuk ve değişiklikler",
+          "p": [
+            "Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Koşulları değiştirirsek sayfanın başındaki tarihi güncelleriz; önemli değişiklikleri uygulamada duyururuz. Değişiklikten sonra kullanmaya devam etmen yeni koşulları kabul ettiğin anlamına gelir.",
+            "Soruların için uygulamadaki \"Geri bildirim\" düğmesini kullanabilirsin."
+          ]
+        }
+      ]
+    }
+  },
+  "signUp": {
+    "title": "Üye ol",
+    "lead": "Okul e-postan ve bir şifreyle hesap aç. Sonra e-postanı doğrulayıp davet kodunla katılırsın.",
+    "submit": "Hesap oluştur",
+    "creating": "Hesap oluşturuluyor…",
+    "haveAccount": "Zaten hesabın var mı? Giriş yap"
+  },
+  "reset": {
+    "title": "Şifreni sıfırla",
+    "lead": "E-posta adresini yaz; şifreni yenilemen için bir bağlantı gönderelim. Şifren hiç yoksa bu yolla belirleyebilirsin.",
+    "submit": "Sıfırlama bağlantısı gönder",
+    "sent": "{{email}} adresine kayıtlı bir hesap varsa sıfırlama bağlantısı gönderdik. Gelen kutunu (ve gereksiz klasörünü) kontrol et.",
+    "back": "Girişe dön"
+  },
+  "account": {
+    "title": "Hesap",
+    "verified": "E-posta doğrulandı",
+    "unverified": "E-posta doğrulanmadı",
+    "change": "Şifreni değiştir",
+    "changeBtn": "Şifreyi değiştir",
+    "changed": "Şifren değiştirildi.",
+    "setTitle": "Şifre belirle",
+    "setHint": "Şu an e-posta bağlantısıyla giriyorsun. Şifre belirlersen şifreyle de girebilirsin.",
+    "setBtn": "Şifre belirle",
+    "set": "Şifren belirlendi; artık şifreyle de girebilirsin.",
+    "sendReset": "Sıfırlama bağlantısı gönder",
+    "signOut": "Çıkış yap"
+  }
+}

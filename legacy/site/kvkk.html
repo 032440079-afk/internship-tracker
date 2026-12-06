@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KVKK Aydınlatma Metni · Staj Panosu</title><link rel="stylesheet" href="/site.css"></head>
+<body><!-- TASLAK: yayından önce [..] alanlarını doldurun ve bir avukata okutun. -->
+<div class="wrap">
+<nav class="nav"><a class="brand" href="/">🎯 Staj Panosu</a><a href="/">İlanlar</a><a href="/cv">CV kontrolü</a><a href="/fiyatlar">Fiyatlar</a><a href="/hesap">Hesabım</a></nav>
+<main class="legal"><h1>KVKK Aydınlatma Metni</h1><p class="muted">Son güncelleme: [YAYIN TARİHİ]</p>
+
+<p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun (“KVKK”) 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, Staj Panosu kullanıcılarını bilgilendirmek için hazırlanmıştır. Sade anlatım için <a href="/gizlilik">Gizlilik Politikası</a>’na bakabilirsin.</p>
+
+<h2>1. Veri sorumlusu</h2>
+<div class="card">
+<p>[SATICI UNVANI]<br>Adres: [ADRES]<br>Vergi dairesi / no: [VERGİ DAİRESİ / VERGİ NO]<br>MERSİS: [MERSİS NO (varsa)]<br>E-posta: [E-POSTA]<br>Telefon: [TELEFON]</p>
+</div>
+
+<h2>2. Toplama yöntemi</h2>
+<p>Kişisel veriler; hesap oluşturma ve giriş formları, Google ile giriş, Staj Panosu web arayüzündeki işlemlerin (başvuru durumu kaydetme, bildirim açma, AI düzeltme isteği), ödeme sağlayıcısı Paddle’dan gelen abonelik bildirimleri ve barındırma hizmetinin erişim kayıtları aracılığıyla, elektronik ortamda kısmen otomatik yollarla toplanır.</p>
+<p>CV okunabilirlik kontrolü ve kural tabanlı düzeltme tamamen tarayıcında yapılır; CV dosyası sunucularımıza gönderilmez ve bu işlem sırasında tarafımızca kişisel veri toplanmaz.</p>
+
+<h2>3. İşlenen veriler, amaçlar, hukuki sebepler, saklama ve aktarım</h2>
+<div class="tablewrap"><table>
+<tr><th>Veri kategorisi</th><th>Amaç</th><th>Hukuki sebep</th><th>Saklama süresi</th><th>Aktarım</th></tr>
+<tr><td>Kimlik ve iletişim: e-posta, kullanıcı kimliği; Google ile girişte ad ve profil fotoğrafı</td><td>Hesap oluşturma, giriş, hesabın yönetimi, kullanıcıyla iletişim</td><td>Sözleşmenin kurulması ve ifası (md. 5/2-c)</td><td>Hesap silinene kadar</td><td>Google LLC (Firebase Authentication), ABD</td></tr>
+<tr><td>Güvenlik: şifre (Google tarafından özetlenmiş/hash olarak)</td><td>Kimlik doğrulama</td><td>Sözleşmenin ifası (md. 5/2-c)</td><td>Hesap silinene kadar</td><td>Google LLC, ABD</td></tr>
+<tr><td>Kullanım kayıtları: başvuru durumları (ilan kimliği + durum)</td><td>Başvuru takibi özelliğinin sunulması</td><td>Sözleşmenin ifası (md. 5/2-c)</td><td>Hesap silinene kadar; hesap silinince silinir</td><td>Google LLC (Firestore), ABD/AB bölgesi</td></tr>
+<tr><td>Bildirim bilgisi: Telegram sohbet kimliği (isteğe bağlı)</td><td>Kullanıcının istediği Telegram bildirimlerinin gönderilmesi</td><td>Sözleşmenin ifası (md. 5/2-c)</td><td>Bildirim kapatılana veya hesap silinene kadar</td><td>Google LLC (Firestore); bildirim içeriği Telegram üzerinden iletilir</td></tr>
+<tr><td>Müşteri işlem: e-posta, ülke, abonelik durumu, Paddle müşteri/abonelik numarası, dönem bitiş tarihi</td><td>Pro aboneliğin sunulması, abonelik durumunun izlenmesi, iade ve cayma taleplerinin yürütülmesi</td><td>Sözleşmenin ifası (md. 5/2-c); kayıtların saklanması için hukuki yükümlülük (md. 5/2-ç)</td><td>Abonelik süresince; sonrasında mesafeli sözleşme kayıtları 3 yıl (Mesafeli Sözleşmeler Yönetmeliği md. 20), ticari defter ve belge niteliğindekiler 10 yıl (TTK md. 82, Vergi Usul Kanunu)</td><td>Paddle.com Market Ltd, Birleşik Krallık; Google LLC (Firestore)</td></tr>
+<tr><td>İşlem güvenliği: ücretsiz AI düzeltme hakkının kullanıldığı tarih (kullanıcı kimliğine bağlı)</td><td>Tek seferlik ücretsiz deneme hakkının bir kez kullanılmasının sağlanması</td><td>Meşru menfaat (md. 5/2-f)</td><td>Hesap silinene kadar</td><td>Google LLC (Firestore)</td></tr>
+<tr><td>İşlem güvenliği: IP adresi, erişim zamanı, istenen sayfa, tarayıcı bilgisi (Firebase Hosting erişim kayıtları)</td><td>Sitenin barındırılması, güvenliği, kötüye kullanımın önlenmesi</td><td>Meşru menfaat (md. 5/2-f)</td><td>Barındırma hizmet sağlayıcısının kayıt saklama süresi boyunca</td><td>Google LLC (Firebase Hosting), ABD</td></tr>
+<tr><td>CV metni (yalnızca AI düzeltme kullanılırsa)</td><td>AI ile CV düzeltme önerisi üretilmesi</td><td>Açık rıza (md. 5/1); her kullanımda ayrı onay kutusu</td><td>Tarafımızca saklanmaz; yalnızca istek süresince iletilir</td><td>Cloudflare, Inc. (Worker), ABD; [AI SAĞLAYICISI]</td></tr>
+</table></div>
+<p>Kart ve ödeme bilgileri Paddle tarafından toplanır ve işlenir; bu bilgiler tarafımıza iletilmez. Reklam, analitik veya izleme amaçlı veri işlemiyoruz.</p>
+<p>CV metni, içerdiği bilgilere göre özel nitelikli kişisel veri (ör. sağlık, din, fotoğraf) barındırabilir. AI düzeltmeyi kullanmadan önce bu tür bilgileri metinden çıkarmanı öneririz.</p>
+<p>Kişisel veriler ayrıca, kanunen yetkili kamu kurum ve kuruluşlarına, talep hâlinde ve hukuki yükümlülüğün gerektirdiği ölçüde (md. 5/2-ç) aktarılabilir.</p>
+
+<h2>4. Yurt dışına aktarım</h2>
+<p>Kullandığımız hizmet sağlayıcıların sunucuları yurt dışındadır. Aktarım alıcıları: Google LLC (ABD), Cloudflare, Inc. (ABD), Paddle.com Market Ltd (Birleşik Krallık), [AI SAĞLAYICISI] ve bildirimler açıldığında Telegram.</p>
+<p>Bu aktarımlar, KVKK’nın 7499 sayılı Kanunla 2024’te değişen 9. maddesi uyarınca, ilgili ülke için yeterlilik kararı bulunmadığı hâllerde Kişisel Verileri Koruma Kurulu’nun ilan ettiği standart sözleşmeler imzalanarak ve bu sözleşmeler kanuni süresi içinde Kurula bildirilerek yapılır. Standart sözleşmenin mümkün olmadığı istisnai hâllerde, md. 9/6’daki arızi aktarım hâllerinden biri olarak açık rızana başvurulur.</p>
+<p>AI düzeltme özelliğindeki aktarım, her kullanımda verdiğin açık rızaya da dayanır. Rıza vermezsen bu özellik çalışmaz; diğer özellikleri kullanmaya devam edebilirsin.</p>
+
+<h2>5. Haklarınız (KVKK md. 11)</h2>
+<p>Veri sorumlusuna başvurarak;</p>
+<ul>
+<li>kişisel verilerinin işlenip işlenmediğini öğrenme,</li>
+<li>işlenmişse buna ilişkin bilgi talep etme,</li>
+<li>işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+<li>yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li>
+<li>eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+<li>KVKK md. 7 çerçevesinde silinmesini veya yok edilmesini isteme,</li>
+<li>düzeltme, silme veya yok etme işlemlerinin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+<li>münhasıran otomatik sistemlerle analiz edilmesi sonucunda aleyhine bir sonuç çıkmasına itiraz etme,</li>
+<li>kanuna aykırı işleme nedeniyle zarara uğraman hâlinde zararın giderilmesini talep etme</li>
+</ul>
+<p>haklarına sahipsin. Verdiğin açık rızayı her zaman geri alabilirsin; geri alma, önceki işlemlerin hukuka uygunluğunu etkilemez.</p>
+<p>Hesabını ve hesap verilerini <a href="/hesap">Hesabım</a> sayfasındaki “Hesabımı sil” ile silebilir, “Verilerimi indir” ile bir kopyasını alabilirsin.</p>
+
+<h2>6. Başvuru usulü</h2>
+<p>Taleplerini, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ’e uygun olarak; yazılı olarak [ADRES] adresine, sistemimizde kayıtlı e-posta adresinden [E-POSTA] adresine, ya da kayıtlı elektronik posta (KEP), güvenli elektronik imza veya mobil imza ile iletebilirsin.</p>
+<p>Başvuruda adın soyadın, (yazılı başvuruda) imzan, T.C. vatandaşıysan T.C. kimlik numaran, yabancıysan uyruğun ile pasaport veya kimlik numaran, tebligata esas adresin, varsa e-posta adresin ve telefon numaran ile talebinin konusu yer almalıdır.</p>
+<p>Başvurunu talebin niteliğine göre en geç 30 gün içinde ücretsiz sonuçlandırırız. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kurulca belirlenen tarifedeki ücret alınabilir. Başvurunun reddedilmesi, yanıtı yetersiz bulman veya süresinde yanıt verilmemesi hâlinde KVKK md. 14 uyarınca Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsin.</p>
+
+</main>
+<footer><a href="/kosullar">Kullanım koşulları</a><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK aydınlatma</a><a href="/mesafeli-satis">Mesafeli satış</a><a href="/iade">İade ve cayma</a><a href="/iletisim">İletişim</a><br>© 2026 [SATICI UNVANI]</footer>
+</div></body></html>

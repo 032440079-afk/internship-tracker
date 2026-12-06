@@ -1,0 +1,21 @@
+# Intern API. Yayın: kurucu `npx wrangler login` sonra `npm --prefix worker run deploy` (yalnızca onayla).
+name = "intern-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "internshipeu-d40b7"
+ALLOWED_ORIGINS = "https://internshipeu-d40b7.web.app,https://internshipeu-d40b7.firebaseapp.com"
+
+# Gizli değerler buraya YAZILMAZ; Cloudflare Secrets'a girilir:
+#   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   (servis hesabı JSON'u, tek satır)
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put NVIDIA_API_KEY              (yedek; AI_PROVIDER=nvidia ile devreye girer)
+#   Başvuru asistanı (worker/scripts/google-oauth.mjs anlatır):
+#   npx wrangler secret put GOOGLE_OAUTH_CLIENT_ID
+#   npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET
+#   npx wrangler secret put GOOGLE_OAUTH_REFRESH_TOKEN
+#   CV_DRIVE_FILE_ID: Drive'daki CV PDF'inin kimliği (gizli değil, [vars]'a eklenebilir)
+
+[observability]
+enabled = true
