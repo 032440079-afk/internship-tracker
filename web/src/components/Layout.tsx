@@ -31,7 +31,7 @@ export default function Layout() {
     <div className="shell">
       {/* Eskiden menü başlığın içindeydi; artık canlıdaki Staj Panosu gibi: başlık satırı, altında bağlantılar */}
       <header className="site-head">
-        <Link to="/" className="brand">🎯 {t('brand')}<span className="badge">{t('beta')}</span></Link>
+        <Link to="/" className="brand">{t('brand')}<span className="badge">{t('beta')}</span></Link>
         <div className="actions">
           {user?.email && <span className="who">{user.email}</span>}
           <button type="button" className="ghost" onClick={() => setLang(other)} title={t('lang.label')} lang={other}>

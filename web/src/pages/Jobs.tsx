@@ -227,7 +227,7 @@ export default function Jobs() {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('jobs.search')} aria-label={t('jobs.search')} />
         <button type="button" className={`ghost filter-toggle${activeFilters ? ' on' : ''}`} aria-expanded={filtersOpen}
           aria-controls="job-filters" onClick={() => setFiltersOpen((o) => !o)}>
-          ⚙ {t('jobs.filters')}{activeFilters ? ` (${activeFilters})` : ''}
+          {t('jobs.filters')}{activeFilters ? ` (${activeFilters})` : ''}
         </button>
         <select value={sort} onChange={(e) => setSort(e.target.value as 'posted' | 'found')} aria-label={t('jobs.sortLabel')}>
           <option value="posted">{t('jobs.sortPosted')}</option>
@@ -298,10 +298,10 @@ export default function Jobs() {
             </div>
             <div className="job-sub">{j.company || '-'} · {place}</div>
             <div className="job-dates">
-              📅 {j.postedAt
+              {j.postedAt
                 ? t('jobs.posted', { when: `${rel(j.postedAt)} (${fmt(j.postedAt)})` })
                 : t('jobs.postedUnknown', { when: `${rel(j.foundAt)} (${fmt(j.foundAt)})` })}
-              {j.deadline ? ` · ⏳ ${t('jobs.deadline', { date: fmt(j.deadline) })}` : ''}
+              {j.deadline ? ` · ${t('jobs.deadline', { date: fmt(j.deadline) })}` : ''}
             </div>
             {(j.workMode || j.source || j.stale) && (
               <div className="chips">
@@ -332,8 +332,8 @@ export default function Jobs() {
             {j.url && (
               <div className="job-actions">
                 {a
-                  ? <Link className="ghost small" to="/basvurularim">🤖 {t('jobs.openInAssistant')}</Link>
-                  : <Link className="ghost small" to={`/basvurularim?url=${encodeURIComponent(j.url)}`} title={t('jobs.applyHint')}>🤖 {t('jobs.applyWithClaude')}</Link>}
+                  ? <Link className="ghost small" to="/basvurularim">{t('jobs.openInAssistant')}</Link>
+                  : <Link className="ghost small" to={`/basvurularim?url=${encodeURIComponent(j.url)}`} title={t('jobs.applyHint')}>{t('jobs.applyWithClaude')}</Link>}
               </div>
             )}
           </article>

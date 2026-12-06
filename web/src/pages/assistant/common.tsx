@@ -217,7 +217,7 @@ export function AppCard({ a, busy, canSend, onDraft, onHumanize, onApprove, onSt
           <div className="row">
             <button type="button" className="ghost" onClick={() => onDraft(a, notes)} disabled={busy === `draft-${a.id}`}>{t('assistant.redraft')}</button>
             <button type="button" className="ghost" onClick={() => onHumanize(a)} disabled={busy === `human-${a.id}`} title={t('assistant.humanizeHint')}>
-              {busy === `human-${a.id}` ? t('assistant.working') : `✍ ${t('assistant.humanize')}`}
+              {busy === `human-${a.id}` ? t('assistant.working') : t('assistant.humanize')}
             </button>
             <button type="button" className="btn" disabled={!canSend || busy === `approve-${a.id}`} title={canSend ? undefined : t('assistant.google.needed')}
               onClick={() => onApprove(a, attachCv)}>{t('assistant.approve')}</button>
@@ -239,10 +239,10 @@ export function AppCard({ a, busy, canSend, onDraft, onHumanize, onApprove, onSt
 /** Humanizer sonucu: kaç yapay ifade bulundu, kaçı düzeltildi, hangileri kaldı */
 function HumanizerNote({ h }: { h: Humanizer }) {
   const { t } = useTranslation();
-  if (!h.found) return <p className="note ok small">✍ {t('assistant.humanizer.clean')}</p>;
+  if (!h.found) return <p className="note ok small">{t('assistant.humanizer.clean')}</p>;
   return (
     <div className={`note small ${h.remaining ? '' : 'ok'}`}>
-      ✍ {h.rewritten
+      {h.rewritten
         ? t('assistant.humanizer.fixed', { found: h.found, fixed: h.found - h.remaining })
         : t(`assistant.humanizer.${h.reason ?? 'unsafe'}`, { found: h.found })}
       {h.remaining > 0 && (
@@ -272,7 +272,7 @@ export function DocUpload({ kind, doc, busy, disabled, onFile, onAttach, onUseLa
       {doc ? (
         <>
           <div className="row between">
-            <span className="muted small">📄 {doc.filename} · {Math.round(doc.size / 1024)} KB · {String(doc.uploadedAt).slice(0, 10)}</span>
+            <span className="muted small">{doc.filename} · {Math.round(doc.size / 1024)} KB · {String(doc.uploadedAt).slice(0, 10)}</span>
             <label className="check small"><input type="checkbox" checked={doc.attach} onChange={(e) => onAttach(e.target.checked)} /> {t('assistant.cv.attach')}</label>
           </div>
           {kind === 'cv' && <CvSummary cv={doc.summary as CvProfile} onUseLangs={onUseLangs} />}
