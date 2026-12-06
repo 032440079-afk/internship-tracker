@@ -4,6 +4,7 @@
  *
  *   POST /call/<ad>   gövde {data}, başlık Authorization: Bearer <Firebase ID token>  → {result} | {error}
  *   GET  /health      ayakta mı
+ *   POST /internal/parseListing  gece hattının ilan ayrıştırması (JOB_PARSE_KEY ile)
  *   GET  /google/callback  Google izin ekranından dönüş (kişinin Gmail bağlantısı), siteye yönlendirir
  */
 import type { Env } from './env.js';
@@ -20,6 +21,7 @@ import { aiSelfTest } from './handlers/ai.js';
 import { assistantAnalyze, assistantApprove, assistantDraft, assistantList, assistantProfileGet, assistantProfileSave, assistantSetStatus, assistantHumanize, assistantDocUpload, googleAuthUrl, googleDisconnect, consentAccept } from './handlers/assistant.js';
 import { consumeState, finishUserOAuth, siteUrl } from './apply/google.js';
 import { Firestore } from './google/firestore.js';
+import { parseListing } from './handlers/listings.js';
 
 type Handler = (ctx: Ctx, data: Record<string, unknown>) => Promise<unknown>;
 
@@ -73,6 +75,16 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: h['Access-Control-Allow-Origin'] ? 204 : 403, headers: h });
     if (req.method === 'GET' && url.pathname === '/health') return json({ ok: true }, 200, h);
     if (req.method === 'GET' && url.pathname === '/google/callback') return googleCallback(url, env);
+    // Gece hattı (sunucudan sunucuya, tarayıcı değil): CORS yok, kimlik ortak anahtar
+    if (req.method === 'POST' && url.pathname === '/internal/parseListing') {
+      try {
+        return json({ result: await parseListing(req, env) }, 200, {});
+      } catch (e) {
+        if (e instanceof ApiError) return json({ error: { status: e.status.toUpperCase().replace('-', '_'), message: e.message } }, e.http, {});
+        console.error('parseListing', e instanceof Error ? e.stack : String(e));
+        return json({ error: { status: 'INTERNAL', message: 'generic' } }, 500, {});
+      }
+    }
 
     const m = /^\/call\/([A-Za-z]+)$/.exec(url.pathname);
     const handler = m && req.method === 'POST' ? HANDLERS[m[1]] : undefined;

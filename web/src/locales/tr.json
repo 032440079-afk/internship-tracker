@@ -448,7 +448,10 @@
       "legend": "✓ CV'nde var · ~ kısmen · ✗ yok (asistan analizinden)"
     },
     "stale": "Kapanmış olabilir",
-    "staleHint": "Kaynakta 10 günden uzun süredir görünmüyor; başvurmadan önce ilanın açık olduğunu kontrol et."
+    "staleHint": "Kaynakta 10 günden uzun süredir görünmüyor; başvurmadan önce ilanın açık olduğunu kontrol et.",
+    "sortFit": "En uygun (CV)",
+    "cvFitHint": "Gece taramasında CV'ne göre: {{met}}/{{total}} temel şart karşılanıyor",
+    "missingReq": "Eksik: {{text}}"
   },
   "legal": {
     "updated": "Son güncelleme: {{date}}",

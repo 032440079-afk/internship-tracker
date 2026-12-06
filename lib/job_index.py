@@ -146,7 +146,18 @@ def write(jobs: list[dict]):
 
 
 def generate():
+    from lib import job_enrich
     jobs = build(_load_offers())
+    # Ilan ayrintilari (nitelikler, tarih, sure, dil): once eksikler islenir, sonra hepsi ozetlere eklenir.
+    # Bir hata dizinin yazilmasini engellemez; ayrintisiz liste yine yazilir.
+    try:
+        job_enrich.enrich(jobs)
+    except Exception as e:
+        print(f"[job_enrich] HATA {type(e).__name__}: {e}")
+    try:
+        print(f"[job_enrich] {job_enrich.attach(jobs)} ilanda ayrinti var")
+    except Exception as e:
+        print(f"[job_enrich] ekleme HATA {type(e).__name__}: {e}")
     write(jobs)
     groups_saved = sum(len(j.get("links", [])) - 1 for j in jobs if j.get("links"))
     print(f"[job_index] {len(jobs)} ilan dizine yazildi ({groups_saved} tekrar baglanti tek ilanda toplandi)")

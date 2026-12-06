@@ -44,6 +44,11 @@ service cloud.firestore {
     }
 
     // İlan dizini (lib/job_index.py, gece yazılır): liste birkaç belgeyle açılsın diye ilanlar parça parça
+    // Eski hattın CV uyum puanları (kurucunun CV'si): ilan listesinde "%X uyum" rozeti; yalnızca admin okur.
+    match /matches/{id} {
+      allow read: if signedIn() && request.auth.token.admin == true;
+    }
+
     match /jobIndex/{part} {
       allow read: if isMember() && notBlocked();
     }

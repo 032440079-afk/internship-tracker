@@ -6,6 +6,7 @@
  *   npx wrangler secret put GOOGLE_OAUTH_CLIENT_SECRET (Başvuru asistanı: Gmail taslağı + Drive'daki CV)
  *   npx wrangler secret put GOOGLE_OAUTH_REFRESH_TOKEN
  *   npx wrangler secret put GOOGLE_WEB_CLIENT_SECRET   (üyelerin kendi Gmail'ini bağlaması; Web uygulaması istemcisi)
+ *   npx wrangler secret put JOB_PARSE_KEY              (gece hattının ilan ayrıştırma ucu; GitHub'da da aynı değer)
  * Gizli olmayanlar wrangler.toml [vars] altında. Emulator değişkenleri yalnızca yerelde ve testte doludur.
  */
 export interface Env {
@@ -23,6 +24,8 @@ export interface Env {
   /** Üyelerin kendi Google hesabını bağladığı Web uygulaması OAuth istemcisi (yalnızca gmail.compose) */
   GOOGLE_WEB_CLIENT_ID?: string;
   GOOGLE_WEB_CLIENT_SECRET?: string;
+  /** Gece hattının (Python) ilan ayrıştırma ucuna (POST /internal/parseListing) gönderdiği ortak anahtar */
+  JOB_PARSE_KEY?: string;
   /** Google'ın kodu geri getirdiği adres: https://<worker>/google/callback (Cloud Console'daki ile birebir aynı) */
   GOOGLE_REDIRECT_URI?: string;
   /** Google bağlantısından sonra dönülecek site; yoksa ALLOWED_ORIGINS'in ilki */

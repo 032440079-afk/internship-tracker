@@ -31,6 +31,11 @@ export function normUrl(u: string): string {
   } catch { return u.trim().toLowerCase(); }
 }
 const VERDICT_CLASS: Record<Verdict, string> = { fit: 'b-hi', ask: 'b-mid', no: 'b-lo' };
+interface CvMatch { score: number; met: number; total: number; missing: string[] }
+async function urlHash(u: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.trim()));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+}
 const atsClass = (n: number) => (n >= 70 ? 'b-hi' : n >= 40 ? 'b-mid' : 'b-lo');
 
 export interface JobSummary {
@@ -98,8 +103,12 @@ function daysAgo(iso: string): number {
 
 export default function Jobs() {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [analyses, setAnalyses] = useState<Map<string, Analysis>>(new Map());
+  // Eski panodaki "%X uygun": gece hattının (run.py) kurucunun CV'sine göre yazdığı matches/{url özeti}.
+  // Yeni listeye taşınırken unutulmuştu; yalnızca admin okur (kurallar). Diğer üyelerde rozet analizden gelir.
+  const [cvMatches, setCvMatches] = useState<Map<string, CvMatch>>(new Map());
+  const [jobMatch, setJobMatch] = useState<Map<string, CvMatch>>(new Map());
   const [jobs, setJobs] = useState<JobSummary[] | null>(null);
   const [error, setError] = useState(false);
   const [q, setQ] = useState('');
@@ -111,7 +120,7 @@ export default function Jobs() {
   const activeFilters = [company, country, lang, dur].filter(Boolean).length;
   const clearFilters = () => { setCompany(''); setCountry(''); setLang(''); setDur(''); };
   const [open, setOpen] = useState<string | null>(null);
-  const [sort, setSort] = useState<'posted' | 'found'>('posted');
+  const [sort, setSort] = useState<'posted' | 'found' | 'fit'>('posted');
   const [shown, setShown] = useState(PAGE);
 
   useEffect(() => {
@@ -151,6 +160,42 @@ export default function Jobs() {
       .catch(() => {}); // rozetler olmadan da liste çalışır
     return () => { alive = false; };
   }, [user]);
+
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+    let alive = true;
+    firebase()
+      .then(({ db }) => getDocs(collection(db, 'matches')))
+      .then((snap) => {
+        if (!alive) return;
+        const m = new Map<string, CvMatch>();
+        for (const d of snap.docs) {
+          const x = d.data();
+          if (typeof x.score === 'number') m.set(d.id, { score: x.score, met: x.met ?? 0, total: x.total ?? 0, missing: Array.isArray(x.missing) ? x.missing : [] });
+        }
+        setCvMatches(m);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [user, isAdmin]);
+
+  // İlan → puan: belge kimliği ilan adresinin SHA-256 özetinin ilk 24 hanesi (lib/store.py url_hash)
+  useEffect(() => {
+    if (!jobs || cvMatches.size === 0) return;
+    let alive = true;
+    void (async () => {
+      const out = new Map<string, CvMatch>();
+      for (const j of jobs) {
+        for (const u of [j.url, ...(j.links ?? []).map((l) => l.url)]) {
+          if (!u) continue;
+          const m = cvMatches.get(await urlHash(u));
+          if (m) { out.set(j.id, m); break; }
+        }
+      }
+      if (alive) setJobMatch(out);
+    })();
+    return () => { alive = false; };
+  }, [jobs, cvMatches]);
 
   const companies = useMemo(
     () => [...new Set((jobs ?? []).map((j) => j.company).filter(Boolean))].sort((a, b) => a.localeCompare(b, i18n.language)),
@@ -198,8 +243,12 @@ export default function Jobs() {
       && (!needle || [j.title, j.company, j.city, j.country, countryName(countryKey(j))].some((v) => v?.toLocaleLowerCase(i18n.language).includes(needle))));
     // Yayın tarihi olmayanlar "en yeni yayın"da sona düşer (eski panodaki gibi)
     const key = (j: JobSummary) => (sort === 'posted' ? j.postedAt ?? '' : j.foundAt);
+    if (sort === 'fit') {
+      const fit = (j: JobSummary) => jobMatch.get(j.id)?.score ?? -1;
+      return list.sort((a, b) => fit(b) - fit(a) || (b.postedAt ?? '').localeCompare(a.postedAt ?? ''));
+    }
     return list.sort((a, b) => key(b).localeCompare(key(a)));
-  }, [jobs, q, company, country, lang, dur, sort, i18n.language]);
+  }, [jobs, q, company, country, lang, dur, sort, jobMatch, i18n.language]);
 
   useEffect(() => { setShown(PAGE); }, [q, company, country, lang, dur, sort]);
 
@@ -229,9 +278,10 @@ export default function Jobs() {
           aria-controls="job-filters" onClick={() => setFiltersOpen((o) => !o)}>
           {t('jobs.filters')}{activeFilters ? ` (${activeFilters})` : ''}
         </button>
-        <select value={sort} onChange={(e) => setSort(e.target.value as 'posted' | 'found')} aria-label={t('jobs.sortLabel')}>
+        <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={t('jobs.sortLabel')}>
           <option value="posted">{t('jobs.sortPosted')}</option>
           <option value="found">{t('jobs.sortFound')}</option>
+          {jobMatch.size > 0 && <option value="fit">{t('jobs.sortFit')}</option>}
         </select>
       </div>
       {filtersOpen && (
@@ -277,6 +327,7 @@ export default function Jobs() {
         const place = [j.city ? j.city + more : null, cname].filter(Boolean).join(', ') || t('jobs.noLocation');
         const a = [j.url, ...(j.links ?? []).map((l) => l.url)].filter((u): u is string => !!u)
           .map((u) => analyses.get(normUrl(u))).find(Boolean);
+        const cm = a ? undefined : jobMatch.get(j.id);
         const isOpen = open === j.id;
         const toggle = () => setOpen(isOpen ? null : j.id);
         return (
@@ -295,6 +346,11 @@ export default function Jobs() {
                   <span className={`badge ${atsClass(a.fit)}`} title={t('assistant.overallHint')}>%{a.fit} {t('jobs.fit')}</span>
                 </div>
               )}
+              {cm && (
+                <div className="job-badges">
+                  <span className={`badge ${atsClass(cm.score)}`} title={t('jobs.cvFitHint', { met: cm.met, total: cm.total })}>%{cm.score} {t('jobs.fit')}</span>
+                </div>
+              )}
             </div>
             <div className="job-sub">{j.company || '-'} · {place}</div>
             <div className="job-dates">
@@ -308,6 +364,14 @@ export default function Jobs() {
                 {j.stale && <span className="chip warn" title={t('jobs.staleHint')}>{t('jobs.stale')}</span>}
                 {j.workMode && <span className="chip">{t(`jobs.mode.${j.workMode}`)}</span>}
                 {j.source && <span className="chip">{j.source}</span>}
+              </div>
+            )}
+            {/* Eski panodaki "Eksik: …" etiketleri: gece hattı şartı en fazla 40 karakter saklar, kesilmişse … eklenir */}
+            {cm && cm.missing.length > 0 && (
+              <div className="chips">
+                {cm.missing.map((m) => (
+                  <span key={m} className="chip missing">{t('jobs.missingReq', { text: m.length >= 40 ? `${m}…` : m })}</span>
+                ))}
               </div>
             )}
             {isOpen && (
