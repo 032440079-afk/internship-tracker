@@ -23,9 +23,9 @@ class PickTest(unittest.TestCase):
         old = NOW - timedelta(days=job_enrich.RETRY_DAYS + 1)
         jobs = [{"id": x, "url": "u", "foundAt": "2026-12-01"} for x in "abc"]
         details = {
-            "a": {"status": "no_text", "checkedAt": old, "tries": 1},            # tekrar denenir
-            "b": {"status": "no_text", "checkedAt": NOW - timedelta(days=1), "tries": 1},  # henuz erken
-            "c": {"status": "robots", "checkedAt": old, "tries": 2},             # hakki doldu
+            "a": {"status": "no_text", "checkedAt": old, "tries": 1, "v": 2},    # tekrar denenir
+            "b": {"status": "no_text", "checkedAt": NOW - timedelta(days=1), "tries": 1, "v": 2},  # henuz erken
+            "c": {"status": "robots", "checkedAt": old, "tries": 2, "v": 2},     # hakki doldu
         }
         self.assertEqual([j["id"] for j in job_enrich.pick(jobs, details, 10, NOW)], ["a"])
 
@@ -33,6 +33,22 @@ class PickTest(unittest.TestCase):
     def test_eski_surum_kayit_yeniden_islenir(self):
         jobs = [{"id": "a", "url": "u", "foundAt": "2026-12-01"}]
         self.assertEqual(len(job_enrich.pick(jobs, {"a": {"status": "ok"}}, 10, NOW)), 1)
+
+
+    def test_kapanan_kayit_tekrar_islenmez(self):
+        jobs = [{"id": "a", "url": "u", "foundAt": "2026-12-01"}]
+        d = {"a": {"status": "closed", "v": job_enrich.VERSION, "checkedAt": NOW - timedelta(days=99), "tries": 1}}
+        self.assertEqual(job_enrich.pick(jobs, d, 10, NOW), [])
+
+
+class WorkdayTest(unittest.TestCase):
+    def test_api_adresi(self):
+        self.assertEqual(job_enrich.workday_api("https://zeiss.wd3.myworkdayjobs.com/en-US/External/job/Jena/X_JR1?src=a"),
+                         "https://zeiss.wd3.myworkdayjobs.com/wday/cxs/zeiss/External/job/Jena/X_JR1")
+        self.assertIsNone(job_enrich.workday_api("https://jobs.smartrecruiters.com/Bosch/1"))
+
+    def test_html_metin(self):
+        self.assertEqual(job_enrich._html_text("<p>A &amp; B</p><ul><li>C</li></ul>"), "A & B\n C")
 
 
 class MergeTest(unittest.TestCase):
@@ -48,6 +64,9 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(out["language"], "de")
         self.assertNotIn("preferred", out)
         self.assertTrue(out["stale"])
+
+    def test_kapanan_ilan_stale_olur(self):
+        self.assertTrue(job_enrich.merge({"id": "a"}, {"status": "closed"})["stale"])
 
     def test_basarisiz_kayit_eklenmez(self):
         job = {"id": "a"}

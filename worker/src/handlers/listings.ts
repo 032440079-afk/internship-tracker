@@ -22,7 +22,7 @@ const item = z.string().max(200);
 
 export const ListingSchema = z.object({
   isJobAd: z.boolean().describe('false if the page is not an internship/job ad: login wall, cookie wall, search results, error page, or "this position is no longer available"'),
-  closed: z.boolean().describe('true if the page says the position is closed or no longer accepting applications'),
+  closed: z.boolean().describe('true if the page says the position is closed, expired, already filled or no longer available ("Diese Stellenanzeige ist abgelaufen", "Stelle wurde bereits besetzt", "no longer accepting applications"), even when isJobAd is false'),
   language: z.string().length(2).nullable().describe('ISO 639-1 language the ad itself is written in'),
   // Önce İngilizce, sonra ondan Türkçe: Almancadan doğrudan Türkçeye çeviride model kelimeleri Almanca bırakıyordu
   requirementsEn: z.array(item).max(8).describe('Required qualifications ("you have", "requirements", "Ihr Profil") TRANSLATED INTO ENGLISH, most important first; [] if none'),
