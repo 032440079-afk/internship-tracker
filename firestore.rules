@@ -53,6 +53,7 @@ service cloud.firestore {
       allow read: if true;
     }
 
+    // Geri kalan her şey (googleTokens: üyelerin Gmail yenileme token'ı, googleStates, aiUsage …) yalnızca sunucuda.
     match /{document=**} {
       allow read, write: if false;
     }

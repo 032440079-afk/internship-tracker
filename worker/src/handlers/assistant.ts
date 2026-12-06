@@ -1,20 +1,25 @@
 /*
- * Başvuru asistanı (şimdilik yalnızca admin = kurucu; kullanıcı kararı 2026-11-25). Akış:
+ * Başvuru asistanı. Eskiden yalnızca admin (kurucu) kullanıyordu (2026-11-25); artık bütün üyelere açık
+ * (kullanıcı kararı 2026-12-06): analiz 1 ATS, taslak 1 ön yazı kredisi düşer, AI hata verirse iade edilir. Akış:
  *   1. assistantAnalyze: ilan linki ya da metni → Haiku bilgileri çıkarır → criteria.ts kararı verir → Haiku ATS skoru
  *   2. assistantDraft:   Sonnet e-posta + ön yazı yazar (gerçek bilgilerle), lab için kabul mektubu taslağı eklenir
- *   3. assistantApprove: kullanıcının düzenlediği metin Gmail'de CV ekli TASLAK olur; "Gönder"e kullanıcı basar
+ *   3. assistantApprove: kullanıcının düzenlediği metin KENDİ Gmail'inde (Google izniyle) CV ekli TASLAK olur;
+ *      "Gönder"e kullanıcı basar
  * Hiçbir şey kullanıcı onayı olmadan dışarı gitmez. Kayıtlar users/{uid}/applications altında; istemci yalnızca okur.
  */
 import { z } from 'zod';
 import { AiError, runTask } from '../ai/index.js';
 import { evaluate, overallFit, requirementScore, withDefaults, type Cefr, type Criteria, type DegreeLevel, type Eligibility, type JobFacts } from '../apply/criteria.js';
-import { createGmailDraft, driveFile, type Attachment } from '../apply/google.js';
+import { createGmailDraft, disconnectUser, driveFile, googleToken, startUserOAuth, userAccessToken, userGoogle, userOAuthConfigured, type Attachment } from '../apply/google.js';
+import { refundCredit, spendCredit, type CreditKind, type Spent } from '../ai/quota.js';
+import { schoolById } from '../schools/index.js';
 import { findTells, HUMANIZE_SYSTEM, safeRewrite, tellCount, type Tell } from '../apply/humanize.js';
 import { fetchJobText, MAX_CHARS } from '../apply/page.js';
 import { acceptanceLetter, ATS_SYSTEM, AtsSchema, CV_SYSTEM, CvSchema, DraftSchema, draftSystem, JobFactsSchema, PARSE_SYSTEM, STUDENT_CERT_SYSTEM, StudentCertSchema, TRANSCRIPT_SYSTEM, TranscriptSchema } from '../apply/prompts.js';
-import { serverTime } from '../google/firestore.js';
+import { arrayUnion, serverTime } from '../google/firestore.js';
+import { CONSENT_VERSION } from '../config.js';
 import type { Ctx } from '../lib/context.js';
-import { rateLimit, requireAdmin } from '../lib/guard.js';
+import { rateLimit, requireMember } from '../lib/guard.js';
 import { ApiError } from '../lib/http.js';
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -52,6 +57,32 @@ async function humanizeDraft(ctx: Ctx, uid: string, d: Draft, mustKeep: string[]
   return { draft: { ...out, coverLetter: d.coverLetter ? out.coverLetter : '' }, humanizer: { found, remaining: tellCount(after), rewritten: true, tells: after } };
 }
 
+/*
+ * Belgelerin (transkript, öğrenci belgesi) AI'a gitmesi ve Gmail bağlantısı 2026-12-06 rıza metniyle geldi. Eski
+ * metni kabul etmiş üyeler AI'a veri gönderen ya da Google'a bağlanan işlemlerden önce güncel metni onaylar
+ * (gizlilik politikasının "Değişiklikler" bölümündeki söz).
+ */
+type UserDoc = { consents?: { version?: string }[] };
+const hasConsent = (u: UserDoc) => (u.consents ?? []).some((c) => c?.version === CONSENT_VERSION);
+function requireConsent(u: UserDoc) {
+  if (!hasConsent(u)) throw new ApiError('failed-precondition', 'consent_update_required');
+}
+
+export async function consentAccept(ctx: Ctx, data: Record<string, unknown>) {
+  const { uid, user } = await requireMember(ctx);
+  if (data.version !== CONSENT_VERSION) throw new ApiError('invalid-argument', 'consent_required');
+  if (!hasConsent(user)) await ctx.db.batch().update(`users/${uid}`, { consents: arrayUnion({ version: CONSENT_VERSION, at: new Date() }) }).commit();
+  return { ok: true };
+}
+
+/** Admin (kurucu) kredi harcamaz; diğer üyeler için işlem başında düşülür */
+async function spend(ctx: Ctx, uid: string, kind: CreditKind): Promise<Spent | null> {
+  return ctx.claims?.admin === true ? null : spendCredit(ctx.db, uid, kind);
+}
+async function refund(ctx: Ctx, uid: string, s: Spent | null) {
+  if (s) await refundCredit(ctx.db, uid, s);
+}
+
 function aiFail(e: unknown): never {
   if (e instanceof ApiError) throw e;
   throw new ApiError('unavailable', e instanceof AiError ? `ai_${e.reason}` : 'ai_api_error');
@@ -63,7 +94,7 @@ interface DocMeta { filename?: string; size?: number; uploadedAt?: string; summa
 
 async function profileOf(ctx: Ctx, uid: string) {
   const a = ((await ctx.db.get(`users/${uid}`)).get('assistant') ?? {}) as {
-    cvText?: string; facts?: string; signature?: string; name?: string; department?: string; criteria?: Partial<Criteria>;
+    cvText?: string; facts?: string; signature?: string; name?: string; department?: string; deadline?: string; criteria?: Partial<Criteria>;
     docs?: Partial<Record<DocKind, DocMeta>>;
   };
   // Yalnızca gerçekten yüklenmiş belgeler; CV varsayılan olarak taslağa eklenir, diğerleri kişi isterse
@@ -74,7 +105,7 @@ async function profileOf(ctx: Ctx, uid: string) {
   }
   return {
     cvText: a.cvText ?? '', facts: a.facts ?? '', signature: a.signature ?? '', name: a.name ?? '', department: a.department ?? '',
-    criteria: withDefaults(a.criteria), docs,
+    deadline: a.deadline ?? '', criteria: withDefaults(a.criteria), docs,
   };
 }
 
@@ -124,7 +155,8 @@ const READERS = {
 
 /** PDF yükleme (CV, transkript, öğrenci belgesi): Haiku okur, özeti profile yazılır, PDF taslak eki için saklanır. */
 export async function assistantDocUpload(ctx: Ctx, data: Record<string, unknown>) {
-  const { uid } = requireAdmin(ctx);
+  const { uid, user } = await requireMember(ctx);
+  requireConsent(user);
   const kind = DOC_KINDS.find((k) => k === data.kind);
   if (!kind) throw new ApiError('invalid-argument', 'bad_doc_kind');
   await rateLimit(ctx, uid, 'assistant');
@@ -165,7 +197,7 @@ async function attachmentsFor(ctx: Ctx, uid: string, docs: Awaited<ReturnType<ty
     if (k === 'cv' ? !withCv : !docs[k]?.attach) continue;
     const stored = docs[k] ? await readPdf(ctx, uid, k) : null;
     if (stored?.pdf) out.push({ filename: stored.filename || READERS[k].fallbackName, mimeType: 'application/pdf', data: Uint8Array.from(atob(stored.pdf), (c) => c.charCodeAt(0)) });
-    else if (k === 'cv' && ctx.env.CV_DRIVE_FILE_ID) out.push(await driveFile(ctx.env, ctx.env.CV_DRIVE_FILE_ID));
+    else if (k === 'cv' && ctx.claims?.admin === true && ctx.env.CV_DRIVE_FILE_ID) out.push(await driveFile(ctx.env, ctx.env.CV_DRIVE_FILE_ID));
   }
   return out;
 }
@@ -217,19 +249,42 @@ function cleanCriteria(v: unknown): Partial<Criteria> {
 }
 
 export async function assistantProfileGet(ctx: Ctx) {
-  const { uid } = requireAdmin(ctx);
+  const { uid, user } = await requireMember(ctx);
   const p = await profileOf(ctx, uid);
-  return { ...p, cvDriveConfigured: !!ctx.env.CV_DRIVE_FILE_ID || !!p.docs.cv };
+  const isAdmin = ctx.claims?.admin === true;
+  const google = await userGoogle(ctx.db, uid);
+  return {
+    ...p, cvDriveConfigured: (isAdmin && !!ctx.env.CV_DRIVE_FILE_ID) || !!p.docs.cv,
+    credits: { ats: Number(user.credits?.ats ?? 0), coverLetters: Number(user.credits?.coverLetters ?? 0) },
+    unlimited: isAdmin, consentNeeded: !hasConsent(user), consentVersion: CONSENT_VERSION,
+    // Kurucunun env bağlantısı admin için yedek: kendi hesabını bağlamamış olsa da taslak açılabilir
+    google: { ...google, available: userOAuthConfigured(ctx.env), fallback: isAdmin && !!ctx.env.GOOGLE_OAUTH_REFRESH_TOKEN },
+  };
+}
+
+/** Google izin ekranının adresi (istemci oraya yönlenir; dönüş GET /google/callback) */
+export async function googleAuthUrl(ctx: Ctx) {
+  const { uid, email, user } = await requireMember(ctx);
+  requireConsent(user);
+  await rateLimit(ctx, uid, 'profile');
+  return { url: await startUserOAuth(ctx.env, ctx.db, uid, email) };
+}
+
+export async function googleDisconnect(ctx: Ctx) {
+  const { uid } = await requireMember(ctx);
+  await disconnectUser(ctx.db, uid);
+  return { ok: true };
 }
 
 export async function assistantProfileSave(ctx: Ctx, data: Record<string, unknown>) {
-  const { uid } = requireAdmin(ctx);
+  const { uid } = await requireMember(ctx);
   await rateLimit(ctx, uid, 'assistant');
   const current = await profileOf(ctx, uid);
   await ctx.db.batch().update(`users/${uid}`, {
     'assistant.cvText': str(data.cvText, 20_000), 'assistant.facts': str(data.facts, 4_000),
     'assistant.signature': str(data.signature, 500), 'assistant.name': str(data.name, 100),
     'assistant.department': str(data.department, 150),
+    'assistant.deadline': isoDate(data.deadline) ?? '',
     'assistant.criteria': cleanCriteria(data.criteria),
     // "Taslağa ekle" işaretleri yalnızca yüklenmiş belgeler için
     ...Object.fromEntries(DOC_KINDS.filter((k) => current.docs[k] && typeof (data.attach as Record<string, unknown> | undefined)?.[k] === 'boolean')
@@ -252,7 +307,8 @@ export async function assistantProfileSave(ctx: Ctx, data: Record<string, unknow
 }
 
 export async function assistantAnalyze(ctx: Ctx, data: Record<string, unknown>) {
-  const { uid } = requireAdmin(ctx);
+  const { uid, user } = await requireMember(ctx);
+  requireConsent(user);
   await rateLimit(ctx, uid, 'assistant');
   const url = str(data.url, 2000);
   const pasted = str(data.text, MAX_CHARS);
@@ -261,14 +317,17 @@ export async function assistantAnalyze(ctx: Ctx, data: Record<string, unknown>) 
   const profile = await profileOf(ctx, uid);
   if (!profile.cvText) throw new ApiError('failed-precondition', 'cv_missing');
 
-  const text = pasted.length >= 200 ? pasted : await fetchJobText(url);
+  const spent = await spend(ctx, uid, 'ats');
   const deps = { env: ctx.env, db: ctx.db };
+  let text: string;
   let job: JobFacts;
   let ats: z.infer<typeof AtsSchema>;
   try {
+    // Sayfa okunamazsa da kredi iade edilir
+    text = pasted.length >= 200 ? pasted : await fetchJobText(url);
     job = await runTask({ uid, task: 'parseJob', system: PARSE_SYSTEM, input: text, schema: JobFactsSchema, meta: { feature: 'assistant' } }, deps);
     ats = await runTask({ uid, task: 'atsAnalysis', system: ATS_SYSTEM, context: candidate(profile), input: `INTERNSHIP AD:\n${text}`, schema: AtsSchema, meta: { feature: 'assistant' } }, deps);
-  } catch (e) { aiFail(e); }
+  } catch (e) { await refund(ctx, uid, spent); aiFail(e); }
 
   const eligibility = evaluate(job, profile.criteria);
   // CV uyumu şart şart: puanı model değil kanıtlar belirler; şart çıkmadıysa modelin kendi puanı kalır
@@ -285,7 +344,8 @@ export async function assistantAnalyze(ctx: Ctx, data: Record<string, unknown>) 
 }
 
 export async function assistantDraft(ctx: Ctx, data: Record<string, unknown>) {
-  const { uid } = requireAdmin(ctx);
+  const { uid, user } = await requireMember(ctx);
+  requireConsent(user);
   await rateLimit(ctx, uid, 'assistant');
   const id = str(data.id, 64);
   const snap = await ctx.db.get(appPath(uid, id));
@@ -294,28 +354,33 @@ export async function assistantDraft(ctx: Ctx, data: Record<string, unknown>) {
   const profile = await profileOf(ctx, uid);
   const hostType = app.hostType === 'lab' ? 'lab' : 'company';
   const job = app.job as JobFacts;
-  const signature = profile.signature || profile.name || 'Muhammet Kaan Doğru';
+  const signature = profile.signature || profile.name;
+  if (!signature) throw new ApiError('failed-precondition', 'name_missing');
   const extra = str(data.notes, 1000);
+  const spent = await spend(ctx, uid, 'coverLetters');
 
   let draft: z.infer<typeof DraftSchema>;
   try {
     draft = await runTask({
       uid, task: 'outreachEmail',
-      system: draftSystem({ hostType, criteria: profile.criteria, facts: profile.facts, signature }),
+      system: draftSystem({ hostType, criteria: profile.criteria, facts: profile.facts, signature, deadline: profile.deadline }),
       context: candidate(profile),
       input: `INTERNSHIP AD / HOST:\n${String(app.text).slice(0, 15_000)}${extra ? `\n\nEXTRA INSTRUCTIONS FROM THE STUDENT:\n${extra}` : ''}`,
       schema: DraftSchema, meta: { feature: 'assistant', hostType },
     }, { env: ctx.env, db: ctx.db });
-  } catch (e) { aiFail(e); }
+  } catch (e) { await refund(ctx, uid, spent); aiFail(e); }
 
   const mustKeep = [signature, ...dateStrings(profile.criteria)];
   const h = await humanizeDraft(ctx, uid, draft, mustKeep);
   draft = h.draft;
 
   // Lab ve küçük ev sahipleri için: imzalanacak hazır kabul mektubu e-postanın sonuna eklenir (hız için)
+  // Eskiden kurucunun adı, okulu ve bölümü sabitti; artık kişinin profilinden ve okul tablosundan gelir
+  const school = schoolById(String(user.schoolId ?? ''));
   const letter = acceptanceLetter({
-    studentName: profile.name || 'Muhammet Kaan Doğru', university: 'Bursa Uludağ University',
-    department: profile.department || 'Industrial Engineering', host: job.company, role: job.title, criteria: profile.criteria,
+    studentName: profile.name || signature.split('\n')[0], university: school?.nameEn || school?.name || 'the home university',
+    department: profile.department || String(user.student?.department ?? '') || 'undergraduate',
+    host: job.company, role: job.title, criteria: profile.criteria,
   });
   const body = data.withLetter === false ? draft.body
     : `${draft.body}${LETTER_MARK} (only your letterhead, signature and stamp are needed):\n\n${letter}`;
@@ -335,7 +400,8 @@ function dateStrings(c: Criteria): string[] {
 
 /** Kullanıcının düzenlediği taslağı yeniden doğallaştırır ("Daha doğal yaz" düğmesi). Kabul mektubu korunur. */
 export async function assistantHumanize(ctx: Ctx, data: Record<string, unknown>) {
-  const { uid } = requireAdmin(ctx);
+  const { uid, user } = await requireMember(ctx);
+  requireConsent(user);
   await rateLimit(ctx, uid, 'assistant');
   const id = str(data.id, 64);
   const snap = await ctx.db.get(appPath(uid, id));
@@ -347,8 +413,8 @@ export async function assistantHumanize(ctx: Ctx, data: Record<string, unknown>)
   const tail = cut >= 0 ? full.slice(cut) : '';
   const d: Draft = { subject: str(data.subject, 200), body, coverLetter: str(data.coverLetter, 10_000) };
   if (!d.subject || !d.body) throw new ApiError('invalid-argument', 'empty_draft');
-  const signature = profile.signature || profile.name || 'Muhammet Kaan Doğru';
-  const h = await humanizeDraft(ctx, uid, d, [signature, ...dateStrings(profile.criteria)]);
+  const signature = profile.signature || profile.name;
+  const h = await humanizeDraft(ctx, uid, d, [...(signature ? [signature] : []), ...dateStrings(profile.criteria)]);
   const out = { subject: h.draft.subject, body: h.draft.body + tail, coverLetter: h.draft.coverLetter };
   await ctx.db.batch().update(appPath(uid, id), {
     draft: { to: str(data.to, 200), ...out }, humanizer: h.humanizer, updatedAt: serverTime(),
@@ -357,7 +423,7 @@ export async function assistantHumanize(ctx: Ctx, data: Record<string, unknown>)
 }
 
 export async function assistantApprove(ctx: Ctx, data: Record<string, unknown>) {
-  const { uid } = requireAdmin(ctx);
+  const { uid } = await requireMember(ctx);
   await rateLimit(ctx, uid, 'assistant');
   const id = str(data.id, 64);
   const to = str(data.to, 200);
@@ -371,8 +437,12 @@ export async function assistantApprove(ctx: Ctx, data: Record<string, unknown>) 
 
   // Ön yazı ayrı dosya değil, e-postanın sonunda: PDF üretmek için ek araç gerekmesin (Türkçe karakter sorunu da yok)
   const fullBody = coverLetter ? `${body}\n\n---\nCover letter\n\n${coverLetter}` : body;
+  // Kişinin kendi Gmail'i; bağlamamışsa yalnızca admin kurucunun env bağlantısına düşer
+  let token = await userAccessToken(ctx.env, ctx.db, uid);
+  if (!token && ctx.claims?.admin === true && ctx.env.GOOGLE_OAUTH_REFRESH_TOKEN) token = await googleToken(ctx.env);
+  if (!token) throw new ApiError('failed-precondition', 'google_not_connected');
   const attachments = await attachmentsFor(ctx, uid, (await profileOf(ctx, uid)).docs, data.attachCv !== false);
-  const gmail = await createGmailDraft(ctx.env, { to, subject, body: fullBody, attachments });
+  const gmail = await createGmailDraft(token, { to, subject, body: fullBody, attachments });
   await ctx.db.batch().update(appPath(uid, id), {
     draft: { to, subject, body, coverLetter }, gmail, status: 'approved', approvedAt: serverTime(), updatedAt: serverTime(),
   }).commit();
@@ -380,7 +450,7 @@ export async function assistantApprove(ctx: Ctx, data: Record<string, unknown>) 
 }
 
 export async function assistantSetStatus(ctx: Ctx, data: Record<string, unknown>) {
-  const { uid } = requireAdmin(ctx);
+  const { uid } = await requireMember(ctx);
   const id = str(data.id, 64);
   const status = str(data.status, 20);
   if (!['analyzed', 'drafted', 'approved', 'sent', 'replied', 'accepted', 'rejected', 'skipped'].includes(status)) throw new ApiError('invalid-argument', 'bad_status');
@@ -391,7 +461,7 @@ export async function assistantSetStatus(ctx: Ctx, data: Record<string, unknown>
 }
 
 export async function assistantList(ctx: Ctx) {
-  const { uid } = requireAdmin(ctx);
+  const { uid } = await requireMember(ctx);
   const rows = await ctx.db.where(`users/${uid}/applications`, 'owner', uid, 300);
   return rows.map((s) => {
     const d = s.data()!;

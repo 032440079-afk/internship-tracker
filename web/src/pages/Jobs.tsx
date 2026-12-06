@@ -3,8 +3,8 @@
  * sayı, kartlar, "Daha fazla göster". Veri `jobs` koleksiyonundan (yalnızca üyeler okur, Worker yazar).
  * Toplama Faz 3'te; o zamana kadar canlıda liste boş görünür, yerelde emulator'daki örnek ilanlar çıkar.
  * Kartta bağlantı yalnızca özet belgesinde `url` varsa: ilan detayı kredi düşülerek sunucudan gelecek (Faz 4).
- * Eski panodaki "Claude ile başvur" ve uygunluk rozeti korunur: artık Başvuru asistanına bağlı. Asistan şimdilik
- * yalnızca admin'de, bu yüzden düğme ve rozetler de yalnızca admin'e görünür. Rozetler asistanın kendi kayıtlarından
+ * Eski panodaki "Claude ile başvur" ve uygunluk rozeti korunur: artık Başvurularım sayfasına bağlı. Eskiden asistan
+ * yalnızca admin'deydi; artık (2026-12-06) bütün üyelerde, düğme ve rozetler de herkese görünür. Rozetler asistanın kendi kayıtlarından
  * (users/{uid}/applications) ilan linkiyle eşleştirilir; liste açılırken AI çağrılmaz, kredi harcanmaz.
  * Eskiden başlık doğrudan ilana gidiyordu; artık kart tıklanınca altında küçük bir detay açılır (ülke, şehir,
  * ilan dili, önerilen süre…), orijinal ilan oradaki bağlantıdan açılır.
@@ -98,7 +98,7 @@ function daysAgo(iso: string): number {
 
 export default function Jobs() {
   const { t, i18n } = useTranslation();
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const [analyses, setAnalyses] = useState<Map<string, Analysis>>(new Map());
   const [jobs, setJobs] = useState<JobSummary[] | null>(null);
   const [error, setError] = useState(false);
@@ -130,7 +130,7 @@ export default function Jobs() {
   }, []);
 
   useEffect(() => {
-    if (!isAdmin || !user) return;
+    if (!user) return;
     let alive = true;
     firebase()
       .then(({ db }) => getDocs(collection(db, 'users', user.uid, 'applications')))
@@ -150,7 +150,7 @@ export default function Jobs() {
       })
       .catch(() => {}); // rozetler olmadan da liste çalışır
     return () => { alive = false; };
-  }, [isAdmin, user]);
+  }, [user]);
 
   const companies = useMemo(
     () => [...new Set((jobs ?? []).map((j) => j.company).filter(Boolean))].sort((a, b) => a.localeCompare(b, i18n.language)),
@@ -329,11 +329,11 @@ export default function Jobs() {
             )}
             {isOpen && <Qualifications job={j} analysis={a} />}
             {a && <div className="job-state">{t(`assistant.statuses.${a.status}`, { defaultValue: a.status })}</div>}
-            {isAdmin && j.url && (
+            {j.url && (
               <div className="job-actions">
                 {a
-                  ? <Link className="ghost small" to="/asistan">🤖 {t('jobs.openInAssistant')}</Link>
-                  : <Link className="ghost small" to={`/asistan?url=${encodeURIComponent(j.url)}`} title={t('jobs.applyHint')}>🤖 {t('jobs.applyWithClaude')}</Link>}
+                  ? <Link className="ghost small" to="/basvurularim">🤖 {t('jobs.openInAssistant')}</Link>
+                  : <Link className="ghost small" to={`/basvurularim?url=${encodeURIComponent(j.url)}`} title={t('jobs.applyHint')}>🤖 {t('jobs.applyWithClaude')}</Link>}
               </div>
             )}
           </article>

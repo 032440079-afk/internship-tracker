@@ -102,7 +102,7 @@
     "codeInvalid": "Bu davet kodu geçersiz ya da hakkı dolmuş.",
     "signInFirst": "Hesabın varsa giriş yap",
     "consentLabel": "Açık rıza",
-    "consent": "CV'min ve profil bilgilerimin ilan eşleştirme ve ön yazı üretimi için işlenmesini ve bu amaçla yapay zekâ servisine (Anthropic, Claude) gönderilmesini, yüklediğim belgelerin hesabımda saklanmasını kabul ediyorum.",
+    "consent": "CV'min, transkriptimin, öğrenci belgemin ve profil bilgilerimin ilan eşleştirme, uygunluk değerlendirmesi ve ön yazı üretimi için işlenmesini ve bu amaçla yurt dışındaki yapay zekâ servisine (Anthropic, Claude) gönderilmesini, yüklediğim belgelerin hesabımda saklanmasını kabul ediyorum.",
     "readPrivacy": "Gizlilik politikasını oku",
     "submit": "Katıl",
     "joining": "Katılınıyor…",
@@ -185,11 +185,11 @@
     "invalid_email": "Geçerli bir e-posta adresi yaz.",
     "ai_busy": "Yapay zekâ servisi şu an yoğun; bir dakika sonra yeniden dene.",
     "need_url_or_text": "İlan linki ya da en az birkaç paragraf ilan metni gerekli.",
-    "cv_missing": "Önce 'Bilgilerim ve CV' bölümüne CV metnini kaydet.",
+    "cv_missing": "Önce Belgelerim'den CV'ni yükle.",
     "page_unreadable": "Bu sayfa okunamadı; ilan metnini kopyalayıp yapıştır.",
     "bad_url": "Geçerli bir link yaz.",
-    "gmail_not_configured": "Gmail bağlantısı kurulmamış (worker/scripts/google-oauth.mjs).",
-    "gmail_auth_failed": "Gmail izni geçersiz; google-oauth betiğini yeniden çalıştır.",
+    "gmail_not_configured": "Gmail bağlantısı kurulmamış.",
+    "gmail_auth_failed": "Gmail izni geçersiz; Google hesabını yeniden bağla.",
     "gmail_draft_failed": "Gmail taslağı oluşturulamadı.",
     "cv_not_found": "Drive'daki CV bulunamadı (CV_DRIVE_FILE_ID).",
     "bad_email": "Alıcı e-posta adresi geçersiz.",
@@ -202,12 +202,19 @@
     "ai_refused": "Yapay zekâ bu isteği yanıtlamadı.",
     "cv_not_pdf": "Dosya geçerli bir PDF değil.",
     "cv_too_large": "PDF 4 MB'den büyük.",
-    "bad_doc_kind": "Bilinmeyen belge türü."
+    "bad_doc_kind": "Bilinmeyen belge türü.",
+    "no_credits": "Bu işlem için hakkın kalmadı.",
+    "weekly_limit": "Bu haftalık sınıra ulaştın; pazartesi yenilenir.",
+    "google_not_connected": "Önce Belgelerim'den Google hesabını bağla.",
+    "google_reconnect": "Google izni geri alınmış ya da süresi dolmuş; Belgelerim'den yeniden bağlan.",
+    "google_not_configured": "Gmail bağlantısı henüz açılmadı.",
+    "name_missing": "Önce Belgelerim'de adını ya da imzanı yaz.",
+    "consent_update_required": "Devam etmek için güncel açık rıza metnini onayla."
   },
   "feedbackSent": "Teşekkürler, aldık!",
   "feedbackSignIn": "Geri bildirim göndermek için giriş yap.",
   "assistant": {
-    "lead": "İlanı yapıştır: Erasmus+ uygunluğu ve CV uyumu hesaplanır, e-posta ve ön yazı hazırlanır. Onayladığında Gmail'inde CV ekli bir taslak açılır; göndermek senin elinde.",
+    "lead": "İlanı yapıştır: Erasmus+ uygunluğu ve CV uyumu hesaplanır, e-posta ve ön yazı hazırlanır. Onayladığında kendi Gmail'inde CV ekli bir taslak açılır; göndermek senin elinde.",
     "profile": "Bilgilerim ve CV",
     "cvReady": "CV hazır",
     "cvMissing": "CV metni eksik",
@@ -215,10 +222,10 @@
     "department": "Bölüm",
     "cvText": "CV metni (PDF'ten otomatik dolar, düzenleyebilirsin)",
     "facts": "Ön yazıda kullanılacak ek bilgiler",
-    "factsHint": "Ör. Docka Marine'in kurucusuyum; Amerika'da ... yaptım. Yalnızca doğru bilgiler: yapay zekâ bunların dışına çıkmaz.",
+    "factsHint": "Ör. kulüp başkanlığı yaptım, bir projede ... sorumluydum. Yalnızca doğru bilgiler: yapay zekâ bunların dışına çıkmaz.",
     "signature": "İmza",
-    "driveOk": "CV taslaklara eklenecek (yüklenen PDF, yoksa Drive'daki).",
-    "driveMissing": "CV yüklenmedi ve CV_DRIVE_FILE_ID yok: taslaklar CV'siz oluşur.",
+    "driveOk": "Yüklediğin CV taslaklara eklenecek.",
+    "driveMissing": "CV yüklemedin: taslaklar CV'siz oluşur.",
     "save": "Kaydet",
     "new": "Yeni ilan",
     "hostType": "Tür",
@@ -333,7 +340,36 @@
       "enrolled": "Kayıtlı öğrenci",
       "notEnrolled": "Kayıtlı öğrenci değil",
       "studentNo": "Öğrenci no",
-      "issued": "Düzenlenme"
+      "issued": "Düzenlenme",
+      "aiNotice": "Belgeler okunmak için Anthropic'in Claude modeline gönderilir ve hesabında saklanır. Kimlik numarası, doğum tarihi ve adres özete alınmaz; mümkünse bunları içermeyen bir belge yükle."
+    },
+    "documentsLead": "Belgelerini bir kez yükle: başvuru e-postaları, ön yazılar ve uygunluk değerlendirmesi bunlarla hazırlanır.",
+    "credits": "Kalan hak: {{ats}} ilan analizi, {{coverLetters}} e-posta ve ön yazı.",
+    "creditsUnlimited": "Yönetici hesabı: kredi düşmez.",
+    "costHint": "Her analiz 1 ilan analizi hakkı, her taslak 1 ön yazı hakkı kullanır. Yapay zekâ hata verirse hak geri verilir.",
+    "needCv": "Analiz için önce CV'ni yükle.",
+    "empty": "Henüz başvuru yok. İlanlar sayfasından \"Claude ile başvur\"a bas ya da ilan linkini yukarı yapıştır.",
+    "deadline": "Okulunun başvuru son tarihi (isteğe bağlı, e-postada geçer)",
+    "google": {
+      "title": "Gmail bağlantısı",
+      "why": "Onayladığın taslak kendi Gmail'inde, CV'n ekli olarak açılır. Intern yalnızca taslak oluşturma izni ister: e-postalarını okuyamaz, senin yerine gönderemez, silemez. Bağlantıyı istediğin an kesebilirsin.",
+      "connect": "Google hesabını bağla",
+      "disconnect": "Bağlantıyı kes",
+      "connected": "Bağlı: {{email}}",
+      "unavailable": "Gmail bağlantısı henüz açılmadı. Taslağı kopyalayıp kendin gönderebilirsin.",
+      "fallback": "Yönetici hesabı: kurucunun Gmail bağlantısı kullanılıyor.",
+      "needed": "Taslağı Gmail'e göndermek için önce Google hesabını bağla.",
+      "result": {
+        "ok": "Google hesabın bağlandı.",
+        "denied": "İzin verilmedi; bağlantı kurulmadı.",
+        "scope": "Gmail taslak izni işaretlenmediği için bağlantı kurulmadı. Yeniden dene ve kutuyu işaretli bırak.",
+        "failed": "Google bağlantısı kurulamadı; yeniden dene."
+      }
+    },
+    "consentUpdate": {
+      "title": "Açık rıza metni güncellendi",
+      "text": "Artık transkriptin ve öğrenci belgen de yapay zekâya gönderiliyor ve Gmail'ine taslak açılabiliyor. Devam etmek için güncel metni onayla.",
+      "accept": "Okudum, onaylıyorum"
     }
   },
   "jobs": {
@@ -417,7 +453,7 @@
   "legal": {
     "updated": "Son güncelleme: {{date}}",
     "privacy": {
-      "updated": "5 Aralık 2026",
+      "updated": "6 Aralık 2026",
       "intro": "Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) md. 10 uyarınca aydınlatma metnidir. Intern'i kullanırken hangi verilerinin neden işlendiğini, kimlere aktarıldığını, ne kadar saklandığını ve haklarını anlatır. Intern şu an Bursa Uludağ Üniversitesi öğrencilerine açık, davetle girilen, ücretsiz bir kapalı betadır.",
       "sections": [
         {
@@ -432,7 +468,8 @@
           "p": [
             "• Hesap: okul e-posta adresin, giriş ve katılma zamanı, kabul ettiğin açık rıza metninin sürümü ve tarihi.",
             "• Okul bilgisi: öğrenci numaran e-posta adresinin parçası olduğundan işlenir; birim, bölüm kodu, giriş yılı ve sınıf bu numaradan çıkarılır. Yanlışsa düzeltebilirsin.",
-            "• Profil ve CV: yazdığın ya da yüklediğin CV metni, hedeflediğin ülke, alan ve tarihler gibi tercihler.",
+            "• Profil ve belgeler: yazdığın ya da yüklediğin CV metni; yüklediğin CV, transkript ve öğrenci belgesi PDF'leri ve bunlardan çıkarılan özet (bölüm, sınıf, not ortalaması, dersler, kayıt durumu); hedeflediğin tarihler, diller ve alanlar gibi tercihler.",
+            "• Gmail bağlantısı (isteğe bağlı): bağlarsan Google hesabının e-posta adresi ve Google'ın verdiği yenileme anahtarı (token).",
             "• Senin için üretilenler: uyum skorları, ATS analizleri, ön yazı ve e-posta taslakları.",
             "• Kullanım ve kredi: kalan krediler, haftalık kullanım sayıları, davet kodun, seni kimin davet ettiği ve kimi davet ettiğin.",
             "• Geri bildirim: yazdığın mesaj ve hangi sayfadan gönderdiğin.",
@@ -446,7 +483,8 @@
           "h": "Neden işliyoruz ve hukuki sebep",
           "p": [
             "• Hizmeti sunmak (KVKK md. 5/2-c, sözleşmenin kurulması ve ifası): hesabını açmak, sana uygun ilanları göstermek, kredileri yönetmek.",
-            "• Yapay zekâ ile CV analizi ve ön yazı üretimi, ve bunun için verinin yurt dışındaki sağlayıcılara aktarılması (md. 5/1 ve md. 9, açık rıza): katılırken işaretlediğin açık rızaya dayanır.",
+            "• Yapay zekâ ile CV ve belge analizi, uygunluk değerlendirmesi ve ön yazı üretimi, ve bunun için verinin yurt dışındaki sağlayıcılara aktarılması (md. 5/1 ve md. 9, açık rıza): katılırken ya da sonra güncel metni onaylarken verdiğin açık rızaya dayanır.",
+            "• Gmail'inde taslak oluşturmak (md. 5/1, açık rıza): yalnızca Google hesabını bağlarsan ve her taslak için onay düğmesine bastığında.",
             "• Güvenlik ve kötüye kullanımı önlemek (md. 5/2-f, meşru menfaat): hız sınırları, askı ve yasak, silinen hesabın yeniden deneme hakkı alamaması.",
             "• Ürünü iyileştirmek (md. 5/2-f, meşru menfaat): kullanım olayları ve geri bildirimler.",
             "Verilerini satmayız, reklam için kullanmayız, profil çıkarıp başkasıyla paylaşmayız."
@@ -455,17 +493,26 @@
         {
           "h": "Yapay zekâ kullanımı",
           "p": [
-            "CV'n ve ön yazı ya da motivasyon metinlerin, analiz ve yazım için Anthropic PBC'nin (ABD) Claude modellerine gönderilir.",
-            "Yapay zekâya yalnızca CV ve bu metinler gider. E-posta adresin, öğrenci numaran ve kullanım kayıtların gönderilmez.",
+            "CV'n, transkriptin, öğrenci belgen ve ön yazı ya da motivasyon metinlerin, okunma, analiz ve yazım için Anthropic PBC'nin (ABD) Claude modellerine gönderilir. PDF'ler bütün hâliyle gönderilir; belgede kimlik numarası, doğum tarihi ya da adres varsa bunlar özete alınmaz ve sonraki işlemlerde kullanılmaz. Mümkünse bunları içermeyen bir belge yükle.",
+            "Bunların dışında yapay zekâya bir şey gitmez: e-posta adresin, Gmail'indeki iletiler ve kullanım kayıtların gönderilmez.",
             "Anthropic'in ticari API koşullarına göre API üzerinden gönderilen veriler modellerini eğitmek için kullanılmaz; sağlayıcılar veriyi kendi koşullarındaki süre boyunca güvenlik amacıyla saklayabilir.",
             "Yapay zekâ çıktıları hatalı olabilir. Uyum skoru ve ön yazı birer öneridir; işe alım kararı vermez ve senin adına hiçbir şey göndermez."
+          ]
+        },
+        {
+          "h": "Google (Gmail) bağlantısı",
+          "p": [
+            "Gmail bağlantısı isteğe bağlıdır. Bağlarsan Intern Google'dan yalnızca taslak oluşturma iznini (gmail.compose) ve hangi hesabı bağladığını göstermek için e-posta adresini ister. Bu izinle e-postalarını okuyamayız, senin adına gönderemeyiz, silemeyiz.",
+            "Taslak yalnızca sen bir başvuruda \"Onayla → Gmail taslağı\" düğmesine bastığında, ekranda gördüğün metin ve seçtiğin belgelerle oluşturulur. Göndermek senin elindedir.",
+            "Google'ın verdiği yenileme anahtarı yalnızca sunucuda saklanır; tarayıcıdan okunamaz. Bağlantıyı Belgelerim sayfasından ya da Google hesabının izinler sayfasından (myaccount.google.com/permissions) istediğin an kesebilirsin; kestiğinde ya da hesabını sildiğinde anahtar silinir ve Google'daki izin geri alınır.",
+            "Intern'in Google API'lerinden aldığı bilgileri kullanımı ve başka uygulamalara aktarımı, Sınırlı Kullanım (Limited Use) şartları dahil Google API Hizmetleri Kullanıcı Verisi Politikası'na (Google API Services User Data Policy) uyar. Google'dan gelen veriler reklam için kullanılmaz, satılmaz, yapay zekâ modellerini eğitmek için kullanılmaz ve insanlar tarafından okunmaz."
           ]
         },
         {
           "h": "Kimlere aktarıyoruz",
           "p": [
             "Verilerin yalnızca hizmeti çalıştıran aşağıdaki sağlayıcılara, gerektiği kadar aktarılır. Hepsinin sunucuları yurt dışında olabilir; aktarım KVKK md. 9 kapsamında açık rızana dayanır.",
-            "• Google LLC (Firebase Authentication, Firestore, Hosting): hesap, giriş ve bütün kayıtların saklanması.",
+            "• Google LLC (Firebase Authentication, Firestore, Hosting; bağlarsan Gmail API): hesap, giriş, bütün kayıtların saklanması ve Gmail taslakları.",
             "• Cloudflare, Inc. (Workers): sunucu kodu ve sırlar; istekler bu altyapı üzerinden geçer.",
             "• Anthropic PBC: yalnızca yukarıda yazılan yapay zekâ işlemleri için.",
             "Yasal bir zorunluluk olursa yetkili kamu kurumlarıyla da paylaşabiliriz. Bunun dışında kimseyle paylaşmayız."
@@ -475,7 +522,7 @@
           "h": "Ne kadar saklıyoruz",
           "p": [
             "Verilerin hesabın açık olduğu sürece saklanır. Hesabını profil sayfasından istediğin an kalıcı olarak silebilirsin.",
-            "Silme anında hesabın, profilin, CV'n, analizlerin, ön yazıların, yapay zekâ kullanım kayıtların, olayların, geri bildirimlerin, davet kodların ve sayaçların silinir. Başkalarının kayıtlarında senin adına tutulan izler de temizlenir.",
+            "Silme anında hesabın, profilin, CV'n ve yüklediğin belgeler, analizlerin, ön yazıların, yapay zekâ kullanım kayıtların, olayların, geri bildirimlerin, davet kodların ve sayaçların silinir; Gmail bağlantın varsa anahtar silinir ve Google'daki izin geri alınır. Başkalarının kayıtlarında senin adına tutulan izler de temizlenir. Gmail'inde oluşturulmuş taslaklar senin hesabındadır, onları sen silersin.",
             "Yalnızca şu kalır: e-posta adresinin geri çevrilemeyen bir özeti ile \"yasaklı mı\" ve \"deneme hakkını kullandı mı\" bilgisi. Bu, silip yeniden kaydolarak yasağı ya da deneme kotasını aşmayı önlemek içindir; adını, CV'ni ya da e-posta adresini içermez.",
             "Sağlayıcıların kendi yedekleri ve kayıtları, kendi koşullarındaki süre sonunda silinir."
           ]
@@ -515,13 +562,13 @@
       ]
     },
     "terms": {
-      "updated": "5 Aralık 2026",
+      "updated": "6 Aralık 2026",
       "intro": "Bu koşullar Intern'i kullanman için geçerlidir. Hesap açarak bunları kabul etmiş olursun. Intern şu an davetle girilen, ücretsiz bir kapalı betadır; bu yüzden özellikler ve sınırlar sık değişebilir.",
       "sections": [
         {
           "h": "Hizmet",
           "p": [
-            "Intern, staj ilanlarını farklı kaynaklardan toplar, CV'ne göre uyum skoru hesaplar, ön yazı ve başvuru e-postası taslağı hazırlamana yardım eder. Intern bir işe alım ajansı ya da işveren değildir; başvurular işverenin kendi sitesinde ya da senin e-postandan yapılır.",
+            "Intern, staj ilanlarını farklı kaynaklardan toplar, CV'ne göre uyum skoru hesaplar, ön yazı ve başvuru e-postası taslağı hazırlamana yardım eder; istersen taslağı kendi Gmail'inde açar. Intern bir işe alım ajansı ya da işveren değildir; başvurular işverenin kendi sitesinde ya da senin e-postandan, senin göndermenle yapılır.",
             "Hizmet Muhammet Kaan Doğru tarafından bireysel olarak geliştirilir ve işletilir; Bursa Uludağ Üniversitesi'nin resmî hizmeti değildir."
           ]
         },
@@ -566,7 +613,7 @@
         {
           "h": "İçeriğin",
           "p": [
-            "Yüklediğin CV ve yazdığın metinler senindir. Bize yalnızca hizmeti sunmak için gereken ölçüde (saklamak, analiz etmek, yapay zekâya göndermek, sana göstermek) kullanma izni verirsin. Hesabını silince bu izin de biter. Sana üretilen ön yazıları dilediğin gibi kullanabilirsin."
+            "Yüklediğin CV, transkript, öğrenci belgesi ve yazdığın metinler senindir. Bize yalnızca hizmeti sunmak için gereken ölçüde (saklamak, analiz etmek, yapay zekâya göndermek, sana göstermek, onayladığında Gmail taslağına eklemek) kullanma izni verirsin. Yalnızca sana ait belgeleri yükleyebilirsin. Hesabını silince bu izin de biter. Sana üretilen ön yazıları dilediğin gibi kullanabilirsin."
           ]
         },
         {

@@ -7,7 +7,7 @@ import { refreshToken, useAuth } from '../auth';
 import { forget, keys, recall, remember } from '../storage';
 
 // Sunucudaki CONSENT_VERSION ile aynı olmalı; metin değişirse ikisi birlikte değişir.
-export const CONSENT_VERSION = '2026-11-26';
+export const CONSENT_VERSION = '2026-12-06';
 
 export default function Join() {
   const { t } = useTranslation();

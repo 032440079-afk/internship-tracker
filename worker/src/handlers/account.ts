@@ -4,6 +4,7 @@
  * Belge depolama (Faz 8) eklenince onun dosyaları da burada silinecek.
  * Bir adım başarısız olursa hata döner ve kullanıcı yeniden deneyebilir (Auth en son silinir).
  */
+import { disconnectUser } from '../apply/google.js';
 import { serverTime } from '../google/firestore.js';
 import type { Ctx } from '../lib/context.js';
 import { requireUser } from '../lib/guard.js';
@@ -35,6 +36,9 @@ export async function deleteUserData(ctx: Ctx, uid: string, email: string) {
       banned: user.get('abuse.banned') === true, trialUsed: true, at: serverTime(),
     }, { merge: true }).commit();
   }
+  // Gmail bağlantısı: Google'da izin geri alınır, token silinir
+  await disconnectUser(ctx.db, uid);
+  await deleteWhere(ctx, 'googleStates', 'uid', uid);
   await ctx.db.recursiveDelete(`users/${uid}`);
   await deleteWhere(ctx, 'aiUsage', 'uid', uid);
   await deleteWhere(ctx, 'events', 'uid', uid);

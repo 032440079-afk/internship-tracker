@@ -102,7 +102,7 @@
     "codeInvalid": "This invite code is invalid or used up.",
     "signInFirst": "Have an account? Sign in",
     "consentLabel": "Explicit consent",
-    "consent": "I agree that my CV and profile information will be processed for job matching and cover letter generation and sent to an AI service (Anthropic, Claude) for this purpose, and that the documents I upload will be stored in my account.",
+    "consent": "I agree that my CV, transcript, student certificate and profile information will be processed for job matching, eligibility checks and cover letter generation and sent to an AI service abroad (Anthropic, Claude) for this purpose, and that the documents I upload will be stored in my account.",
     "readPrivacy": "Read the privacy policy",
     "submit": "Join",
     "joining": "Joining…",
@@ -185,11 +185,11 @@
     "invalid_email": "Enter a valid email address.",
     "ai_busy": "The AI service is busy right now; try again in a minute.",
     "need_url_or_text": "A listing link or at least a few paragraphs of listing text is needed.",
-    "cv_missing": "First save your CV text under 'My details and CV'.",
+    "cv_missing": "Upload your CV in My documents first.",
     "page_unreadable": "This page couldn't be read; copy and paste the listing text.",
     "bad_url": "Enter a valid link.",
-    "gmail_not_configured": "Gmail isn't connected (worker/scripts/google-oauth.mjs).",
-    "gmail_auth_failed": "Gmail permission is invalid; run the google-oauth script again.",
+    "gmail_not_configured": "Gmail is not connected.",
+    "gmail_auth_failed": "Gmail permission is invalid; reconnect your Google account.",
     "gmail_draft_failed": "The Gmail draft couldn't be created.",
     "cv_not_found": "The CV on Drive wasn't found (CV_DRIVE_FILE_ID).",
     "bad_email": "The recipient email address is invalid.",
@@ -202,12 +202,19 @@
     "ai_refused": "The AI didn't answer this request.",
     "cv_not_pdf": "The file is not a valid PDF.",
     "cv_too_large": "The PDF is larger than 4 MB.",
-    "bad_doc_kind": "Unknown document type."
+    "bad_doc_kind": "Unknown document type.",
+    "no_credits": "You have no credits left for this.",
+    "weekly_limit": "You reached this week's limit; it resets on Monday.",
+    "google_not_connected": "Connect your Google account in My documents first.",
+    "google_reconnect": "Google permission was revoked or expired; reconnect in My documents.",
+    "google_not_configured": "The Gmail connection is not open yet.",
+    "name_missing": "Add your name or signature in My documents first.",
+    "consent_update_required": "Accept the current consent text to continue."
   },
   "feedbackSent": "Thanks, got it!",
   "feedbackSignIn": "Sign in to send feedback.",
   "assistant": {
-    "lead": "Paste a listing: Erasmus+ eligibility and CV fit are scored, an email and cover letter are drafted. When you approve, a Gmail draft with your CV opens; sending is up to you.",
+    "lead": "Paste a listing: Erasmus+ eligibility and CV fit are scored, an email and cover letter are drafted. When you approve, a draft with your CV opens in your own Gmail; sending is up to you.",
     "profile": "My details and CV",
     "cvReady": "CV ready",
     "cvMissing": "CV text missing",
@@ -215,10 +222,10 @@
     "department": "Department",
     "cvText": "CV text (filled from the PDF, editable)",
     "facts": "Extra facts for cover letters",
-    "factsHint": "E.g. I founded Docka Marine; in the US I ... Only true facts: the AI never goes beyond them.",
+    "factsHint": "E.g. I chaired a club, I was responsible for ... in a project. Only true facts: the AI never goes beyond them.",
     "signature": "Signature",
-    "driveOk": "Your CV will be attached to drafts (the uploaded PDF, else the Drive file).",
-    "driveMissing": "No CV uploaded and no CV_DRIVE_FILE_ID: drafts are created without a CV.",
+    "driveOk": "Your uploaded CV will be attached to drafts.",
+    "driveMissing": "No CV uploaded: drafts are created without a CV.",
     "save": "Save",
     "new": "New listing",
     "hostType": "Type",
@@ -333,7 +340,36 @@
       "enrolled": "Enrolled student",
       "notEnrolled": "Not an enrolled student",
       "studentNo": "Student no.",
-      "issued": "Issued"
+      "issued": "Issued",
+      "aiNotice": "Documents are sent to Anthropic's Claude model to be read and are stored in your account. ID numbers, dates of birth and addresses are not taken into the summary; if you can, upload a version without them."
+    },
+    "documentsLead": "Upload your documents once: application emails, cover letters and the eligibility check are prepared from them.",
+    "credits": "Left: {{ats}} listing analyses, {{coverLetters}} emails and cover letters.",
+    "creditsUnlimited": "Admin account: no credits are used.",
+    "costHint": "Each analysis uses 1 listing analysis, each draft 1 cover letter. If the AI fails, the credit is returned.",
+    "needCv": "Upload your CV before analysing.",
+    "empty": "No applications yet. Press \"Apply with Claude\" on the Internships page or paste a listing link above.",
+    "deadline": "Your university's application deadline (optional, mentioned in the email)",
+    "google": {
+      "title": "Gmail connection",
+      "why": "The draft you approve opens in your own Gmail with your CV attached. Intern only asks for permission to create drafts: it cannot read, send or delete your email. You can disconnect at any time.",
+      "connect": "Connect your Google account",
+      "disconnect": "Disconnect",
+      "connected": "Connected: {{email}}",
+      "unavailable": "The Gmail connection is not open yet. You can copy the draft and send it yourself.",
+      "fallback": "Admin account: the founder's Gmail connection is used.",
+      "needed": "Connect your Google account before sending a draft to Gmail.",
+      "result": {
+        "ok": "Your Google account is connected.",
+        "denied": "Permission was not given; nothing was connected.",
+        "scope": "Not connected because the Gmail drafts permission was unticked. Try again and leave the box ticked.",
+        "failed": "The Google connection failed; try again."
+      }
+    },
+    "consentUpdate": {
+      "title": "The consent text has been updated",
+      "text": "Your transcript and student certificate are now sent to AI too, and drafts can be opened in your Gmail. Accept the current text to continue.",
+      "accept": "I have read it and agree"
     }
   },
   "jobs": {
@@ -417,7 +453,7 @@
   "legal": {
     "updated": "Last updated: {{date}}",
     "privacy": {
-      "updated": "5 December 2026",
+      "updated": "6 December 2026",
       "intro": "This is the privacy notice required by Article 10 of the Turkish Personal Data Protection Law No. 6698 (KVKK). It explains which of your data Intern processes and why, who receives it, how long it is kept and what your rights are. Intern is currently a free, invite-only closed beta for Bursa Uludağ University students.",
       "sections": [
         {
@@ -432,7 +468,8 @@
           "p": [
             "• Account: your school email address, sign-in and join times, and the version and date of the consent text you accepted.",
             "• School details: your student number is part of your email address, so it is processed; your unit, department code, entry year and year of study are derived from it. You can correct them if they are wrong.",
-            "• Profile and CV: the CV text you write or upload, and preferences such as target countries, fields and dates.",
+            "• Profile and documents: the CV text you write or upload; the CV, transcript and student certificate PDFs you upload and the summary taken from them (department, year, GPA, courses, enrolment status); preferences such as target dates, languages and fields.",
+            "• Gmail connection (optional): if you connect it, your Google account's email address and the refresh token Google issues.",
             "• What we generate for you: fit scores, ATS analyses, cover letter and email drafts.",
             "• Usage and credits: remaining credits, weekly usage counts, your invite code, who invited you and whom you invited.",
             "• Feedback: the message you write and the page you sent it from.",
@@ -446,7 +483,8 @@
           "h": "Why we process it, and the legal basis",
           "p": [
             "• To provide the service (KVKK Art. 5/2-c, performance of a contract): opening your account, showing matching internships, managing credits.",
-            "• AI analysis of your CV and cover letter generation, including transfer of that data to providers abroad (Art. 5/1 and Art. 9, explicit consent): based on the consent you gave when joining.",
+            "• AI analysis of your CV and documents, eligibility checks and cover letter generation, including transfer of that data to providers abroad (Art. 5/1 and Art. 9, explicit consent): based on the consent you gave when joining or later when accepting the current text.",
+            "• Creating drafts in your Gmail (Art. 5/1, explicit consent): only if you connect your Google account and each time you press the approve button.",
             "• Security and abuse prevention (Art. 5/2-f, legitimate interest): rate limits, suspensions and bans, and preventing deleted accounts from getting a new trial.",
             "• Improving the product (Art. 5/2-f, legitimate interest): usage events and feedback.",
             "We do not sell your data, use it for advertising or share profiles of you with anyone."
@@ -455,17 +493,26 @@
         {
           "h": "Use of AI",
           "p": [
-            "Your CV and your cover letter or motivation texts are sent to Claude models of Anthropic PBC (USA) for analysis and writing.",
-            "Only your CV and these texts are sent to AI. Your email address, student number and usage records are not.",
+            "Your CV, transcript, student certificate and cover letter or motivation texts are sent to Claude models of Anthropic PBC (USA) to be read, analysed and written. PDFs are sent whole; if a document contains an ID number, date of birth or address, these are not taken into the summary or used afterwards. If you can, upload a version without them.",
+            "Nothing else is sent to AI: not your email address, not any message in your Gmail, not your usage records.",
             "Under Anthropic's commercial API terms, data sent through the API is not used to train its models; providers may keep it for the period in their terms for safety purposes.",
             "AI output can be wrong. Fit scores and cover letters are suggestions; they make no hiring decision and nothing is sent on your behalf."
+          ]
+        },
+        {
+          "h": "Google (Gmail) connection",
+          "p": [
+            "The Gmail connection is optional. If you connect it, Intern asks Google only for permission to create drafts (gmail.compose) and for your email address, to show which account is connected. With this permission we cannot read, send or delete your email.",
+            "A draft is created only when you press \"Approve → Gmail draft\" on an application, with the text you see on screen and the documents you chose. Sending is up to you.",
+            "The refresh token Google issues is stored only on the server; it cannot be read from the browser. You can disconnect at any time on the My documents page or in your Google account's permissions page (myaccount.google.com/permissions); when you disconnect or delete your account, the token is deleted and the permission is revoked at Google.",
+            "Intern's use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements. Data from Google is not used for advertising, is not sold, is not used to train AI models and is not read by humans."
           ]
         },
         {
           "h": "Who receives your data",
           "p": [
             "Your data goes only to the providers below that run the service, and only as far as needed. Their servers may be outside Turkey; the transfer relies on your explicit consent under KVKK Art. 9.",
-            "• Google LLC (Firebase Authentication, Firestore, Hosting): accounts, sign-in and storage of all records.",
+            "• Google LLC (Firebase Authentication, Firestore, Hosting; Gmail API if you connect it): accounts, sign-in, storage of all records and Gmail drafts.",
             "• Cloudflare, Inc. (Workers): server code and secrets; requests pass through this infrastructure.",
             "• Anthropic PBC: only for the AI processing described above.",
             "If the law requires it, we may share data with competent public authorities. We share it with no one else."
@@ -475,7 +522,7 @@
           "h": "How long we keep it",
           "p": [
             "Your data is kept while your account is open. You can permanently delete your account at any time from your profile page.",
-            "Deletion removes your account, profile, CV, analyses, cover letters, AI usage log, events, feedback, invite codes and counters. Traces of you kept in other people's records are cleaned up too.",
+            "Deletion removes your account, profile, CV and uploaded documents, analyses, cover letters, AI usage log, events, feedback, invite codes and counters; if Gmail is connected, the token is deleted and the permission is revoked at Google. Traces of you kept in other people's records are cleaned up too. Drafts already created in your Gmail are in your own account; you delete those yourself.",
             "Only this remains: an irreversible hash of your email address with a \"banned\" and a \"trial used\" flag. This stops people from deleting and re-registering to get around a ban or the trial quota; it does not contain your name, CV or email address.",
             "Providers' own backups and logs are deleted at the end of the periods in their terms."
           ]
@@ -515,13 +562,13 @@
       ]
     },
     "terms": {
-      "updated": "5 December 2026",
+      "updated": "6 December 2026",
       "intro": "These terms apply to your use of Intern. By creating an account you accept them. Intern is currently a free, invite-only closed beta, so features and limits may change often.",
       "sections": [
         {
           "h": "The service",
           "p": [
-            "Intern collects internship listings from various sources, calculates a fit score against your CV, and helps you prepare cover letters and application emails. Intern is not a recruitment agency or an employer; applications are made on the employer's own site or from your own email.",
+            "Intern collects internship listings from various sources, calculates a fit score against your CV, and helps you prepare cover letters and application emails; if you want, it opens the draft in your own Gmail. Intern is not a recruitment agency or an employer; applications are made on the employer's own site or from your own email, sent by you.",
             "The service is built and run by Muhammet Kaan Doğru as an individual; it is not an official service of Bursa Uludağ University."
           ]
         },
@@ -566,7 +613,7 @@
         {
           "h": "Your content",
           "p": [
-            "The CV you upload and the texts you write remain yours. You give us permission to use them only as needed to provide the service (storing, analysing, sending to AI, showing them to you). The permission ends when you delete your account. You may use the cover letters generated for you as you like."
+            "The CV, transcript, student certificate and texts you upload or write remain yours. You give us permission to use them only as needed to provide the service (storing, analysing, sending to AI, showing them to you, adding them to a Gmail draft when you approve). Only upload documents that are your own. The permission ends when you delete your account. You may use the cover letters generated for you as you like."
           ]
         },
         {

@@ -9,7 +9,8 @@ export const REGION = 'europe-west1';
 export const MAX_INSTANCES = 10;
 
 // Açık rıza metninin sürümü. Metin değişirse bu değişir ve kullanıcıdan yeniden onay istenir.
-export const CONSENT_VERSION = '2026-11-26';
+// 2026-12-06: belgeler (transkript, öğrenci belgesi) AI'a gidiyor ve Gmail bağlantısı eklendi
+export const CONSENT_VERSION = '2026-12-06';
 
 export const BETA = {
   /** Yeni üyenin deneme kotası (kullanıcı kararı, 2026-11-14) */
@@ -35,7 +36,7 @@ export const RATE_LIMITS = {
   track: { limit: 120, windowSec: 60 },
   profile: { limit: 30, windowSec: 3600 },
   invites: { limit: 30, windowSec: 60 },
-  // Başvuru asistanı (yalnızca kurucu): her analiz 2, her taslak 1 AI çağrısı; saatte 60 işlem yeterli
+  // Başvuru asistanı (bütün üyeler; asıl sınır kredi): her analiz 2, her taslak 1-2 AI çağrısı; saatte 60 işlem yeterli
   assistant: { limit: 60, windowSec: 3600 },
 } as const;
 export type RateKey = keyof typeof RATE_LIMITS;

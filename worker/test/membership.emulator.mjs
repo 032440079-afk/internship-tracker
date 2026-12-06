@@ -8,7 +8,7 @@ const adminDb = { doc: (p) => ({ get: () => db.get(p), set: (d) => db.batch().se
   collection: (c) => ({ where: (f, _op, v) => ({ get: async () => { const docs = await db.where(c, f, v); return { size: docs.length, docs }; } }) }) };
 const adminAuth = { getUser: async (uid) => { const u = await auth.getUser(uid); if (!u) throw new Error('yok'); return u; },
   setCustomUserClaims: (uid, c) => auth.setCustomUserClaims(uid, c) };
-const CONSENT = '2026-11-26';
+const CONSENT = '2026-12-06';
 
 let adminU, a, c, adminCode, aCode;
 
