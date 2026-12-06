@@ -30,8 +30,15 @@ RETRY_DAYS = 14          # basarisiz ilan bu kadar gun sonra (en fazla MAX_TRIES
 MAX_TRIES = 2
 MAX_API_ERRORS = 5       # ust uste bu kadar Worker hatasi (ornegin yanlis anahtar): bu gecelik dur
 ROBOTS_AGENT = "InternBot"
-# Ozete eklenen alanlar (web/src/pages/Jobs.tsx JobSummary ile ayni adlar)
-FIELDS = ("requirements", "preferred", "deadline", "start", "durationMonths", "durationMaxMonths", "language")
+# Kayit bicimi: 1 = nitelikler tek liste (Turkce istenirdi ama Almanca ilanlarda cogu cevrilmeden kaliyordu),
+# 2 = nitelikler iki dilde (site dili ne ise o gosterilir). Eski surumdeki "ok" kayitlar yeniden islenir.
+VERSION = 2
+# Worker'in dondurdugu ve kaydedilen alanlar
+PARSED = ("requirementsTr", "requirementsEn", "preferredTr", "preferredEn", "deadline", "start", "durationMonths",
+          "durationMaxMonths", "language")
+# Ozete eklenen alanlar (web/src/pages/Jobs.tsx JobSummary ile ayni adlar); requirements/preferred surum 1 kayitlari icin,
+# yeniden islenene kadar gosterilir
+FIELDS = PARSED + ("requirements", "preferred")
 
 
 class Robots:
@@ -62,7 +69,7 @@ def _due(doc: dict | None, now: datetime) -> bool:
     if not doc:
         return True
     if doc.get("status") == "ok":
-        return False
+        return doc.get("v", 1) < VERSION
     tried = doc.get("checkedAt")
     if doc.get("tries", 1) >= MAX_TRIES or not isinstance(tried, datetime):
         return False
@@ -167,8 +174,8 @@ def enrich(jobs: list[dict], limit: int = DEFAULT_LIMIT) -> dict:
                 col.document(j["id"]).set({**base, "status": "not_ad"})
                 stats["not_ad"] += 1
                 continue
-            col.document(j["id"]).set({**base, "status": "ok", "closed": bool(res.get("closed")),
-                                       **{k: res.get(k) for k in FIELDS}})
+            col.document(j["id"]).set({**base, "status": "ok", "v": VERSION, "closed": bool(res.get("closed")),
+                                       **{k: res.get(k) for k in PARSED}})
             stats["ok"] += 1
     print(f"[job_enrich] {len(todo)} ilan islendi: {stats}")
     return stats

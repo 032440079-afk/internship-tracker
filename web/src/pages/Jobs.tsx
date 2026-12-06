@@ -31,7 +31,8 @@ export function normUrl(u: string): string {
   } catch { return u.trim().toLowerCase(); }
 }
 const VERDICT_CLASS: Record<Verdict, string> = { fit: 'b-hi', ask: 'b-mid', no: 'b-lo' };
-interface CvMatch { score: number; met: number; total: number; missing: string[] }
+// missing Türkçe, missingEn İngilizce (eski kayıtlarda yalnızca missing vardı ve ilan dilindeydi)
+interface CvMatch { score: number; met: number; total: number; missing: string[]; missingEn?: string[] }
 async function urlHash(u: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.trim()));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
@@ -53,8 +54,13 @@ export interface JobSummary {
   language?: string | null; // ilan metninin dili, ISO 639-1 (de, en, fr…)
   durationMonths?: number | null; // önerilen/istenen staj süresi; aralık verilmişse alt sınır
   durationMaxMonths?: number | null; // aralığın üst sınırı (ör. 3–6 ay); tek değerse yok
-  // İlanın aradığı ve "tercih sebebi" saydığı nitelikler. İlan hangi dilde olursa olsun TÜRKÇE saklanır
-  // (toplayıcı çevirir); kullanıcı Almanca/Fransızca ilanı da anlasın.
+  // İlanın aradığı ve "tercih sebebi" saydığı nitelikler, ilan hangi dilde olursa olsun Türkçe ve İngilizce
+  // (gece hattı çevirir); site dili ne ise o gösterilir. Eskiden tek liste vardı ve Almanca ilanlarda çoğu
+  // çevrilmeden kalıyordu; requirements/preferred yalnızca yeniden işlenmemiş eski kayıtlarda kalır.
+  requirementsTr?: string[] | null;
+  requirementsEn?: string[] | null;
+  preferredTr?: string[] | null;
+  preferredEn?: string[] | null;
   requirements?: string[] | null;
   preferred?: string[] | null;
   source?: string | null;
@@ -171,7 +177,7 @@ export default function Jobs() {
         const m = new Map<string, CvMatch>();
         for (const d of snap.docs) {
           const x = d.data();
-          if (typeof x.score === 'number') m.set(d.id, { score: x.score, met: x.met ?? 0, total: x.total ?? 0, missing: Array.isArray(x.missing) ? x.missing : [] });
+          if (typeof x.score === 'number') m.set(d.id, { score: x.score, met: x.met ?? 0, total: x.total ?? 0, missing: Array.isArray(x.missing) ? x.missing : [], missingEn: Array.isArray(x.missingEn) ? x.missingEn : undefined });
         }
         setCvMatches(m);
       })
@@ -366,10 +372,11 @@ export default function Jobs() {
                 {j.source && <span className="chip">{j.source}</span>}
               </div>
             )}
-            {/* Eski panodaki "Eksik: …" etiketleri: gece hattı şartı en fazla 40 karakter saklar, kesilmişse … eklenir */}
+            {/* Eski panodaki "Eksik: …" etiketleri, site dilinde: gece hattı şartı en fazla 40 karakter saklar,
+                kesilmişse … eklenir */}
             {cm && cm.missing.length > 0 && (
               <div className="chips">
-                {cm.missing.map((m) => (
+                {(i18n.language.startsWith('en') && cm.missingEn?.length ? cm.missingEn : cm.missing).map((m) => (
                   <span key={m} className="chip missing">{t('jobs.missingReq', { text: m.length >= 40 ? `${m}…` : m })}</span>
                 ))}
               </div>
@@ -413,13 +420,18 @@ export default function Jobs() {
 
 /**
  * Aranan nitelikler ve tercih sebepleri. Asistanda analiz edilmiş ilanda CV'deki karşılığıyla (✓ var, ~ kısmen,
- * ✗ yok) gösterilir; analiz yoksa ilan özetindeki Türkçe listeler. İkisi de yoksa bölüm hiç çıkmaz.
+ * ✗ yok) gösterilir; analiz yoksa ilan özetindeki, site dilindeki listeler. İkisi de yoksa bölüm hiç çıkmaz.
  */
 function Qualifications({ job, analysis }: { job: JobSummary; analysis?: Analysis }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const en = i18n.language.startsWith('en');
+  const pick = (tr?: string[] | null, eng?: string[] | null, old?: string[] | null) =>
+    ((en ? eng : tr)?.length ? (en ? eng : tr) : old) ?? [];
   const fromAnalysis = analysis && analysis.requirements.length > 0;
-  const must = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'must') : (job.requirements ?? []).map((text) => ({ text }));
-  const nice = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'nice') : (job.preferred ?? []).map((text) => ({ text }));
+  const must = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'must')
+    : pick(job.requirementsTr, job.requirementsEn, job.requirements).map((text) => ({ text }));
+  const nice = fromAnalysis ? analysis.requirements.filter((r) => r.kind === 'nice')
+    : pick(job.preferredTr, job.preferredEn, job.preferred).map((text) => ({ text }));
   if (!must.length && !nice.length) return null;
   const list = (items: { text: string; status?: ReqStatus }[]) => (
     <ul className="quals">

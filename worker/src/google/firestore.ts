@@ -17,7 +17,7 @@ export const inc = (n: number) => new Sentinel('inc', n);
 export const serverTime = () => new Sentinel('time');
 export const arrayUnion = (...v: unknown[]) => new Sentinel('union', v);
 
-interface FsValue { [k: string]: unknown }
+export interface FsValue { [k: string]: unknown }
 
 export function encode(v: unknown): FsValue {
   if (v === null || v === undefined) return { nullValue: null };
@@ -46,7 +46,7 @@ export function decode(v: FsValue): unknown {
   if ('referenceValue' in v) return v.referenceValue;
   return null;
 }
-function decodeFields(f: Record<string, FsValue>): Data {
+export function decodeFields(f: Record<string, FsValue>): Data {
   return Object.fromEntries(Object.entries(f).map(([k, v]) => [k, decode(v)]));
 }
 
