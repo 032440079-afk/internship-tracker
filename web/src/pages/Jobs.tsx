@@ -170,14 +170,23 @@ export default function Jobs() {
   useEffect(() => {
     if (!user || !isAdmin) return;
     let alive = true;
+    // Önce tek belgelik özet (matches/_index): eskiden her açılışta bütün koleksiyon (~1300 okuma) okunuyordu ve
+    // günlük okuma kotası doldu. Özet henüz yazılmamışsa koleksiyona düşülür.
     firebase()
-      .then(({ db }) => getDocs(collection(db, 'matches')))
-      .then((snap) => {
+      .then(async ({ db }) => {
+        const idx = await getDoc(doc(db, 'matches', '_index'));
+        if (idx.exists()) return Object.entries((idx.data().items ?? {}) as Record<string, Record<string, unknown>>);
+        const snap = await getDocs(collection(db, 'matches'));
+        return snap.docs.map((d) => [d.id, d.data()] as [string, Record<string, unknown>]);
+      })
+      .then((rows) => {
         if (!alive) return;
         const m = new Map<string, CvMatch>();
-        for (const d of snap.docs) {
-          const x = d.data();
-          if (typeof x.score === 'number') m.set(d.id, { score: x.score, met: x.met ?? 0, total: x.total ?? 0, missing: Array.isArray(x.missing) ? x.missing : [], missingEn: Array.isArray(x.missingEn) ? x.missingEn : undefined });
+        const arr = (v: unknown) => (Array.isArray(v) ? (v as string[]) : undefined);
+        for (const [id, x] of rows) {
+          if (typeof x.score === 'number') {
+            m.set(id, { score: x.score, met: Number(x.met ?? 0), total: Number(x.total ?? 0), missing: arr(x.missing) ?? [], missingEn: arr(x.missingEn) });
+          }
         }
         setCvMatches(m);
       })
