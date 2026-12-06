@@ -31,7 +31,8 @@ export function normUrl(u: string): string {
   } catch { return u.trim().toLowerCase(); }
 }
 const VERDICT_CLASS: Record<Verdict, string> = { fit: 'b-hi', ask: 'b-mid', no: 'b-lo' };
-interface CvMatch { score: number; met: number; total: number; missing: string[] }
+// missing Türkçe, missingEn İngilizce (eski kayıtlarda yalnızca missing vardı ve ilan dilindeydi)
+interface CvMatch { score: number; met: number; total: number; missing: string[]; missingEn?: string[] }
 async function urlHash(u: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.trim()));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
@@ -176,7 +177,7 @@ export default function Jobs() {
         const m = new Map<string, CvMatch>();
         for (const d of snap.docs) {
           const x = d.data();
-          if (typeof x.score === 'number') m.set(d.id, { score: x.score, met: x.met ?? 0, total: x.total ?? 0, missing: Array.isArray(x.missing) ? x.missing : [] });
+          if (typeof x.score === 'number') m.set(d.id, { score: x.score, met: x.met ?? 0, total: x.total ?? 0, missing: Array.isArray(x.missing) ? x.missing : [], missingEn: Array.isArray(x.missingEn) ? x.missingEn : undefined });
         }
         setCvMatches(m);
       })
@@ -371,10 +372,11 @@ export default function Jobs() {
                 {j.source && <span className="chip">{j.source}</span>}
               </div>
             )}
-            {/* Eski panodaki "Eksik: …" etiketleri: gece hattı şartı en fazla 40 karakter saklar, kesilmişse … eklenir */}
+            {/* Eski panodaki "Eksik: …" etiketleri, site dilinde: gece hattı şartı en fazla 40 karakter saklar,
+                kesilmişse … eklenir */}
             {cm && cm.missing.length > 0 && (
               <div className="chips">
-                {cm.missing.map((m) => (
+                {(i18n.language.startsWith('en') && cm.missingEn?.length ? cm.missingEn : cm.missing).map((m) => (
                   <span key={m} className="chip missing">{t('jobs.missingReq', { text: m.length >= 40 ? `${m}…` : m })}</span>
                 ))}
               </div>

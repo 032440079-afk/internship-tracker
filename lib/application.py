@@ -47,12 +47,13 @@ Rules — follow them strictly:
   Do NOT use: em dashes, "I am writing to express", "excited", "thrilled", "passion", "passionate", "leverage", "delve",
   "dynamic", "fast-paced", "I am confident", "unique opportunity", "perfect fit", "align", "invaluable", "honed",
   "spearhead", "testament", "cutting-edge", "furthermore", "moreover".
-- "requirements": list the posting's 3-8 most important requirements (short, as the posting states them, e.g. "German
-  C1", "SAP experience", "studies in industrial engineering"). Set "met": true ONLY if the CV or the student's note
-  clearly shows it; otherwise false.
+- "requirements": list the posting's 3-8 most important requirements, short. "req" is in English whatever language the
+  posting is in (e.g. "German C1", "SAP experience", "studies in industrial engineering"); "tr" is the same requirement
+  in Turkish (e.g. "Almanca C1", "SAP deneyimi", "endüstri mühendisliği öğrencisi"); never leave German or French words.
+  Set "met": true ONLY if the CV or the student's note clearly shows it; otherwise false.
 Reply ONLY with JSON:
 {"summary": "...", "bullets": {"<id>": "..."}, "skills": {"<id>": "item, item, ..."}, "cover_letter": ["...", "...", "..."],
- "requirements": [{"req": "...", "met": true}]}"""
+ "requirements": [{"req": "...", "tr": "...", "met": true}]}"""
 
 # Asiri yeniden yazimi engellemek icin: CV'de en fazla bu kadar madde degisebilir ve degisen metin orijinaline en az
 # bu oranda benzemeli (kelime bazinda). Boylece CV her ilanda Kaan'in kendi CV'si gibi okunur.
@@ -329,10 +330,15 @@ def _clean_letter(paragraphs: list, corpus_lower: str) -> tuple[list[str], int]:
 
 def _match_score(requirements) -> dict | None:
     """Ilanin temel sartlarindan kacini CV'nin karsiladigi. Kabul olasiligi DEGIL, uygunluk tahmini.
-    {"score": yuzde, "met": n, "total": n, "missing": [...]} veya (en az 3 sart yoksa) None."""
+    {"score": yuzde, "met": n, "total": n, "missing": [Turkce], "missingEn": [Ingilizce]} veya (en az 3 sart yoksa) None.
+    Eskiden eksikler ilandaki dilde (cogu Almanca) yazilirdi; artik site iki dilde gosterir, "missing" Turkce kalir
+    (Telegram bildirimi de onu kullanir)."""
     reqs = [r for r in (requirements or []) if isinstance(r, dict) and str(r.get("req") or "").strip()][:8]
     if len(reqs) < 3:
         return None
     met = sum(1 for r in reqs if r.get("met") is True)
-    missing = [str(r["req"]).strip()[:40] for r in reqs if r.get("met") is not True][:4]
-    return {"score": round(100 * met / len(reqs)), "met": met, "total": len(reqs), "missing": missing}
+    gaps = [r for r in reqs if r.get("met") is not True][:4]
+    missing = [str(r.get("tr") or r["req"]).strip()[:40] for r in gaps]
+    missing_en = [str(r["req"]).strip()[:40] for r in gaps]
+    return {"score": round(100 * met / len(reqs)), "met": met, "total": len(reqs), "missing": missing,
+            "missingEn": missing_en}
