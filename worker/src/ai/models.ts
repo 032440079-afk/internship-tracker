@@ -36,13 +36,17 @@ export const NIM_DEFAULT = 'nvidia/nemotron-3.5-lightning-30b-a3b';
  * thinking: yalnızca NVIDIA modeli için anlamlı (yanıttan önce "düşünür", düşünme de max_tokens'tan yer).
  * Anthropic'e gönderilmez.
  */
-export interface TaskConfig { model: string; maxTokens: number; temperature: number; thinking: boolean }
+/*
+ * structured: Anthropic'te yanıt API tarafında şemaya zorlanır (output_config.format). Eskiden yalnızca talimatta şema
+ * veriliyordu; parseListing'de model ilanların ~%4'ünde alan atlıyor ya da uyduruyordu ve çağrı boşa gidiyordu.
+ */
+export interface TaskConfig { model: string; maxTokens: number; temperature: number; thinking: boolean; structured?: boolean }
 
 export const TASKS = {
   parseJob: { model: HAIKU, maxTokens: 2000, temperature: 0, thinking: false },
   extractRequirements: { model: HAIKU, maxTokens: 2000, temperature: 0, thinking: false },
   // Gece hattı: ilan listesindeki her ilanın sayfasından nitelikler, tarih, süre, dil (handlers/listings.ts)
-  parseListing: { model: HAIKU, maxTokens: 2000, temperature: 0, thinking: false },
+  parseListing: { model: HAIKU, maxTokens: 2000, temperature: 0, thinking: false, structured: true },
   // Admin, bir kez: eski CV uyum kayıtlarındaki eksik maddelerini iki dile çevirir (handlers/gaps.ts)
   translateGaps: { model: HAIKU, maxTokens: 6000, temperature: 0, thinking: false },
   parseCv: { model: HAIKU, maxTokens: 4000, temperature: 0, thinking: false },

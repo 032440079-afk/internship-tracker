@@ -60,6 +60,24 @@ interface Reply {
   usage: TokenUsage;
 }
 
+// Structured outputs'un desteklemediği JSON Schema anahtarları (sayı/metin/dizi sınırları, desen). Bunlar API'ye
+// gönderilmez; zod yine istemci tarafında doğrular.
+const UNSUPPORTED = new Set(['$schema', 'minLength', 'maxLength', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
+  'multipleOf', 'minItems', 'maxItems', 'pattern', 'format']);
+
+/** zod şemasını structured outputs'un kabul ettiği JSON Schema'ya çevirir: her nesne additionalProperties:false. */
+export function apiSchema(schema: z.ZodType): Record<string, unknown> {
+  const clean = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(clean);
+    if (!v || typeof v !== 'object') return v;
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) if (!UNSUPPORTED.has(k)) out[k] = clean(x);
+    if (out.type === 'object' || out.properties) out.additionalProperties = false;
+    return out;
+  };
+  return clean(z.toJSONSchema(schema, { target: 'draft-7' })) as Record<string, unknown>;
+}
+
 export interface Built { provider: ProviderName; model: string; body: Record<string, unknown> }
 
 export function buildBody(args: RunInput<z.ZodType | undefined>, env: Env): Built {
@@ -84,7 +102,10 @@ export function buildBody(args: RunInput<z.ZodType | undefined>, env: Env): Buil
         // Bu modellerde düşünme hep açık ve max_tokens'tan pay alır: tavan yükseltildi (ödenen yalnızca kullanılan),
         // derinlik effort ile ayarlanır (düşünme gerektirmeyen ayrıştırma görevleri low).
         max_tokens: Math.max(cfg.maxTokens, 16_000),
-        output_config: { effort: cfg.thinking ? 'medium' : 'low' },
+        output_config: {
+          effort: cfg.thinking ? 'medium' : 'low',
+          ...('structured' in cfg && cfg.structured && args.schema ? { format: { type: 'json_schema', schema: apiSchema(args.schema) } } : {}),
+        },
         system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
         messages: [{ role: 'user', content }],
       },
