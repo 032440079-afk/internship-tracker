@@ -17,24 +17,41 @@ import type { UsageRecord } from '../ai/usage.js';
 /** Sayfa metninin AI'a giden en fazla uzunluğu: ilan gövdesi buna sığar, menü ve alt bilgi kesilir */
 export const MAX_TEXT = 12_000;
 
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
-const item = z.string().max(200);
+// Sınırlar (madde sayısı, uzunluk, tarih biçimi, süre aralığı) şemada değil tidy()'de uygulanır: eskiden şemadaydı ve
+// model 9 madde yazınca bütün yanıt reddediliyordu. Structured outputs bu sınırları zaten desteklemiyor.
+const item = z.string();
 
 export const ListingSchema = z.object({
   isJobAd: z.boolean().describe('false if the page is not an internship/job ad: login wall, cookie wall, search results, error page, or "this position is no longer available"'),
   closed: z.boolean().describe('true if the page says the position is closed, expired, already filled or no longer available ("Diese Stellenanzeige ist abgelaufen", "Stelle wurde bereits besetzt", "no longer accepting applications"), even when isJobAd is false'),
-  language: z.string().length(2).nullable().describe('ISO 639-1 language the ad itself is written in'),
+  language: z.string().nullable().describe('ISO 639-1 language the ad itself is written in'),
   // Önce İngilizce, sonra ondan Türkçe: Almancadan doğrudan Türkçeye çeviride model kelimeleri Almanca bırakıyordu
-  requirementsEn: z.array(item).max(8).describe('Required qualifications ("you have", "requirements", "Ihr Profil") TRANSLATED INTO ENGLISH, most important first; [] if none'),
-  preferredEn: z.array(item).max(6).describe('Nice-to-have qualifications ("a plus", "preferred", "wünschenswert") TRANSLATED INTO ENGLISH; [] if none'),
-  requirementsTr: z.array(item).max(8).describe('requirementsEn translated into Turkish, same order and count; no German/French words left'),
-  preferredTr: z.array(item).max(6).describe('preferredEn translated into Turkish, same order and count'),
-  deadline: date.describe('Application deadline YYYY-MM-DD, null if not stated'),
-  start: z.string().max(40).nullable().describe('Start date as YYYY-MM-DD if exact, else a short Turkish phrase (e.g. "Mart 2027", "esnek"); null if not stated'),
-  durationMonths: z.number().min(0).max(24).nullable().describe('Minimum (or only) duration in months; weeks / 4.3; null if not stated'),
-  durationMaxMonths: z.number().min(0).max(24).nullable().describe('Maximum duration in months if a range is given, else null'),
+  requirementsEn: z.array(item).describe('Required qualifications ("you have", "requirements", "Ihr Profil") TRANSLATED INTO ENGLISH, most important first; [] if none'),
+  preferredEn: z.array(item).describe('Nice-to-have qualifications ("a plus", "preferred", "wünschenswert") TRANSLATED INTO ENGLISH; [] if none'),
+  requirementsTr: z.array(item).describe('requirementsEn translated into Turkish, same order and count; no German/French words left'),
+  preferredTr: z.array(item).describe('preferredEn translated into Turkish, same order and count'),
+  deadline: z.string().nullable().describe('Application deadline YYYY-MM-DD, null if not stated'),
+  start: z.string().nullable().describe('Start date as YYYY-MM-DD if exact, else a short Turkish phrase (e.g. "Mart 2027", "esnek"); null if not stated'),
+  durationMonths: z.number().nullable().describe('Minimum (or only) duration in months; weeks / 4.3; null if not stated'),
+  durationMaxMonths: z.number().nullable().describe('Maximum duration in months if a range is given, else null'),
 });
 export type Listing = z.infer<typeof ListingSchema>;
+
+const list = (xs: string[], max: number) => xs.map((x) => x.trim().slice(0, 200)).filter(Boolean).slice(0, max);
+const months = (n: number | null) => (n === null || !Number.isFinite(n) || n < 0 || n > 24 ? null : n);
+
+/** Modelin yanıtını sınırlara oturtur: fazla madde kırpılır, biçimi bozuk tarih/dil/süre null olur. */
+export function tidy(l: Listing): Listing {
+  return {
+    ...l,
+    language: l.language && /^[a-z]{2}$/i.test(l.language.trim()) ? l.language.trim().toLowerCase() : null,
+    requirementsEn: list(l.requirementsEn, 8), requirementsTr: list(l.requirementsTr, 8),
+    preferredEn: list(l.preferredEn, 6), preferredTr: list(l.preferredTr, 6),
+    deadline: l.deadline && /^\d{4}-\d{2}-\d{2}$/.test(l.deadline) ? l.deadline : null,
+    start: l.start ? l.start.trim().slice(0, 40) || null : null,
+    durationMonths: months(l.durationMonths), durationMaxMonths: months(l.durationMaxMonths),
+  };
+}
 
 export const LISTING_SYSTEM = `You read the visible text of a web page that should be an internship ad and extract facts for a Turkish job board.
 Use only what the page states. Skip company boilerplate, benefits and legal notices.
@@ -65,10 +82,10 @@ export async function parseListing(req: Request, env: Env, deps: { db?: Firestor
   const jobId = typeof body.jobId === 'string' ? body.jobId.slice(0, 120) : '';
   if (text.length < 200) throw new ApiError('invalid-argument', 'text_too_short');
   try {
-    return await runTask({
+    return tidy(await runTask({
       uid: null, task: 'parseListing', system: LISTING_SYSTEM, input: text.slice(0, MAX_TEXT), schema: ListingSchema,
       meta: { feature: 'jobIndex', jobId },
-    }, { env, db: deps.log ? undefined : (deps.db ?? new Firestore(env)), log: deps.log, fetch: deps.fetch });
+    }, { env, db: deps.log ? undefined : (deps.db ?? new Firestore(env)), log: deps.log, fetch: deps.fetch }));
   } catch (e) {
     throw new ApiError('unavailable', e instanceof AiError ? `ai_${e.reason}` : 'ai_api_error');
   }

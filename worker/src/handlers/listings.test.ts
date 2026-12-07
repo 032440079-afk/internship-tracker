@@ -40,3 +40,30 @@ test('ilan metninden nitelik, tarih, süre ve dil çıkar; çağrı sistem işi 
   expect(logs).toHaveLength(1);
   expect(logs[0]).toMatchObject({ uid: null, task: 'parseListing', ok: true, meta: { feature: 'jobIndex', jobId: 'abc' } });
 });
+
+test('fazla madde kırpılır, bozuk tarih/dil/süre null olur; yanıt reddedilmez', async () => {
+  const many = Array.from({ length: 11 }, (_, i) => `Madde ${i}`);
+  const messy = { ...reply, requirementsTr: many, requirementsEn: many, language: 'German', deadline: '15.01.2027', durationMonths: 60 };
+  const f = (async () => new Response(JSON.stringify({
+    model: 'claude-haiku-5-5', stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(messy) }],
+    usage: { input_tokens: 900, output_tokens: 120 },
+  }))) as unknown as typeof fetch;
+  const out = await parseListing(req({ text: TEXT }), env, { log: async () => {}, fetch: f });
+  expect(out.requirementsTr).toHaveLength(8);
+  expect(out).toMatchObject({ language: null, deadline: null, durationMonths: null });
+});
+
+test('istek structured outputs ile gider: şema API\'nin desteklemediği sınırlar olmadan', async () => {
+  let body: Record<string, any> = {};
+  const f = (async (_u: string, init: RequestInit) => {
+    body = JSON.parse(String(init.body));
+    return new Response(JSON.stringify({ model: 'claude-haiku-5-5', stop_reason: 'end_turn',
+      content: [{ type: 'text', text: JSON.stringify(reply) }], usage: { input_tokens: 1, output_tokens: 1 } }));
+  }) as unknown as typeof fetch;
+  await parseListing(req({ text: TEXT }), env, { log: async () => {}, fetch: f });
+  const fmt = body.output_config.format;
+  expect(fmt.type).toBe('json_schema');
+  expect(fmt.schema.additionalProperties).toBe(false);
+  expect(fmt.schema.required).toContain('isJobAd');
+  expect(JSON.stringify(fmt.schema)).not.toMatch(/maxItems|maxLength|minimum|maximum|pattern|\$schema/);
+});
