@@ -77,6 +77,38 @@ test('Google izni: state tek kullanımlık ve üyeye bağlı; reddedilirse denie
   assert.equal((await callback({ state: 'sahte-state-degeri-1234567', code: 'x' })).headers.get('Location'), 'http://localhost:5173/belgelerim?google=failed');
 });
 
+test('noter onaylı staj belgesi AI\'a gitmeden saklanır, açılır ve silinir; parçalar da gider', async () => {
+  // AI anahtarı yok: yükleme yine başarılı olmalı (belge AI'a gönderilmez, aiUsage kaydı açılmaz)
+  const pdf = Buffer.from('%PDF-1.7 ' + 'n'.repeat(1_000_000)).toString('base64');
+  assert.equal((await call('assistantDocUpload', m.token, { kind: 'gizli', data: pdf })).error, 'bad_doc_kind');
+  const aiCalls = async () => (await db.where('aiUsage', 'uid', m.uid, 50)).length;
+  const before = await aiCalls();
+  const up = await call('assistantDocUpload', m.token, { kind: 'internshipCert', filename: 'staj belgesi.pdf', data: pdf });
+  assert.equal(up.kind, 'internshipCert');
+  assert.deepEqual([up.doc.filename, up.doc.summary, up.doc.attach], ['staj belgesi.pdf', null, false]);
+  assert.equal(await aiCalls(), before);
+  assert.equal((await db.get(`users/${m.uid}/private/internshipCert`)).get('parts'), 2);
+  assert.equal((await db.get(`users/${m.uid}/private/internshipCert_p1`)).exists, true);
+
+  const p = await call('assistantProfileGet', m.token);
+  assert.equal(p.docs.internshipCert.filename, 'staj belgesi.pdf');
+  // Sahibi okuyabilir, başkası okuyamaz
+  assert.equal(await read(`users/${m.uid}/private/internshipCert`, m.token), 200);
+  const other = await user(`baskasi${Date.now()}@ogr.uludag.edu.tr`);
+  assert.equal(await read(`users/${m.uid}/private/internshipCert`, other.token), 403);
+
+  const got = await call('assistantDocGet', m.token, { kind: 'internshipCert' });
+  assert.deepEqual([got.filename, got.data === pdf], ['staj belgesi.pdf', true]);
+
+  assert.deepEqual(await call('assistantDocDelete', m.token, { kind: 'internshipCert' }), { ok: true, kind: 'internshipCert' });
+  assert.equal((await db.get(`users/${m.uid}/private/internshipCert`)).exists, false);
+  assert.equal((await db.get(`users/${m.uid}/private/internshipCert_p1`)).exists, false);
+  assert.equal((await call('assistantProfileGet', m.token)).docs.internshipCert, undefined);
+  assert.equal((await call('assistantDocGet', m.token, { kind: 'internshipCert' })).error, 'doc_missing');
+  // Diğer profil alanlarına dokunulmaz
+  assert.equal((await db.get(`users/${m.uid}`)).get('assistant.name'), 'Deneme Öğrenci');
+});
+
 test('Google token\'ı istemciye kapalı; bağlantıyı kesmek ve hesap silmek token\'ı siler', async () => {
   await set(`googleTokens/${m.uid}`, { uid: m.uid, refreshToken: 'yenileme-deneme', email: 'ogrenci@gmail.com' });
   assert.equal(await read(`googleTokens/${m.uid}`, m.token), 403);

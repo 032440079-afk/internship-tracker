@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { academicContext, checkPdf, CV_MAX_BYTES, splitParts } from './assistant.js';
+import { academicContext, AI_DOC_KINDS, checkPdf, CV_MAX_BYTES, DOC_KINDS, splitParts } from './assistant.js';
 
 const b64 = (s: string) => btoa(s);
 
@@ -40,5 +40,15 @@ describe('transkript ve öğrenci belgesi bağlamı', () => {
     expect(ctx).not.toContain('Internship');
     expect(ctx).toContain('STUDENT CERTIFICATE: active student');
     expect(academicContext({})).toBe('');
+  });
+});
+
+describe('noter onaylı zorunlu staj belgesi', () => {
+  test('belge türlerinde var ama AI\'a giden belgelerde yok', () => {
+    expect(DOC_KINDS).toContain('internshipCert');
+    expect(AI_DOC_KINDS).toEqual(['cv', 'transcript', 'studentCert']);
+  });
+  test('modele giden bağlama girmez', () => {
+    expect(academicContext({ internshipCert: { summary: { name: 'Gizli Ad', note: 'noter' } } } as never)).toBe('');
   });
 });

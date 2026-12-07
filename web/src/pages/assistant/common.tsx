@@ -12,7 +12,8 @@ import { call, errorKey } from '../../api';
 type Check = 'pass' | 'info' | 'warn' | 'fail';
 interface Reason { code: string; check: Check; text: string; weight?: number }
 interface Requirement { text: string; kind: 'must' | 'nice'; status: 'met' | 'partial' | 'missing'; evidence: string | null }
-export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+// Kullanıcının dil seviyesi: CEFR ya da ana dil ('native'). Eskiden ana dil C2 yazılırdı.
+export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'native';
 export interface Criteria {
   availableFrom: string; availableTo: string; languages: Record<string, Cefr>;
   degreeLevel: 'bachelor' | 'master' | 'phd'; fields: string[]; citizenship: string;
@@ -49,10 +50,12 @@ export interface StudentCertSummary {
   name: string | null; school: string | null; department: string | null; degreeLevel: Criteria['degreeLevel'] | null;
   studentNo: string | null; classYear: number | null; enrolled: boolean | null; issueDate: string | null; term: string | null;
 }
-export type DocKind = 'cv' | 'transcript' | 'studentCert';
-export const DOC_KINDS: DocKind[] = ['cv', 'transcript', 'studentCert'];
+export type DocKind = 'cv' | 'transcript' | 'studentCert' | 'internshipCert';
+export const DOC_KINDS: DocKind[] = ['cv', 'transcript', 'studentCert', 'internshipCert'];
+// Noter onaylı zorunlu staj belgesi yapay zekâya gitmez (sunucuda AI_DOC_KINDS): okunmaz, özeti yoktur
+export const AI_DOC_KINDS: DocKind[] = ['cv', 'transcript', 'studentCert'];
 export interface Doc<S> { filename: string; size: number; uploadedAt: string; summary: S; attach: boolean }
-export interface Docs { cv?: Doc<CvProfile>; transcript?: Doc<TranscriptSummary>; studentCert?: Doc<StudentCertSummary> }
+export interface Docs { cv?: Doc<CvProfile>; transcript?: Doc<TranscriptSummary>; studentCert?: Doc<StudentCertSummary>; internshipCert?: Doc<null> }
 export interface Profile {
   cvText: string; facts: string; signature: string; name: string; department: string; deadline: string;
   cvDriveConfigured: boolean; criteria: Criteria; docs: Docs;
@@ -71,13 +74,19 @@ export const fileToBase64 = (f: File) => new Promise<string>((res, rej) => {
   r.readAsDataURL(f);
 });
 
-// Dil listesi düz metin olarak düzenlenir: "en:C1, de:A2"
-export const langsToText = (l: Record<string, Cefr>) => Object.entries(l).map(([k, v]) => `${k}:${v}`).join(', ');
+// Dil listesi düz metin olarak düzenlenir: "tr:ana dil, en:C1, de:A2". Ana dil sitenin dilindeki sözcükle yazılır
+// (nativeWord); okurken iki dildeki karşılıkların hepsi kabul edilir.
+export const langsToText = (l: Record<string, Cefr>, nativeWord = 'native') =>
+  Object.entries(l).map(([k, v]) => `${k}:${v === 'native' ? nativeWord : v}`).join(', ');
+const NATIVE = /^(native|ana ?dil|anadil|mother tongue)$/i;
 export function textToLangs(s: string): Record<string, Cefr> {
   const out: Record<string, Cefr> = {};
   for (const part of s.split(/[,;\n]/)) {
-    const m = part.trim().match(/^([a-zA-Z]{2})\s*[:=]?\s*(A1|A2|B1|B2|C1|C2)$/i);
-    if (m) out[m[1].toLowerCase()] = m[2].toUpperCase() as Cefr;
+    const m = part.trim().match(/^([a-zA-Z]{2})\s*[:=]?\s*(.+)$/);
+    if (!m) continue;
+    const lv = m[2].trim();
+    if (NATIVE.test(lv)) out[m[1].toLowerCase()] = 'native';
+    else if (/^(A1|A2|B1|B2|C1|C2)$/i.test(lv)) out[m[1].toLowerCase()] = lv.toUpperCase() as Cefr;
   }
   return out;
 }
@@ -254,17 +263,19 @@ function HumanizerNote({ h }: { h: Humanizer }) {
   );
 }
 
-export function DocUpload({ kind, doc, busy, disabled, onFile, onAttach, onUseLangs }: {
+export function DocUpload({ kind, doc, busy, disabled, onFile, onAttach, onUseLangs, onView, onDelete }: {
   kind: DocKind; doc: Doc<unknown> | undefined; busy: boolean; disabled: boolean;
   onFile: (f: File) => void; onAttach: (v: boolean) => void; onUseLangs: (l: Record<string, Cefr>) => void;
+  onView: () => void; onDelete: () => void;
 }) {
   const { t } = useTranslation();
+  const ai = AI_DOC_KINDS.includes(kind);
   return (
     <div className="card stack">
       <div className="row between">
         <strong>{t(`assistant.cv.kinds.${kind}`)}</strong>
         <label className="btn ghost small" aria-busy={busy}>
-          {busy ? t('assistant.cv.reading') : doc ? t('assistant.cv.replace') : t('assistant.cv.upload')}
+          {busy ? t(ai ? 'assistant.cv.reading' : 'assistant.cv.saving') : doc ? t('assistant.cv.replace') : t('assistant.cv.upload')}
           <input type="file" accept="application/pdf" className="sr-only" disabled={disabled}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
         </label>
@@ -275,6 +286,11 @@ export function DocUpload({ kind, doc, busy, disabled, onFile, onAttach, onUseLa
             <span className="muted small">{doc.filename} · {Math.round(doc.size / 1024)} KB · {String(doc.uploadedAt).slice(0, 10)}</span>
             <label className="check small"><input type="checkbox" checked={doc.attach} onChange={(e) => onAttach(e.target.checked)} /> {t('assistant.cv.attach')}</label>
           </div>
+          <div className="row">
+            <button type="button" className="btn ghost small" disabled={disabled} onClick={onView}>{t('assistant.cv.view')}</button>
+            <button type="button" className="btn ghost small" disabled={disabled} onClick={onDelete}>{t('assistant.cv.delete')}</button>
+          </div>
+          {!ai && <p className="muted small">{t(`assistant.cv.why.${kind}`)}</p>}
           {kind === 'cv' && <CvSummary cv={doc.summary as CvProfile} onUseLangs={onUseLangs} />}
           {kind === 'transcript' && <TranscriptView tr={doc.summary as TranscriptSummary} />}
           {kind === 'studentCert' && <CertView sc={doc.summary as StudentCertSummary} />}
@@ -328,7 +344,7 @@ function CvSummary({ cv, onUseLangs }: { cv: CvProfile; onUseLangs: (l: Record<s
           {cv.tools.length > 0 && <><dt>{t('assistant.cv.tools')}</dt><dd>{cv.tools.join(', ')}</dd></>}
           {cv.projects.length > 0 && <><dt>{t('assistant.cv.projects')}</dt><dd>{cv.projects.join(' · ')}</dd></>}
           {cv.languages.length > 0 && <><dt>{t('assistant.cv.languages')}</dt><dd>
-            {cv.languages.map((l) => `${l.code.toUpperCase()}${l.level ? ` ${l.level}` : ''}`).join(', ')}
+            {cv.languages.map((l) => `${l.code.toUpperCase()}${l.level ? ` ${l.level === 'native' ? t('assistant.native') : l.level}` : ''}`).join(', ')}
             {Object.keys(langs).length > 0 && <> <button type="button" className="btn ghost small" onClick={() => onUseLangs(langs)}>{t('assistant.cv.useLangs')}</button></>}
           </dd></>}
         </dl>

@@ -209,7 +209,8 @@
     "google_reconnect": "Google izni geri alınmış ya da süresi dolmuş; Belgelerim'den yeniden bağlan.",
     "google_not_configured": "Gmail bağlantısı henüz açılmadı.",
     "name_missing": "Önce Belgelerim'de adını ya da imzanı yaz.",
-    "consent_update_required": "Devam etmek için güncel açık rıza metnini onayla."
+    "consent_update_required": "Devam etmek için güncel açık rıza metnini onayla.",
+    "doc_missing": "Belge bulunamadı; silinmiş olabilir."
   },
   "feedbackSent": "Teşekkürler, aldık!",
   "feedbackSignIn": "Geri bildirim göndermek için giriş yap.",
@@ -275,6 +276,8 @@
     "availableFrom": "Müsait başlangıç",
     "availableTo": "Müsait bitiş",
     "languages": "Dillerim (kod:seviye)",
+    "languagesHint": "tr:ana dil, en:C1, de:A2",
+    "native": "ana dil",
     "degree": "Öğrenim düzeyi",
     "degrees": {
       "bachelor": "Lisans",
@@ -320,12 +323,14 @@
       "kinds": {
         "cv": "CV",
         "transcript": "Transkript",
-        "studentCert": "Öğrenci belgesi"
+        "studentCert": "Öğrenci belgesi",
+        "internshipCert": "Noter onaylı zorunlu staj belgesi"
       },
       "why": {
         "cv": "Metin ve özet çıkarılır; ad, bölüm, diller, alanlar ve imza doldurulur.",
         "transcript": "Not ortalaması ve dersler okunur; ön yazıda somut kanıt olarak kullanılır.",
-        "studentCert": "Kayıtlı öğrenci olduğun okunur; Erasmus+ stajı için çoğu yer ister."
+        "studentCert": "Kayıtlı öğrenci olduğun okunur; Erasmus+ stajı için çoğu yer ister.",
+        "internshipCert": "İmzalı, noter onaylı belgen burada saklanır; istersen taslağa eklenir. Yapay zekâya gönderilmez ve okunmaz."
       },
       "attach": "Taslağa ekle",
       "program": "Program",
@@ -341,7 +346,13 @@
       "notEnrolled": "Kayıtlı öğrenci değil",
       "studentNo": "Öğrenci no",
       "issued": "Düzenlenme",
-      "aiNotice": "Belgeler okunmak için Anthropic'in Claude modeline gönderilir ve hesabında saklanır. Kimlik numarası, doğum tarihi ve adres özete alınmaz; mümkünse bunları içermeyen bir belge yükle."
+      "aiNotice": "CV, transkript ve öğrenci belgesi okunmak için Anthropic'in Claude modeline gönderilir ve hesabında saklanır. Kimlik numarası, doğum tarihi ve adres özete alınmaz; mümkünse bunları içermeyen bir belge yükle. Noter onaylı staj belgesi yalnızca saklanır, yapay zekâya gönderilmez.",
+      "saving": "Kaydediliyor…",
+      "stored": "Belge kaydedildi. Yapay zekâya gönderilmedi.",
+      "view": "Aç",
+      "delete": "Sil",
+      "deleteConfirm": "{{kind}} silinsin mi? Bu geri alınamaz.",
+      "deleted": "Belge silindi."
     },
     "documentsLead": "Belgelerini bir kez yükle: başvuru e-postaları, ön yazılar ve uygunluk değerlendirmesi bunlarla hazırlanır.",
     "credits": "Kalan hak: {{ats}} ilan analizi, {{coverLetters}} e-posta ve ön yazı.",
@@ -471,7 +482,7 @@
           "p": [
             "• Hesap: okul e-posta adresin, giriş ve katılma zamanı, kabul ettiğin açık rıza metninin sürümü ve tarihi.",
             "• Okul bilgisi: öğrenci numaran e-posta adresinin parçası olduğundan işlenir; birim, bölüm kodu, giriş yılı ve sınıf bu numaradan çıkarılır. Yanlışsa düzeltebilirsin.",
-            "• Profil ve belgeler: yazdığın ya da yüklediğin CV metni; yüklediğin CV, transkript ve öğrenci belgesi PDF'leri ve bunlardan çıkarılan özet (bölüm, sınıf, not ortalaması, dersler, kayıt durumu); hedeflediğin tarihler, diller ve alanlar gibi tercihler.",
+            "• Profil ve belgeler: yazdığın ya da yüklediğin CV metni; yüklediğin CV, transkript ve öğrenci belgesi PDF'leri ve bunlardan çıkarılan özet (bölüm, sınıf, not ortalaması, dersler, kayıt durumu); yüklediğin noter onaylı zorunlu staj belgesi PDF'i (yalnızca saklanır ve istersen Gmail taslağına eklenir; okunmaz, yapay zekâya gönderilmez); hedeflediğin tarihler, diller ve alanlar gibi tercihler.",
             "• Gmail bağlantısı (isteğe bağlı): bağlarsan Google hesabının e-posta adresi ve Google'ın verdiği yenileme anahtarı (token).",
             "• Senin için üretilenler: uyum skorları, ATS analizleri, ön yazı ve e-posta taslakları.",
             "• Kullanım ve kredi: kalan krediler, haftalık kullanım sayıları, davet kodun, seni kimin davet ettiği ve kimi davet ettiğin.",

@@ -9,7 +9,7 @@
  */
 import { z } from 'zod';
 import { AiError, runTask } from '../ai/index.js';
-import { evaluate, overallFit, requirementScore, withDefaults, type Cefr, type Criteria, type DegreeLevel, type Eligibility, type JobFacts } from '../apply/criteria.js';
+import { evaluate, overallFit, requirementScore, withDefaults, type Criteria, type LangLevel, type DegreeLevel, type Eligibility, type JobFacts } from '../apply/criteria.js';
 import { createGmailDraft, disconnectUser, driveFile, googleToken, startUserOAuth, userAccessToken, userGoogle, userOAuthConfigured, type Attachment } from '../apply/google.js';
 import { refundCredit, spendCredit, type CreditKind, type Spent } from '../ai/quota.js';
 import { schoolById } from '../schools/index.js';
@@ -88,8 +88,16 @@ function aiFail(e: unknown): never {
   throw new ApiError('unavailable', e instanceof AiError ? `ai_${e.reason}` : 'ai_api_error');
 }
 
-type DocKind = 'cv' | 'transcript' | 'studentCert';
-export const DOC_KINDS: DocKind[] = ['cv', 'transcript', 'studentCert'];
+type DocKind = 'cv' | 'transcript' | 'studentCert' | 'internshipCert';
+export const DOC_KINDS: DocKind[] = ['cv', 'transcript', 'studentCert', 'internshipCert'];
+/*
+ * Noter onaylı (imzalı) zorunlu staj belgesi (2026-12-07): yalnızca saklanır ve kişi isterse Gmail taslağına eklenir.
+ * AI'a gitmez (CLAUDE.md'deki liste: CV, transkript, öğrenci belgesi, ön yazı); okunmadığı için özeti yoktur ve
+ * academicContext'e girmez. Bu küme değişirse gizlilik metni ve CONSENT_VERSION birlikte değişir.
+ */
+export const AI_DOC_KINDS = ['cv', 'transcript', 'studentCert'] as const;
+type AiDocKind = (typeof AI_DOC_KINDS)[number];
+const isAiDoc = (k: DocKind): k is AiDocKind => (AI_DOC_KINDS as readonly string[]).includes(k);
 interface DocMeta { filename?: string; size?: number; uploadedAt?: string; summary?: unknown; attach?: boolean }
 
 async function profileOf(ctx: Ctx, uid: string) {
@@ -147,13 +155,19 @@ export function checkPdf(b64: string): number {
   return size;
 }
 
-const READERS = {
-  cv: { system: CV_SYSTEM, schema: CvSchema, input: 'Read the attached CV.', fallbackName: 'CV.pdf' },
-  transcript: { system: TRANSCRIPT_SYSTEM, schema: TranscriptSchema, input: 'Read the attached transcript.', fallbackName: 'Transcript.pdf' },
-  studentCert: { system: STUDENT_CERT_SYSTEM, schema: StudentCertSchema, input: 'Read the attached student certificate.', fallbackName: 'Student-certificate.pdf' },
-} as const;
+const FALLBACK_NAMES: Record<DocKind, string> = {
+  cv: 'CV.pdf', transcript: 'Transcript.pdf', studentCert: 'Student-certificate.pdf', internshipCert: 'Internship-form.pdf',
+};
+const READERS: Record<AiDocKind, { system: string; schema: z.ZodTypeAny; input: string }> = {
+  cv: { system: CV_SYSTEM, schema: CvSchema, input: 'Read the attached CV.' },
+  transcript: { system: TRANSCRIPT_SYSTEM, schema: TranscriptSchema, input: 'Read the attached transcript.' },
+  studentCert: { system: STUDENT_CERT_SYSTEM, schema: StudentCertSchema, input: 'Read the attached student certificate.' },
+};
 
-/** PDF yükleme (CV, transkript, öğrenci belgesi): Haiku okur, özeti profile yazılır, PDF taslak eki için saklanır. */
+/**
+ * PDF yükleme. CV, transkript ve öğrenci belgesini Haiku okur, özeti profile yazılır; staj belgesi okunmadan
+ * saklanır. PDF her durumda taslak eki için saklanır.
+ */
 export async function assistantDocUpload(ctx: Ctx, data: Record<string, unknown>) {
   const { uid, user } = await requireMember(ctx);
   requireConsent(user);
@@ -162,18 +176,21 @@ export async function assistantDocUpload(ctx: Ctx, data: Record<string, unknown>
   await rateLimit(ctx, uid, 'assistant');
   const b64 = typeof data.data === 'string' ? data.data.replace(/^data:application\/pdf;base64,/, '').replace(/\s/g, '') : '';
   const size = checkPdf(b64);
-  const r = READERS[kind];
-  const filename = (str(data.filename, 120) || r.fallbackName).replace(/[^\p{L}\p{N} ._()-]/gu, '_');
-  let parsed: Record<string, unknown>;
-  try {
-    parsed = await runTask({
-      uid, task: 'parseCv', system: r.system, input: r.input,
-      documents: [{ mediaType: 'application/pdf', data: b64 }], schema: r.schema as z.ZodType<Record<string, unknown>>,
-      meta: { feature: 'assistant', step: kind },
-    }, { env: ctx.env, db: ctx.db });
-  } catch (e) { aiFail(e); }
-  // CV'nin tam metni ayrı alanda (analizler onu kullanır); özet yalnızca alanlar
-  const { text, ...summary } = parsed as { text?: string };
+  const filename = (str(data.filename, 120) || FALLBACK_NAMES[kind]).replace(/[^\p{L}\p{N} ._()-]/gu, '_');
+  let parsed: Record<string, unknown> = {};
+  if (isAiDoc(kind)) {
+    const r = READERS[kind];
+    try {
+      parsed = await runTask({
+        uid, task: 'parseCv', system: r.system, input: r.input,
+        documents: [{ mediaType: 'application/pdf', data: b64 }], schema: r.schema as z.ZodType<Record<string, unknown>>,
+        meta: { feature: 'assistant', step: kind },
+      }, { env: ctx.env, db: ctx.db });
+    } catch (e) { aiFail(e); }
+  }
+  // CV'nin tam metni ayrı alanda (analizler onu kullanır); özet yalnızca alanlar. AI'a gitmeyen belgenin özeti yok.
+  const { text, ...rest } = parsed as { text?: string };
+  const summary = isAiDoc(kind) ? rest : null;
   const prev = (await profileOf(ctx, uid)).docs[kind];
   const meta = { filename, size, uploadedAt: new Date().toISOString(), summary, attach: prev?.attach ?? kind === 'cv' };
   const patch: Record<string, unknown> = { [`assistant.docs.${kind}`]: meta };
@@ -190,13 +207,44 @@ export async function assistantDocUpload(ctx: Ctx, data: Record<string, unknown>
   return { kind, doc: meta, ...(kind === 'cv' ? { cvText: String(text ?? '').slice(0, 20_000) } : {}) };
 }
 
+const docKindOf = (v: unknown) => {
+  const kind = DOC_KINDS.find((k) => k === v);
+  if (!kind) throw new ApiError('invalid-argument', 'bad_doc_kind');
+  return kind;
+};
+
+/**
+ * Saklanan PDF'i sahibine döndürür (görüntülemek için). Eskiden yüklenen belge yalnızca özetiyle görünüyordu.
+ * Okuma kotası için: özet profilde, PDF yalnızca kişi "Aç"a basınca (en çok 5 belge) okunur.
+ */
+export async function assistantDocGet(ctx: Ctx, data: Record<string, unknown>) {
+  const { uid } = await requireMember(ctx);
+  const kind = docKindOf(data.kind);
+  await rateLimit(ctx, uid, 'assistant');
+  const stored = await readPdf(ctx, uid, kind);
+  if (!stored?.pdf) throw new ApiError('not-found', 'doc_missing');
+  return { kind, filename: stored.filename || FALLBACK_NAMES[kind], data: stored.pdf };
+}
+
+/** Belgeyi siler: PDF'in bütün parçaları ve profildeki özeti. CV metni (cvText) elle düzenlenebildiği için kalır. */
+export async function assistantDocDelete(ctx: Ctx, data: Record<string, unknown>) {
+  const { uid } = await requireMember(ctx);
+  const kind = docKindOf(data.kind);
+  await rateLimit(ctx, uid, 'assistant');
+  const batch = ctx.db.batch();
+  for (let i = 0; i < MAX_PARTS; i++) batch.delete(PART_PATH(uid, kind, i));
+  // updateMask'te olup değeri olmayan alan Firestore'da silinir
+  await batch.update(`users/${uid}`, { [`assistant.docs.${kind}`]: undefined }).commit();
+  return { ok: true, kind };
+}
+
 /** Taslağa eklenecek belgeler: işaretli yüklemeler; CV yüklenmediyse Drive'daki dosya */
 async function attachmentsFor(ctx: Ctx, uid: string, docs: Awaited<ReturnType<typeof profileOf>>['docs'], withCv: boolean): Promise<Attachment[]> {
   const out: Attachment[] = [];
   for (const k of DOC_KINDS) {
     if (k === 'cv' ? !withCv : !docs[k]?.attach) continue;
     const stored = docs[k] ? await readPdf(ctx, uid, k) : null;
-    if (stored?.pdf) out.push({ filename: stored.filename || READERS[k].fallbackName, mimeType: 'application/pdf', data: Uint8Array.from(atob(stored.pdf), (c) => c.charCodeAt(0)) });
+    if (stored?.pdf) out.push({ filename: stored.filename || FALLBACK_NAMES[k], mimeType: 'application/pdf', data: Uint8Array.from(atob(stored.pdf), (c) => c.charCodeAt(0)) });
     else if (k === 'cv' && ctx.claims?.admin === true && ctx.env.CV_DRIVE_FILE_ID) out.push(await driveFile(ctx.env, ctx.env.CV_DRIVE_FILE_ID));
   }
   return out;
@@ -225,7 +273,7 @@ const candidate = (p: Awaited<ReturnType<typeof profileOf>>) => {
 };
 
 const atsScore = (a: unknown) => (typeof (a as { score?: unknown })?.score === 'number' ? (a as { score: number }).score : 0);
-const CEFRS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'];
 const isoDate = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
 
 /** İstemciden gelen kriterleri doğrular; geçersiz alan sessizce varsayılana döner */
@@ -236,9 +284,9 @@ function cleanCriteria(v: unknown): Partial<Criteria> {
   const from = isoDate(o.availableFrom), to = isoDate(o.availableTo);
   if (from && to && from <= to) { out.availableFrom = from; out.availableTo = to; }
   if (o.languages && typeof o.languages === 'object') {
-    const langs: Record<string, Cefr> = {};
+    const langs: Record<string, LangLevel> = {};
     for (const [k, lv] of Object.entries(o.languages as Record<string, unknown>).slice(0, 12)) {
-      if (/^[a-z]{2}$/.test(k) && typeof lv === 'string' && CEFRS.includes(lv)) langs[k] = lv as Cefr;
+      if (/^[a-z]{2}$/.test(k) && typeof lv === 'string' && LEVELS.includes(lv)) langs[k] = lv as LangLevel;
     }
     if (Object.keys(langs).length) out.languages = langs;
   }

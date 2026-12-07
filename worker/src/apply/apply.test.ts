@@ -64,6 +64,12 @@ describe('Erasmus uygunluğu v2', () => {
     expect(evaluate({ ...base, englishLevel: null, languages: [{ code: 'de', level: 'B1', required: true }] }, de, today).score).toBe(90);
     expect(evaluate({ ...base, englishLevel: null, languages: [{ code: 'de', level: 'C1', required: true }] }, de, today).score).toBe(75);
   });
+  test('ana dil C2 değil "ana dil" yazılır ve her seviyeyi karşılar', () => {
+    const r = evaluate({ ...base, englishLevel: null, languages: [{ code: 'tr', level: 'C2', required: true }] }, MY_CRITERIA, today);
+    expect(MY_CRITERIA.languages.tr).toBe('native');
+    expect(r.verdict).toBe('fit');
+    expect(r.reasons.find((x) => x.code === 'lang-tr')?.text).toMatch(/sende ana dil/);
+  });
   test('öğrenim düzeyi, mezun şartı ve AB kurumu eler', () => {
     expect(evaluate({ ...base, degreeLevels: ['master'] }, MY_CRITERIA, today).verdict).toBe('no');
     expect(evaluate({ ...base, degreeLevels: ['bachelor', 'master'] }, MY_CRITERIA, today).verdict).toBe('fit');
