@@ -3,12 +3,12 @@ import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { call, errorKey } from '../api';
 import {
-  ConsentUpdate, Credits, DOC_KINDS, DOC_MAX, DocUpload, fileToBase64, langsToText, textToLangs, useAssistant,
+  AI_DOC_KINDS, ConsentUpdate, Credits, DOC_KINDS, DOC_MAX, DocUpload, fileToBase64, langsToText, textToLangs, useAssistant,
   type Criteria, type CvProfile, type Doc, type DocKind, type Cefr, type Profile, type StudentCertSummary, type TranscriptSummary,
 } from './assistant/common';
 
 /*
- * Belgelerim: CV, transkript, öğrenci belgesi; başvurularda kullanılan bilgiler ve uygunluk ölçütleri; Gmail bağlantısı.
+ * Belgelerim: CV, transkript, öğrenci belgesi, noter onaylı zorunlu staj belgesi; başvurularda kullanılan bilgiler ve uygunluk ölçütleri; Gmail bağlantısı.
  * Eskiden admin'e özel /asistan sayfasının üst bölümüydü; 2026-12-06'dan beri bütün üyelerde.
  */
 export default function Documents() {
@@ -48,6 +48,8 @@ export default function Documents() {
       const filled: string[] = [];
       const next: Profile = { ...p, docs: { ...p.docs, [kind]: r.doc }, cvDriveConfigured: p.cvDriveConfigured || kind === 'cv' };
       if (r.cvText !== undefined) next.cvText = r.cvText;
+      // AI'a gitmeyen belge (staj belgesi) okunmaz: yalnızca saklandı
+      if (!AI_DOC_KINDS.includes(kind)) { setProfile(next); setDocNote(t('assistant.cv.stored')); return; }
       const crit = { ...p.criteria };
       const setText = (k: 'name' | 'department', v: string | null | undefined, label: string) => {
         if (v?.trim()) { next[k] = v.trim(); filled.push(label); }
@@ -80,6 +82,29 @@ export default function Documents() {
       setProfile(next);
       setDocNote(filled.length ? t('assistant.cv.filled', { fields: [...new Set(filled)].join(', ') }) : t('assistant.cv.read'));
     } catch (e) { setError(t(errorKey(e))); } finally { setBusy(''); }
+  }
+
+  /** Saklanan PDF'i yeni sekmede açar; sunucudan yalnızca istenince gelir (okuma kotası) */
+  async function viewDoc(kind: DocKind) {
+    // Sekme tıklamayla hemen açılır; yoksa açılır pencere engelleyicisi await sonrasını engeller
+    const tab = window.open('', '_blank');
+    const r = await run(`doc-${kind}`, () => call<{ filename: string; data: string }>('assistantDocGet', { kind }));
+    if (!r) { tab?.close(); return; }
+    const bytes = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    if (tab) tab.location.href = url;
+    // Açılır pencere engellendiyse sayfadan çıkmadan indirilir
+    else Object.assign(document.createElement('a'), { href: url, download: r.filename }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+
+  async function deleteDoc(p: Profile, kind: DocKind) {
+    if (!window.confirm(t('assistant.cv.deleteConfirm', { kind: t(`assistant.cv.kinds.${kind}`) }))) return;
+    if (!(await run(`doc-${kind}`, () => call('assistantDocDelete', { kind })))) return;
+    const docs = { ...p.docs };
+    delete docs[kind];
+    setProfile({ ...p, docs, cvDriveConfigured: kind === 'cv' ? false : p.cvDriveConfigured });
+    setDocNote(t('assistant.cv.deleted'));
   }
 
   async function saveProfile(e: FormEvent, p: Profile) {
@@ -134,7 +159,8 @@ export default function Documents() {
             <DocUpload key={k} kind={k} doc={p.docs[k]} busy={busy === `doc-${k}`} disabled={busy.startsWith('doc-')}
               onFile={(f) => uploadDoc(p, k, f)}
               onAttach={(v) => setProfile({ ...p, docs: { ...p.docs, [k]: { ...p.docs[k]!, attach: v } } })}
-              onUseLangs={(l) => setLangText(langsToText({ ...textToLangs(langText), ...l }))} />
+              onUseLangs={(l) => setLangText(langsToText({ ...textToLangs(langText), ...l }))}
+              onView={() => void viewDoc(k)} onDelete={() => void deleteDoc(p, k)} />
           ))}
           {docNote && <p className="note ok">{docNote}</p>}
         </fieldset>

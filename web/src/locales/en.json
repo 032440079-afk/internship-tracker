@@ -209,7 +209,8 @@
     "google_reconnect": "Google permission was revoked or expired; reconnect in My documents.",
     "google_not_configured": "The Gmail connection is not open yet.",
     "name_missing": "Add your name or signature in My documents first.",
-    "consent_update_required": "Accept the current consent text to continue."
+    "consent_update_required": "Accept the current consent text to continue.",
+    "doc_missing": "Document not found; it may have been deleted."
   },
   "feedbackSent": "Thanks, got it!",
   "feedbackSignIn": "Sign in to send feedback.",
@@ -320,12 +321,14 @@
       "kinds": {
         "cv": "CV",
         "transcript": "Transcript",
-        "studentCert": "Student certificate"
+        "studentCert": "Student certificate",
+        "internshipCert": "Notarised mandatory internship form"
       },
       "why": {
         "cv": "Text and summary are extracted; name, department, languages, fields and signature are filled.",
         "transcript": "GPA and courses are read and used as concrete evidence in letters.",
-        "studentCert": "Confirms you are an enrolled student; most Erasmus+ hosts ask for it."
+        "studentCert": "Confirms you are an enrolled student; most Erasmus+ hosts ask for it.",
+        "internshipCert": "Your signed, notarised form is stored here and attached to drafts if you choose. It is never sent to the AI or read."
       },
       "attach": "Attach to drafts",
       "program": "Programme",
@@ -341,7 +344,13 @@
       "notEnrolled": "Not an enrolled student",
       "studentNo": "Student no.",
       "issued": "Issued",
-      "aiNotice": "Documents are sent to Anthropic's Claude model to be read and are stored in your account. ID numbers, dates of birth and addresses are not taken into the summary; if you can, upload a version without them."
+      "aiNotice": "The CV, transcript and student certificate are sent to Anthropic's Claude model to be read and are stored in your account. ID numbers, dates of birth and addresses are not taken into the summary; if you can, upload a version without them. The notarised internship form is only stored and never sent to the AI.",
+      "saving": "Saving…",
+      "stored": "Document saved. It was not sent to the AI.",
+      "view": "Open",
+      "delete": "Delete",
+      "deleteConfirm": "Delete {{kind}}? This cannot be undone.",
+      "deleted": "Document deleted."
     },
     "documentsLead": "Upload your documents once: application emails, cover letters and the eligibility check are prepared from them.",
     "credits": "Left: {{ats}} listing analyses, {{coverLetters}} emails and cover letters.",
@@ -471,7 +480,7 @@
           "p": [
             "• Account: your school email address, sign-in and join times, and the version and date of the consent text you accepted.",
             "• School details: your student number is part of your email address, so it is processed; your unit, department code, entry year and year of study are derived from it. You can correct them if they are wrong.",
-            "• Profile and documents: the CV text you write or upload; the CV, transcript and student certificate PDFs you upload and the summary taken from them (department, year, GPA, courses, enrolment status); preferences such as target dates, languages and fields.",
+            "• Profile and documents: the CV text you write or upload; the CV, transcript and student certificate PDFs you upload and the summary taken from them (department, year, GPA, courses, enrolment status); the notarised mandatory internship form PDF you upload (only stored and attached to a Gmail draft if you choose; never read or sent to the AI); preferences such as target dates, languages and fields.",
             "• Gmail connection (optional): if you connect it, your Google account's email address and the refresh token Google issues.",
             "• What we generate for you: fit scores, ATS analyses, cover letter and email drafts.",
             "• Usage and credits: remaining credits, weekly usage counts, your invite code, who invited you and whom you invited.",

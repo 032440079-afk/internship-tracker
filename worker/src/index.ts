@@ -19,7 +19,7 @@ import { deleteAccount } from './handlers/account.js';
 import { setUserStatus } from './handlers/admin.js';
 import { aiSelfTest } from './handlers/ai.js';
 import { adminTranslateGaps } from './handlers/gaps.js';
-import { assistantAnalyze, assistantApprove, assistantDraft, assistantList, assistantProfileGet, assistantProfileSave, assistantSetStatus, assistantHumanize, assistantDocUpload, googleAuthUrl, googleDisconnect, consentAccept } from './handlers/assistant.js';
+import { assistantAnalyze, assistantApprove, assistantDraft, assistantList, assistantProfileGet, assistantProfileSave, assistantSetStatus, assistantHumanize, assistantDocUpload, assistantDocGet, assistantDocDelete, googleAuthUrl, googleDisconnect, consentAccept } from './handlers/assistant.js';
 import { consumeState, finishUserOAuth, siteUrl } from './apply/google.js';
 import { Firestore } from './google/firestore.js';
 import { parseListing } from './handlers/listings.js';
@@ -29,7 +29,7 @@ type Handler = (ctx: Ctx, data: Record<string, unknown>) => Promise<unknown>;
 export const HANDLERS: Record<string, Handler> = {
   join, checkInvite, createInvites, disableInvite, schoolDepartments, updateStudentInfo, approveCodeCorrection,
   sendFeedback, track, deleteAccount, setUserStatus, aiSelfTest, adminTranslateGaps,
-  assistantProfileGet, assistantProfileSave, assistantAnalyze, assistantDraft, assistantApprove, assistantSetStatus, assistantList, assistantHumanize, assistantDocUpload,
+  assistantProfileGet, assistantProfileSave, assistantAnalyze, assistantDraft, assistantApprove, assistantSetStatus, assistantList, assistantHumanize, assistantDocUpload, assistantDocGet, assistantDocDelete,
   googleAuthUrl, googleDisconnect, consentAccept,
   ping: async (ctx) => {
     if (!ctx.claims) throw new ApiError('unauthenticated', 'not_signed_in');
