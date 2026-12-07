@@ -24,7 +24,10 @@ export const ERASMUS_COUNTRIES: Record<string, 'yes' | 'ask'> = {
 const VISA_FREE_FOR: Record<string, string[]> = { TR: ['TR'] };
 
 export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-const CEFR_RANK: Record<Cefr, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
+/** Kullanıcının dil seviyesi: CEFR ya da ana dil. Eskiden ana dil C2 yazılırdı; ana dil artık ayrı ve her seviyeyi karşılar. */
+export type LangLevel = Cefr | 'native';
+const CEFR_RANK: Record<LangLevel, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6, native: 7 };
+const levelText = (l: LangLevel) => (l === 'native' ? 'ana dil' : l);
 export type DegreeLevel = 'bachelor' | 'master' | 'phd';
 
 export interface Criteria {
@@ -33,8 +36,8 @@ export interface Criteria {
   windowFrom: string;      // Erasmus ilanının hareketlilik penceresi
   windowTo: string;
   minDays: number;
-  /** Bildiği diller ve seviyesi, ISO 639-1 → CEFR. Ana dil C2. */
-  languages: Record<string, Cefr>;
+  /** Bildiği diller ve seviyesi, ISO 639-1 → CEFR ya da 'native' (ana dil). */
+  languages: Record<string, LangLevel>;
   degreeLevel: DegreeLevel;
   /** Bölüm ve yakın alanlar (küçük harf, İngilizce ve Türkçe); ilanın istediği alanla eşleştirilir. */
   fields: string[];
@@ -49,7 +52,7 @@ export const MY_CRITERIA: Criteria = {
   windowFrom: '2027-06-01',
   windowTo: '2027-10-31',
   minDays: 60,
-  languages: { tr: 'C2', en: 'C1' },
+  languages: { tr: 'native', en: 'C1' },
   degreeLevel: 'bachelor',
   fields: ['industrial engineering', 'endüstri mühendisliği', 'engineering', 'operations', 'supply chain', 'logistics',
     'business', 'management', 'economics', 'data', 'analytics', 'production', 'manufacturing', 'quality'],
@@ -176,12 +179,12 @@ export function evaluate(job: JobFacts, c: Criteria = MY_CRITERIA, today = new D
   for (const r of reqs) {
     const mine = c.languages[r.code];
     const label = r.code.length === 2 ? langName(r.code) : r.code; // v1 kayıtlarında kod yerine metin olabilir
-    if (!r.required) { add(`lang-${r.code}`, 'info', `${label} artı sayılıyor${mine ? ` (sende ${mine})` : ''}`); continue; }
+    if (!r.required) { add(`lang-${r.code}`, 'info', `${label} artı sayılıyor${mine ? ` (sende ${levelText(mine)})` : ''}`); continue; }
     if (!mine) add(`lang-${r.code}`, 'warn', `${label}${r.level ? ` ${r.level}` : ''} isteniyor — sende yok`, WEIGHTS.languageMissing);
-    else if (!r.level || CEFR_RANK[mine] >= CEFR_RANK[r.level]) add(`lang-${r.code}`, 'pass', `${label}${r.level ? ` ${r.level}` : ''} isteniyor, sende ${mine}`);
+    else if (!r.level || CEFR_RANK[mine] >= CEFR_RANK[r.level]) add(`lang-${r.code}`, 'pass', `${label}${r.level ? ` ${r.level}` : ''} isteniyor, sende ${levelText(mine)}`);
     else {
       const gap = CEFR_RANK[r.level] - CEFR_RANK[mine];
-      add(`lang-${r.code}`, 'warn', `${label} ${r.level} isteniyor, sende ${mine}`, gap >= 2 ? WEIGHTS.languageFar : WEIGHTS.languageStep);
+      add(`lang-${r.code}`, 'warn', `${label} ${r.level} isteniyor, sende ${levelText(mine)}`, gap >= 2 ? WEIGHTS.languageFar : WEIGHTS.languageStep);
     }
   }
 

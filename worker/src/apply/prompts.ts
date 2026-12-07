@@ -59,7 +59,8 @@ export const CvSchema = z.object({
   tools: z.array(z.string()).max(30).describe('Software and tools, e.g. "Excel", "SAP", "Python"'),
   languages: z.array(z.object({
     code: z.string().length(2).describe('ISO 639-1'),
-    level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).nullable().describe('CEFR; native = C2; "fluent"/"advanced" = C1; "intermediate" = B1; null if not stated'),
+    // Eskiden ana dil C2 yazılırdı; ana dil ayrı bir seviye
+    level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native']).nullable().describe('CEFR, or "native" for a native language / mother tongue; "fluent"/"advanced" = C1; "intermediate" = B1; null if not stated'),
   })),
   projects: z.array(z.string()).max(10).describe('Project titles with one short detail each'),
   // Profil formunu otomatik doldurmak için (kullanıcı sonra düzeltebilir)

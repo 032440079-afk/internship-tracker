@@ -12,7 +12,8 @@ import { call, errorKey } from '../../api';
 type Check = 'pass' | 'info' | 'warn' | 'fail';
 interface Reason { code: string; check: Check; text: string; weight?: number }
 interface Requirement { text: string; kind: 'must' | 'nice'; status: 'met' | 'partial' | 'missing'; evidence: string | null }
-export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+// Kullanıcının dil seviyesi: CEFR ya da ana dil ('native'). Eskiden ana dil C2 yazılırdı.
+export type Cefr = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'native';
 export interface Criteria {
   availableFrom: string; availableTo: string; languages: Record<string, Cefr>;
   degreeLevel: 'bachelor' | 'master' | 'phd'; fields: string[]; citizenship: string;
@@ -73,13 +74,19 @@ export const fileToBase64 = (f: File) => new Promise<string>((res, rej) => {
   r.readAsDataURL(f);
 });
 
-// Dil listesi düz metin olarak düzenlenir: "en:C1, de:A2"
-export const langsToText = (l: Record<string, Cefr>) => Object.entries(l).map(([k, v]) => `${k}:${v}`).join(', ');
+// Dil listesi düz metin olarak düzenlenir: "tr:ana dil, en:C1, de:A2". Ana dil sitenin dilindeki sözcükle yazılır
+// (nativeWord); okurken iki dildeki karşılıkların hepsi kabul edilir.
+export const langsToText = (l: Record<string, Cefr>, nativeWord = 'native') =>
+  Object.entries(l).map(([k, v]) => `${k}:${v === 'native' ? nativeWord : v}`).join(', ');
+const NATIVE = /^(native|ana ?dil|anadil|mother tongue)$/i;
 export function textToLangs(s: string): Record<string, Cefr> {
   const out: Record<string, Cefr> = {};
   for (const part of s.split(/[,;\n]/)) {
-    const m = part.trim().match(/^([a-zA-Z]{2})\s*[:=]?\s*(A1|A2|B1|B2|C1|C2)$/i);
-    if (m) out[m[1].toLowerCase()] = m[2].toUpperCase() as Cefr;
+    const m = part.trim().match(/^([a-zA-Z]{2})\s*[:=]?\s*(.+)$/);
+    if (!m) continue;
+    const lv = m[2].trim();
+    if (NATIVE.test(lv)) out[m[1].toLowerCase()] = 'native';
+    else if (/^(A1|A2|B1|B2|C1|C2)$/i.test(lv)) out[m[1].toLowerCase()] = lv.toUpperCase() as Cefr;
   }
   return out;
 }
@@ -337,7 +344,7 @@ function CvSummary({ cv, onUseLangs }: { cv: CvProfile; onUseLangs: (l: Record<s
           {cv.tools.length > 0 && <><dt>{t('assistant.cv.tools')}</dt><dd>{cv.tools.join(', ')}</dd></>}
           {cv.projects.length > 0 && <><dt>{t('assistant.cv.projects')}</dt><dd>{cv.projects.join(' · ')}</dd></>}
           {cv.languages.length > 0 && <><dt>{t('assistant.cv.languages')}</dt><dd>
-            {cv.languages.map((l) => `${l.code.toUpperCase()}${l.level ? ` ${l.level}` : ''}`).join(', ')}
+            {cv.languages.map((l) => `${l.code.toUpperCase()}${l.level ? ` ${l.level === 'native' ? t('assistant.native') : l.level}` : ''}`).join(', ')}
             {Object.keys(langs).length > 0 && <> <button type="button" className="btn ghost small" onClick={() => onUseLangs(langs)}>{t('assistant.cv.useLangs')}</button></>}
           </dd></>}
         </dl>

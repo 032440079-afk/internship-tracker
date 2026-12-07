@@ -276,6 +276,8 @@
     "availableFrom": "Available from",
     "availableTo": "Available until",
     "languages": "My languages (code:level)",
+    "languagesHint": "tr:native, en:C1, de:A2",
+    "native": "native",
     "degree": "Study level",
     "degrees": {
       "bachelor": "Bachelor",

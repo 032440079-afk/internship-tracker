@@ -27,7 +27,7 @@ export default function Documents() {
   }, [params, setParams]);
   useEffect(() => {
     if (!profile) return;
-    setLangText(langsToText(profile.criteria.languages));
+    setLangText(langsToText(profile.criteria.languages, t('assistant.native')));
     setFieldText(profile.criteria.fields.join(', '));
     // Yalnızca ilk yüklemede: sonraki düzenlemeler formda kalır
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,7 +62,7 @@ export default function Documents() {
         setDegree(cv.degreeLevel);
         if (cv.citizenship) { crit.citizenship = cv.citizenship.toUpperCase(); filled.push(t('assistant.citizenship')); }
         const langs = Object.fromEntries(cv.languages.filter((l) => l.level).map((l) => [l.code.toLowerCase(), l.level as Cefr]));
-        if (Object.keys(langs).length) { setLangText(langsToText({ ...textToLangs(langText), ...langs })); filled.push(t('assistant.languages')); }
+        if (Object.keys(langs).length) { setLangText(langsToText({ ...textToLangs(langText), ...langs }, t('assistant.native'))); filled.push(t('assistant.languages')); }
         if (cv.fields?.length) { setFieldText(cv.fields.join(', ')); filled.push(t('assistant.fields')); }
         // İmza kişiye özeldir: yalnızca boşsa CV'den kurulur
         if (!p.signature.trim() && next.name) {
@@ -159,7 +159,7 @@ export default function Documents() {
             <DocUpload key={k} kind={k} doc={p.docs[k]} busy={busy === `doc-${k}`} disabled={busy.startsWith('doc-')}
               onFile={(f) => uploadDoc(p, k, f)}
               onAttach={(v) => setProfile({ ...p, docs: { ...p.docs, [k]: { ...p.docs[k]!, attach: v } } })}
-              onUseLangs={(l) => setLangText(langsToText({ ...textToLangs(langText), ...l }))}
+              onUseLangs={(l) => setLangText(langsToText({ ...textToLangs(langText), ...l }, t('assistant.native')))}
               onView={() => void viewDoc(k)} onDelete={() => void deleteDoc(p, k)} />
           ))}
           {docNote && <p className="note ok">{docNote}</p>}
@@ -179,7 +179,7 @@ export default function Documents() {
               onChange={(e) => setProfile({ ...p, criteria: { ...p.criteria, availableTo: e.target.value } })} /></label>
           </div>
           <label>{t('assistant.deadline')}<input type="date" value={p.deadline} onChange={(e) => setProfile({ ...p, deadline: e.target.value })} /></label>
-          <label>{t('assistant.languages')}<input value={langText} placeholder="tr:C2, en:C1, de:A2" onChange={(e) => setLangText(e.target.value)} /></label>
+          <label>{t('assistant.languages')}<input value={langText} placeholder={t('assistant.languagesHint')} onChange={(e) => setLangText(e.target.value)} /></label>
           <div className="row between">
             <label>{t('assistant.degree')}
               <select value={p.criteria.degreeLevel}

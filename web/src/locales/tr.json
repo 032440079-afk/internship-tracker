@@ -276,6 +276,8 @@
     "availableFrom": "Müsait başlangıç",
     "availableTo": "Müsait bitiş",
     "languages": "Dillerim (kod:seviye)",
+    "languagesHint": "tr:ana dil, en:C1, de:A2",
+    "native": "ana dil",
     "degree": "Öğrenim düzeyi",
     "degrees": {
       "bachelor": "Lisans",

@@ -9,7 +9,7 @@
  */
 import { z } from 'zod';
 import { AiError, runTask } from '../ai/index.js';
-import { evaluate, overallFit, requirementScore, withDefaults, type Cefr, type Criteria, type DegreeLevel, type Eligibility, type JobFacts } from '../apply/criteria.js';
+import { evaluate, overallFit, requirementScore, withDefaults, type Criteria, type LangLevel, type DegreeLevel, type Eligibility, type JobFacts } from '../apply/criteria.js';
 import { createGmailDraft, disconnectUser, driveFile, googleToken, startUserOAuth, userAccessToken, userGoogle, userOAuthConfigured, type Attachment } from '../apply/google.js';
 import { refundCredit, spendCredit, type CreditKind, type Spent } from '../ai/quota.js';
 import { schoolById } from '../schools/index.js';
@@ -273,7 +273,7 @@ const candidate = (p: Awaited<ReturnType<typeof profileOf>>) => {
 };
 
 const atsScore = (a: unknown) => (typeof (a as { score?: unknown })?.score === 'number' ? (a as { score: number }).score : 0);
-const CEFRS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'];
 const isoDate = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
 
 /** İstemciden gelen kriterleri doğrular; geçersiz alan sessizce varsayılana döner */
@@ -284,9 +284,9 @@ function cleanCriteria(v: unknown): Partial<Criteria> {
   const from = isoDate(o.availableFrom), to = isoDate(o.availableTo);
   if (from && to && from <= to) { out.availableFrom = from; out.availableTo = to; }
   if (o.languages && typeof o.languages === 'object') {
-    const langs: Record<string, Cefr> = {};
+    const langs: Record<string, LangLevel> = {};
     for (const [k, lv] of Object.entries(o.languages as Record<string, unknown>).slice(0, 12)) {
-      if (/^[a-z]{2}$/.test(k) && typeof lv === 'string' && CEFRS.includes(lv)) langs[k] = lv as Cefr;
+      if (/^[a-z]{2}$/.test(k) && typeof lv === 'string' && LEVELS.includes(lv)) langs[k] = lv as LangLevel;
     }
     if (Object.keys(langs).length) out.languages = langs;
   }
