@@ -8,8 +8,8 @@ ilan detayindaki "Aranan nitelikler / Tercih sebebi" ve dil / sure filtreleri bo
      (POST /internal/parseListing; AI yalnizca Worker'dan cagrilir ve aiUsage'e duser), sonuc jobDetails/{ilan}'a yazilir.
   2. attach(): job_index.generate() dizini yazmadan once jobDetails'i ozetlere ekler.
 Basarisiz ilanlar (robots yasagi, bos sayfa, ilan degil) de kaydedilir; her gece tekrar denenmez (RETRY_DAYS).
-Kaldirilmis (HTTP 404/410) ya da "ilan suresi doldu / pozisyon dolduruldu" diyen sayfalar "closed" kaydedilir ve dizinde
-stale isaretlenir. Workday sayfalari tarayicida bos geliyordu (metin JS ile yukleniyor); onlar Workday'in herkese acik
+Kaldirilmis (HTTP 404/410) ya da "ilan suresi doldu / pozisyon dolduruldu" diyen sayfalar "closed" kaydedilir ve dizinden
+cikarilir (job_index.generate). Eskiden yalnizca stale isaretlenip "kapanmis olabilir" etiketiyle listede kaliyordu. Workday sayfalari tarayicida bos geliyordu (metin JS ile yukleniyor); onlar Workday'in herkese acik
 ilan JSON'undan okunur (toplayicinin kullandigi cxs ucu, robots.txt'e uyularak).
 
 Gerekenler: JOB_PARSE_KEY (Worker'daki ile ayni), istege bagli INTERN_API_URL. Anahtar yoksa enrich() hicbir sey yapmaz.
@@ -94,9 +94,10 @@ def pick(jobs: list[dict], details: dict[str, dict], limit: int, now: datetime |
 
 
 def merge(job: dict, d: dict) -> dict:
-    """jobDetails kaydini ozete ekler; ozette zaten dolu olan alan ezilmez. Kapanmis ilan stale isaretlenir."""
+    """jobDetails kaydini ozete ekler; ozette zaten dolu olan alan ezilmez. Kapandigi kesin ilan closed isaretlenir
+    (dizine yazilmaz)."""
     if d and d.get("status") == "closed":
-        job["stale"] = True
+        job["closed"] = True
         return job
     if not d or d.get("status") != "ok":
         return job
@@ -105,7 +106,7 @@ def merge(job: dict, d: dict) -> dict:
         if v not in (None, "", []) and job.get(k) in (None, "", []):
             job[k] = v
     if d.get("closed"):
-        job["stale"] = True
+        job["closed"] = True
     return job
 
 

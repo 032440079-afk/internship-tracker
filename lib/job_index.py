@@ -161,6 +161,10 @@ def generate():
         # nitelikler bir gece kaybolurdu. Artik eski dizin oldugu gibi kalir.
         print(f"[job_enrich] ekleme HATA {type(e).__name__}: {e}; dizin bu gece yazilmadi")
         return
+    # Kapandigi kesin ilanlar (sayfa 404/410 ya da "suresi doldu" diyor) listede gosterilmez
+    closed = sum(1 for j in jobs if j.get("closed"))
+    jobs = [j for j in jobs if not j.get("closed")]
+    print(f"[job_index] {closed} kapanmis ilan dizinden cikarildi")
     write(jobs)
     groups_saved = sum(len(j.get("links", [])) - 1 for j in jobs if j.get("links"))
     print(f"[job_index] {len(jobs)} ilan dizine yazildi ({groups_saved} tekrar baglanti tek ilanda toplandi)")

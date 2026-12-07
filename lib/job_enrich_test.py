@@ -63,10 +63,10 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(out["requirementsEn"], ["Excel skills"])
         self.assertEqual(out["language"], "de")
         self.assertNotIn("preferred", out)
-        self.assertTrue(out["stale"])
+        self.assertTrue(out["closed"])
 
     def test_kapanan_ilan_stale_olur(self):
-        self.assertTrue(job_enrich.merge({"id": "a"}, {"status": "closed"})["stale"])
+        self.assertTrue(job_enrich.merge({"id": "a"}, {"status": "closed"})["closed"])
 
     def test_basarisiz_kayit_eklenmez(self):
         job = {"id": "a"}
